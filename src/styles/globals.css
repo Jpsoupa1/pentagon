@@ -10,6 +10,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Sem duplo toque para aproximar; o toque responde na hora. */
+  touch-action: manipulation;
 }
 
 body {
@@ -43,6 +45,13 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+/* Abaixo de 16 px o iOS aproxima a tela ao focar o campo. */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
 }
 
 button {
