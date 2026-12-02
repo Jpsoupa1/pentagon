@@ -94,9 +94,22 @@ test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
     },
   });
   expect(bloqueio.status(), await bloqueio.text()).toBe(201);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // Sem forçar a largura: o perfil do iPhone é de celular (no WebKit o setViewportSize de 1440 px
+  // não vira layout largo) e o "Novo item" fica na barra lateral (a partir de 900 px) ou, no
+  // celular, dentro de "Mais". Vale o botão que está visível no layout em que o teste roda.
   await page.goto("/");
-  await page.getByRole("button", { name: "Novo item" }).first().click();
+  const lateral = page.getByRole("navigation", { name: "Principal" }).getByRole("button", {
+    name: "Novo item",
+  });
+  if (await lateral.isVisible()) {
+    await lateral.click();
+  } else {
+    await page.getByRole("button", { name: "Mais" }).click();
+    await page
+      .getByRole("dialog", { name: "Mais" })
+      .getByRole("button", { name: "Novo item" })
+      .click();
+  }
   const folha = page.getByRole("dialog", { name: "Novo item" });
   await folha.getByLabel("Título").fill("Natação");
   await folha.getByText("Pessoal", { exact: true }).click();

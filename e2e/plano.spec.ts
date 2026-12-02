@@ -325,6 +325,9 @@ test("Hoje: o bloco em Cards e Cerebro mostra os cards do dia, os erros vencidos
     await blocos.getByRole("button", { name: "Voltar ao que o plano manda" }).click();
     await expect(page.getByRole("region", { name: "Cards e Cerebro" })).toHaveCount(0);
   } finally {
+    // Desfaz a troca de conteúdo mesmo se o teste cair no meio: sem isso o retry abre Hoje com o
+    // bloco já trocado e falha no primeiro toHaveCount(0), escondendo o erro de verdade.
+    await page.request.put("/api/plano/blocos/projeto/troca", { data: { escolha: null } });
     await page.request.delete(`/api/estudos/erros/${id}`);
   }
 });
