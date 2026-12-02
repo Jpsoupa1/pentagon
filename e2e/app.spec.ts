@@ -79,7 +79,22 @@ for (const t of LARGURAS) {
 test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
   page,
   request,
+  browserName,
 }) => {
+  if (browserName === "webkit") {
+    // O WebKit headless do Playwright pinta o backdrop-filter na CPU e, em Hoje (13 camadas de
+    // vidro, inclusive as fora da tela, a 3x), leva segundos por quadro: o requestAnimationFrame
+    // quase não dispara e a folha que sobe nunca fica "stable" para o clique. Sem o desfoque o
+    // fluxo é o mesmo; o vidro continua coberto pelo Chromium e pelas capturas de tela.
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const estilo = document.createElement("style");
+        estilo.textContent =
+          "*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}";
+        document.head.append(estilo);
+      });
+    });
+  }
   // O seed da Meta tira a Academia antiga da Agenda do dono no primeiro acesso (a Home já o faz),
   // então o teste cria o compromisso com que vai conflitar em vez de depender dela.
   const bloqueio = await request.post("/api/eventos", {
