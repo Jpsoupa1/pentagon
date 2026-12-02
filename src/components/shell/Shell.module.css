@@ -428,6 +428,11 @@
     gap: 2px;
     padding: 6px;
     border-radius: 28px;
+    /* Janela baixa: a doca rola por dentro e o logo fica sempre visível no topo. */
+    max-height: calc(100dvh - 48px - var(--safe-top) - var(--safe-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
     opacity: 0;
     transform: translateX(-32px) scale(0.9);
     visibility: hidden;
@@ -466,8 +471,21 @@
   transform: scale(0.6);
 }
 .docaLogo {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   width: 52px;
   height: 52px;
+  background: var(--vidro-solido);
+}
+.doca::-webkit-scrollbar {
+  display: none;
+}
+/* A dica seria cortada pela rolagem da doca: em janela baixa ela some (o aria-label segue valendo). */
+@media (max-height: 800px) {
+  .dica {
+    display: none;
+  }
 }
 .app[data-imersao] .docaBotao {
   transform: none;

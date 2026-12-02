@@ -368,6 +368,31 @@ test.describe("Imersão no iPad", () => {
   });
 });
 
+test.describe("Imersão no iPad com janela baixa", () => {
+  test.use({ viewport: { width: 1024, height: 520 } });
+
+  test("Imersão no iPad: o microfone da doca é alcançável por rolagem e por foco", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await casca(page).waitFor();
+    await page.keyboard.press("Control+Backslash");
+    await expect(doca(page)).toBeVisible();
+    const mic = doca(page).getByRole("link", { name: "Assistente de voz" });
+    await expect
+      .poll(() => doca(page).evaluate((el) => el.scrollHeight > el.clientHeight))
+      .toBe(true);
+    // O logo fica no topo mesmo com a doca rolada.
+    await mic.scrollIntoViewIfNeeded();
+    await expect(mic).toBeInViewport({ ratio: 1 });
+    await expect(botaoPentagon(page)).toBeInViewport({ ratio: 1 });
+    await doca(page).evaluate((el) => (el.scrollTop = 0));
+    await mic.focus();
+    await expect(mic).toBeFocused();
+    await expect(mic).toBeInViewport({ ratio: 1 });
+  });
+});
+
 test.describe("Movimento reduzido", () => {
   test.use({ reducedMotion: "reduce", viewport: IPAD_DEITADO });
 
