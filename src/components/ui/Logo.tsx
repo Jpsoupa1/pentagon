@@ -50,13 +50,21 @@ export function Logo({ tamanho = 28, comNome = false }: { tamanho?: number; comN
 }
 
 /** Selo do shell: quadrado de 32 px na cor de destaque com o pentágono em traço branco. */
-export function LogoSelo({ comNome = false }: { comNome?: boolean }) {
+export function LogoSelo({
+  comNome = false,
+  decorativo = false,
+}: {
+  comNome?: boolean;
+  /** Dentro de um botão que já tem nome: o selo some para o leitor de tela. */
+  decorativo?: boolean;
+}) {
+  const oculto = comNome || decorativo;
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
       <span
-        aria-hidden={comNome}
-        role={comNome ? undefined : "img"}
-        aria-label={comNome ? undefined : "Pentagon"}
+        aria-hidden={oculto}
+        role={oculto ? undefined : "img"}
+        aria-label={oculto ? undefined : "Pentagon"}
         style={{
           display: "grid",
           placeItems: "center",

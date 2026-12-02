@@ -1,3 +1,5 @@
+import { Casca } from "@/components/shell/Casca";
+import { Doca } from "@/components/shell/Doca";
 import { BarraLateral, PilulaFlutuante } from "@/components/shell/Navegacao";
 import { AquecerCache } from "@/components/shell/AquecerCache";
 import { EditarOcorrenciaProvider } from "@/components/shell/EditarOcorrencia";
@@ -26,16 +28,17 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <NovoItemProvider disciplinas={opcoesDisciplina}>
       <EditarOcorrenciaProvider disciplinas={opcoesDisciplina} fuso={ajustes.fuso}>
-        <div className={s.app}>
+        <Casca>
           <FundoVivo />
           <BarraLateral contadores={contadores} dono={dono} podeMeta={podeMeta} />
           <main className={s.principal} id="conteudo">
             <div className={s.conteudo}>{children}</div>
           </main>
+          <Doca contadores={contadores} dono={dono} podeMeta={podeMeta} />
           <PilulaFlutuante contadores={contadores} dono={dono} podeMeta={podeMeta} />
           <FilaOffline />
           <AquecerCache />
-        </div>
+        </Casca>
       </EditarOcorrenciaProvider>
     </NovoItemProvider>
   );

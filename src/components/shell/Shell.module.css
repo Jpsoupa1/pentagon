@@ -9,10 +9,18 @@
   --barra-altura: 64px;
   --barra-distancia: max(12px, calc(var(--safe-bottom) - 8px));
   --barra-reserva: calc(var(--barra-altura) + var(--barra-distancia) + 16px);
+  /* Modo imersão: a coluna da barra lateral encolhe até caber a doca (16 px da borda, 64 de largura). */
+  --largura-doca: 56px;
+  --curva-imersao: cubic-bezier(0.22, 1, 0.36, 1);
   min-height: 100dvh;
   max-width: calc(var(--largura-maxima) + 48px);
   margin: 0 auto;
 }
+.app[data-imersao] {
+  /* Na imersão a barra de abas some: só o botão do Pentagon (52 px) pede espaço no fim. */
+  --barra-reserva: calc(52px + var(--barra-distancia) + 16px);
+}
+.vao,
 .lateral {
   display: none;
 }
@@ -28,15 +36,25 @@
 @media (min-width: 900px) {
   .app {
     display: grid;
-    grid-template-columns: var(--largura-lateral) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     gap: 24px;
     padding: 24px;
+  }
+  /* O vão ocupa a coluna da grade; a barra lateral fica sobre ele e só ele muda de largura. */
+  .vao {
+    display: block;
+    align-self: stretch;
+    width: var(--largura-lateral);
+  }
+  .app[data-imersao] .vao {
+    width: var(--largura-doca);
   }
   .lateral {
     display: flex;
     position: sticky;
     top: 24px;
+    width: var(--largura-lateral);
     height: calc(100dvh - 48px);
   }
   .principal {
@@ -112,6 +130,31 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
+}
+.lateralImersao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  margin: 6px 2px 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+.lateralImersao:hover {
+  background: var(--active);
+}
+.atalho {
+  margin-left: auto;
+  font: inherit;
+  font-size: var(--fs-label);
+  letter-spacing: 0.02em;
+  color: var(--muted);
 }
 .lateralAssistente svg {
   flex: none;
@@ -248,6 +291,12 @@
   background: var(--vidro-ativo);
   box-shadow: var(--vidro-sombra-leve);
 }
+.maisImersao {
+  width: 100%;
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+}
 .maisIcone {
   display: grid;
   flex: none;
@@ -263,6 +312,306 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ---------- Modo imersão
+  Só transform, opacity e a largura do vão animam (nada de filter: o WebKit rasteriza todo quadro).
+  Nada anima antes de data-pronto: abrir o app já em imersão não desliza o menu. */
+
+/* Barra de abas (celular): sai para baixo com fade e, depois da saída, deixa de ser focável. */
+.destino:focus-visible {
+  border-radius: var(--r-pill);
+}
+.app[data-escondida] .barra,
+.app[data-imersao] .barra {
+  transform: translateY(calc(100% + var(--barra-distancia)));
+  opacity: 0;
+  visibility: hidden;
+}
+.app[data-pronto] .barra {
+  transition:
+    transform 260ms var(--curva-imersao),
+    opacity 260ms var(--curva-imersao),
+    visibility 0s;
+}
+.app[data-pronto][data-escondida] .barra,
+.app[data-pronto][data-imersao] .barra {
+  transition:
+    transform 260ms var(--curva-imersao),
+    opacity 260ms var(--curva-imersao),
+    visibility 0s linear 260ms;
+}
+
+/* Botão do Pentagon (celular): aparece sempre que a barra está escondida. */
+.botaoPentagon {
+  position: fixed;
+  right: calc(12px + var(--safe-right));
+  /* Centrado na altura da barra de 64 px. */
+  bottom: calc(var(--barra-distancia) + 6px);
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  color: inherit;
+  opacity: 0;
+  transform: scale(0.6);
+  visibility: hidden;
+}
+.botaoPentagon:focus-visible,
+.docaBotao:focus-visible {
+  border-radius: 50%;
+}
+@media (min-width: 900px) {
+  .botaoPentagon {
+    display: none;
+  }
+}
+.app[data-escondida] .botaoPentagon,
+.app[data-imersao] .botaoPentagon {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+.app[data-pronto] .botaoPentagon {
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease,
+    visibility 0s linear 160ms;
+}
+.app[data-pronto][data-escondida] .botaoPentagon,
+.app[data-pronto][data-imersao] .botaoPentagon {
+  transition:
+    transform 380ms var(--mola) 120ms,
+    opacity 200ms ease 120ms,
+    visibility 0s;
+}
+
+/* Doca (900 px ou mais): cápsula de vidro à esquerda, alinhada ao topo. */
+.doca {
+  display: none;
+}
+@media (min-width: 900px) {
+  .lateral {
+    transition: none;
+  }
+  .app[data-imersao] .lateral {
+    transform: translateX(-100%);
+    opacity: 0;
+    visibility: hidden;
+  }
+  .app[data-pronto] .vao {
+    transition: width 420ms var(--curva-imersao) 120ms;
+  }
+  .app[data-pronto] .lateral {
+    transition:
+      transform 420ms var(--curva-imersao) 120ms,
+      opacity 260ms ease 120ms,
+      visibility 0s;
+  }
+  .app[data-pronto][data-imersao] .lateral {
+    transition:
+      transform 420ms var(--curva-imersao) 120ms,
+      opacity 260ms ease 120ms,
+      visibility 0s linear 540ms;
+  }
+  .doca {
+    position: fixed;
+    z-index: 25;
+    top: calc(24px + var(--safe-top));
+    left: calc(16px + var(--safe-left));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 28px;
+    opacity: 0;
+    transform: translateX(-32px) scale(0.9);
+    visibility: hidden;
+  }
+  .app[data-imersao] .doca {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+  .app[data-pronto] .doca {
+    transition:
+      transform 200ms ease,
+      opacity 160ms ease,
+      visibility 0s linear 200ms;
+  }
+  .app[data-pronto][data-imersao] .doca {
+    transition:
+      transform 460ms var(--mola) 300ms,
+      opacity 240ms ease 300ms,
+      visibility 0s;
+  }
+}
+.docaBotao {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+  transform: scale(0.6);
+}
+.docaLogo {
+  width: 52px;
+  height: 52px;
+}
+.app[data-imersao] .docaBotao {
+  transform: none;
+}
+.app[data-pronto] .docaBotao {
+  transition:
+    transform 160ms ease,
+    background-color 0.15s;
+}
+.app[data-pronto][data-imersao] .docaBotao {
+  /* Cascata de cima para baixo: 35 ms entre um botão e o seguinte, o primeiro aos 340 ms. */
+  transition:
+    transform 380ms var(--mola) calc(340ms + var(--i, 0) * 35ms),
+    background-color 0.15s;
+}
+@media (hover: hover) {
+  .docaBotao:hover {
+    background: var(--active);
+  }
+}
+.docaBotao[aria-current="page"] {
+  background: var(--vidro-ativo);
+  box-shadow: var(--vidro-sombra-leve);
+  color: var(--destaque-texto);
+}
+.docaSeparador {
+  flex: none;
+  width: 28px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line);
+}
+.docaContador {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--destaque-forte);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Dica com o nome do destino: só com mouse ou foco do teclado (decorativa, aria-hidden). */
+.dica {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.docaBotao:focus-visible .dica {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .docaBotao:hover .dica {
+    opacity: 1;
+  }
+}
+
+/* Aviso da primeira vez no aparelho (3 s). A região viva já anuncia "Menu recolhido". */
+.aviso {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(var(--barra-distancia) + var(--barra-altura) + 16px);
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--shadow-float);
+  animation: avisoEntra 260ms var(--curva-imersao) backwards;
+}
+@keyframes avisoEntra {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 900px) {
+  .aviso {
+    bottom: 24px;
+  }
+}
+
+/* Sem transparência: a doca e o botão ficam sólidos, como o resto do vidro. */
+@media (prefers-reduced-transparency: reduce) {
+  .app .doca,
+  .app .botaoPentagon {
+    background: var(--vidro-solido);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Movimento reduzido: troca direta, sem deslize nem escala, só um fade de até 120 ms. */
+@media (prefers-reduced-motion: reduce) {
+  .app .barra,
+  .app .botaoPentagon,
+  .app .doca,
+  .app .docaBotao,
+  .app .lateral {
+    transform: none !important;
+  }
+  .app[data-pronto] .vao,
+  .app[data-pronto] .docaBotao {
+    transition: none !important;
+  }
+  /* Sai: some depois do fade. */
+  .app[data-pronto] .barra,
+  .app[data-pronto] .botaoPentagon,
+  .app[data-pronto] .doca,
+  .app[data-pronto] .lateral {
+    transition:
+      opacity 120ms linear,
+      visibility 0s linear 120ms !important;
+  }
+  /* Entra: aparece na hora (o foco já pode ir para ele) e faz o fade. */
+  .app[data-pronto][data-escondida] .botaoPentagon,
+  .app[data-pronto][data-imersao] .botaoPentagon,
+  .app[data-pronto][data-imersao] .doca,
+  .app[data-pronto]:not([data-imersao], [data-escondida]) .barra,
+  .app[data-pronto]:not([data-imersao]) .lateral {
+    transition: opacity 120ms linear !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
