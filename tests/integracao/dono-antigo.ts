@@ -15,6 +15,7 @@ import { semearTrilha } from "@/server/estudos/seed";
 import { semearSeguranca } from "@/server/estudos/seguranca";
 import { semearRoadmap } from "@/server/roadmap/seed";
 import { semearRotina } from "@/server/rotina/seed";
+import { semearAcademiaAntiga } from "../academia-antiga";
 import { reconciliarAvisos, salvarInscricao } from "@/server/servicos/avisos";
 import { acervo, responderCard } from "@/server/servicos/cards";
 import { exemplo } from "./exemplo";
@@ -50,6 +51,7 @@ export async function criarDono(email: string, agora = AGORA) {
   const id = await criarUsuario(email);
   await semearTrilha(db(), id);
   await semearRotina(db(), id, SEMEADO_EM);
+  await semearAcademiaAntiga(db(), id, SEMEADO_EM);
   await semearSeguranca(db(), id, SEMEADO_EM);
   await semearRoadmap(db(), [id]);
   await db()

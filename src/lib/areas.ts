@@ -9,51 +9,71 @@ export type Area = {
   texto: string;
 };
 
-/** As 5 áreas fixas (lados do pentágono). Fonte única para o seed e para a interface. */
+/** As 5 áreas fixas (lados do pentágono): as que o usuário escolhe ao criar um item.
+ * As cores seguem os tokens de src/styles/tokens.css (modo claro); a interface usa os tokens. */
 export const AREAS: readonly Area[] = [
   {
     id: "aulas",
     nome: "Aulas",
     curto: "Aulas",
-    cor: "#4361EE",
-    fundo: "#EBEFFE",
-    texto: "#2F4AD0",
+    cor: "#0A84FF",
+    fundo: "rgb(10 132 255 / 0.14)",
+    texto: "#0A58C0",
   },
   {
     id: "provas",
     nome: "Provas e entregas",
     curto: "Provas",
-    cor: "#F2643D",
-    fundo: "#FEEDE7",
-    texto: "#B8400F",
+    cor: "#FF453A",
+    fundo: "rgb(255 69 58 / 0.14)",
+    texto: "#B0261E",
   },
   {
     id: "estudos",
     nome: "Estudos",
     curto: "Estudos",
-    cor: "#12A37A",
-    fundo: "#E3F5EF",
-    texto: "#0B7A5B",
+    cor: "#BF5AF2",
+    fundo: "rgb(191 90 242 / 0.14)",
+    texto: "#8E2EC0",
   },
   {
     id: "estagio",
     nome: "Estágio",
     curto: "Estágio",
-    cor: "#8E4FD6",
-    fundo: "#F2EAFB",
-    texto: "#7039B8",
+    cor: "#64D2FF",
+    fundo: "rgb(100 210 255 / 0.22)",
+    texto: "#0A6FB0",
   },
   {
     id: "pessoal",
     nome: "Pessoal",
     curto: "Pessoal",
-    cor: "#E0A100",
-    fundo: "#FBF3DC",
-    texto: "#8A6300",
+    cor: "#FF9F0A",
+    fundo: "rgb(255 159 10 / 0.18)",
+    texto: "#9A5300",
   },
 ];
 
-export const AREA_POR_ID = Object.fromEntries(AREAS.map((a) => [a.id, a])) as Record<AreaId, Area>;
+/**
+ * A Meta (dieta, treino e peso) é uma área à parte: o treino aparece na Agenda com a cor dela,
+ * mas ela não é um lado do pentágono nem uma escolha ao criar item.
+ */
+export const AREA_META: Area = {
+  id: "meta",
+  nome: "Meta",
+  curto: "Meta",
+  cor: "#30D158",
+  fundo: "#E3F7E9",
+  texto: "#1E7A3A",
+};
+
+/** Todas as áreas que existem no banco: as 5 do pentágono mais a Meta. Fonte do seed de áreas. */
+export const TODAS_AS_AREAS: readonly Area[] = [...AREAS, AREA_META];
+
+export const AREA_POR_ID = Object.fromEntries(TODAS_AS_AREAS.map((a) => [a.id, a])) as Record<
+  AreaId,
+  Area
+>;
 
 export function isAreaId(valor: string): valor is AreaId {
   return valor in AREA_POR_ID;

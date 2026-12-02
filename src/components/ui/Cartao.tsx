@@ -1,8 +1,21 @@
 import type { ComponentProps, ReactNode } from "react";
+import { classesVidro, type Espessura } from "./Vidro";
 import s from "./ui.module.css";
 
-export function Cartao({ className, ...resto }: ComponentProps<"section">) {
-  return <section className={[s.cartao, className].filter(Boolean).join(" ")} {...resto} />;
+type Props = ComponentProps<"section"> & {
+  /** Material do cartão. Padrão: regular. */
+  vidro?: Espessura;
+  /** Sobe 3 px no hover e encolhe ao tocar: use só em cartão clicável. */
+  interativo?: boolean;
+};
+
+export function Cartao({ vidro = "regular", interativo, className, ...resto }: Props) {
+  const classe = classesVidro(vidro, {
+    toque: interativo,
+    eleva: interativo,
+    extra: [s.cartao, className].filter(Boolean).join(" "),
+  });
+  return <section className={classe} {...resto} />;
 }
 
 export function CartaoCabeca({
@@ -23,6 +36,7 @@ export function CartaoCabeca({
   );
 }
 
+/** Rótulo de seção: 13 px, 600, caixa alta. */
 export function Rotulo({ children, className, ...resto }: ComponentProps<"span">) {
   return (
     <span className={[s.rotulo, className].filter(Boolean).join(" ")} {...resto}>

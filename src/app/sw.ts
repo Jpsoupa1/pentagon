@@ -20,10 +20,11 @@ const serwist = new Serwist({
   navigationPreload: true,
   disableDevLogs: true,
   runtimeCaching: [
-    // Login, disparo de avisos, cron e feed nunca vêm do cache.
+    // Login, disparo de avisos, cron e feed nunca vêm do cache. A Meta guarda dado de saúde:
+    // fica de fora do cache `apis` do defaultCache, para não sobreviver ao logout.
     {
       matcher: ({ url, sameOrigin }) =>
-        sameOrigin && /^\/api\/(auth|push|cron|calendario)\b/.test(url.pathname),
+        sameOrigin && /^\/api\/(auth|push|cron|calendario|meta)\b/.test(url.pathname),
       handler: new NetworkOnly(),
     },
     // Exportação sempre fresca.

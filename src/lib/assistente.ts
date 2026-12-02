@@ -70,8 +70,24 @@ export type ConflitoVisivel = {
   correcao: string | null;
 };
 
+/** Categoria de uma ação da Meta: diz qual tile o painel desenha. */
+export const categoriasMeta = ["refeicao", "agua", "carga", "peso", "treino"] as const;
+export type CategoriaMeta = (typeof categoriasMeta)[number];
+
+/** O que as ferramentas da Meta guardam em cada ação, para o painel e o "Ver na Meta". */
+export type AcaoMeta = {
+  categoria: CategoriaMeta;
+  /** Nome da ferramenta que fez a ação (`registrar_peso`, `adicionar_agua`...). */
+  ferramenta: string;
+  /** Ex.: "Água: 1,25 para 1,75 L". Montado pelo servidor, nunca pelo modelo. */
+  resumo: string;
+  /** Rota da Meta que mostra o resultado (`/meta`, `/meta/treino?treino=B`, `/meta/progresso`). */
+  href: string;
+};
+
 export type AcaoVisivel = {
   id: string;
+  /** Selo da ação (criado, alterado...). Não é a categoria da Meta: veja `categoria`. */
   tipo: TipoDeAcao;
   status: StatusDaAcao;
   areaId: AreaId | null;
@@ -79,6 +95,11 @@ export type AcaoVisivel = {
   campos: { rotulo: string; antes: string | null; depois: string | null }[];
   conflitos: ConflitoVisivel[];
   conflitoDecisao: string | null;
+  /** Ações das ferramentas da Meta: categoria (tile), ferramenta, resumo e link. Null nas demais. */
+  categoria: CategoriaMeta | null;
+  ferramenta: string | null;
+  resumo: string | null;
+  href: string | null;
 };
 
 export type ItemDeConsulta = {

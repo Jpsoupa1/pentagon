@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Icone } from "@/components/shell/icones";
 import { AtivarAvisos } from "@/components/telas/AtivarAvisos";
 import { FeedCalendario } from "@/components/telas/FeedCalendario";
 import { AreasNoFeed, Feriados } from "@/components/telas/Feriados";
 import { FormAjustes } from "@/components/telas/FormAjustes";
 import { BlocosDeEstudo } from "@/components/telas/BlocosDeEstudo";
-import { Botao } from "@/components/ui/Botao";
+import { Preferencias } from "@/components/telas/Preferencias";
+import { aparenciaDe } from "@/lib/aparencia";
+import { BotaoSair } from "@/components/telas/BotaoSair";
+import { ImportarPlano } from "@/components/telas/meta/ImportarPlano";
 import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
 import uiS from "@/components/ui/ui.module.css";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
@@ -14,6 +16,7 @@ import { signOut } from "@/server/auth";
 import { exigirUsuario } from "@/server/sessao";
 import { chavePublicaVapid } from "@/server/avisos/push";
 import { obterAjustes } from "@/server/servicos/ajustes";
+import { podeUsarMeta } from "@/server/servicos/meta";
 import { ehDono } from "@/server/servicos/plano";
 import { tokenAtivo } from "@/server/servicos/calendario";
 import { consumoDoMes } from "@/server/assistente/consumo";
@@ -25,12 +28,13 @@ export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function Ajustes() {
   const usuario = await exigirUsuario();
-  const [ajustes, token, cabecalhos, feriados, dono] = await Promise.all([
+  const [ajustes, token, cabecalhos, feriados, dono, usaMeta] = await Promise.all([
     obterAjustes(usuario.id),
     tokenAtivo(usuario.id),
     headers(),
     listarFeriados(usuario.id),
     ehDono(usuario.id),
+    podeUsarMeta(usuario.id),
   ]);
   const consumo = await consumoDoMes(usuario.id, ajustes.fuso);
   const ano = new Date().getFullYear();
@@ -40,6 +44,18 @@ export default async function Ajustes() {
     <>
       <CabecalhoPagina titulo="Ajustes" sobre={usuario.email ?? undefined} />
       <div className={layout.duas}>
+        <Preferencias
+          inicial={{
+            tema: aparenciaDe(ajustes).tema,
+            corDestaque: aparenciaDe(ajustes).destaque,
+            movimentoFundo: ajustes.movimentoFundo,
+            notifMeta: ajustes.notifMeta,
+            notifProvas3d: ajustes.notifProvas3d,
+            silencioAula: ajustes.silencioAula,
+            assistenteAtalho: ajustes.assistenteAtalho,
+            assistenteMostrarFeito: ajustes.assistenteMostrarFeito,
+          }}
+        />
         <Cartao>
           <CartaoCabeca titulo="Rotina" />
           <FormAjustes
@@ -61,6 +77,12 @@ export default async function Ajustes() {
                 avisoBlocosMin: ajustes.avisoBlocosMin,
               }}
             />
+          </Cartao>
+        )}
+        {usaMeta && (
+          <Cartao id="plano-da-meta">
+            <CartaoCabeca titulo="Plano da Meta" />
+            <ImportarPlano modo="trocar" />
           </Cartao>
         )}
         <Cartao>
@@ -109,16 +131,12 @@ export default async function Ajustes() {
             <p className={layout.meta} style={{ marginBottom: 14 }}>
               Conectado como {usuario.name ?? usuario.email} pelo GitHub.
             </p>
-            <form
-              action={async () => {
+            <BotaoSair
+              sair={async () => {
                 "use server";
                 await signOut({ redirectTo: "/login" });
               }}
-            >
-              <Botao type="submit" variante="secundario">
-                <Icone nome="sair" tamanho={18} /> Sair
-              </Botao>
-            </form>
+            />
           </Cartao>
         </div>
       </div>

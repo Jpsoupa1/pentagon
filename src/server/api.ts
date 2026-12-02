@@ -4,6 +4,7 @@ import { z, ZodError } from "zod";
 import { auth } from "./auth";
 import {
   Conflito,
+  CorpoGrandeDemais,
   EntradaInvalida,
   LimiteExcedido,
   NaoEncontrado,
@@ -55,6 +56,8 @@ export function respostaDeErro(erro: unknown) {
   if (erro instanceof EntradaInvalida) {
     return NextResponse.json({ erro: erro.message, detalhes: erro.detalhes }, { status: 400 });
   }
+  if (erro instanceof CorpoGrandeDemais)
+    return NextResponse.json({ erro: erro.message }, { status: 413 });
   if (erro instanceof Proibido) return NextResponse.json({ erro: erro.message }, { status: 403 });
   if (erro instanceof NaoEncontrado)
     return NextResponse.json({ erro: erro.message }, { status: 404 });

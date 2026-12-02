@@ -165,8 +165,8 @@
   align-content: start;
   padding: 20px;
   border-radius: var(--r-lg);
-  background: var(--destaque);
-  color: var(--on-destaque);
+  background: var(--realce);
+  color: var(--on-realce);
   box-shadow: inset 0 3px 0 var(--fase);
 }
 .proximoTopo {
@@ -183,7 +183,7 @@
   padding: 3px 9px;
   border-radius: var(--r-pill);
   background: rgb(255 255 255 / 0.12);
-  color: var(--on-destaque);
+  color: var(--on-realce);
   font-size: var(--fs-label);
 }
 .proximoRotulo {
@@ -191,7 +191,7 @@
   font-size: var(--fs-tiny);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--on-destaque-2);
+  color: var(--on-realce-2);
 }
 .proximoNome {
   display: grid;
@@ -204,7 +204,7 @@
   line-height: 1;
 }
 .proximoNome span {
-  color: var(--on-destaque-2);
+  color: var(--on-realce-2);
   font-size: var(--fs-small);
 }
 .proximoDias {
@@ -220,11 +220,11 @@
   line-height: 1;
 }
 .proximoDias span:last-child {
-  color: var(--on-destaque-2);
+  color: var(--on-realce-2);
 }
 .proximoMeta {
   font-size: var(--fs-small);
-  color: var(--on-destaque-2);
+  color: var(--on-realce-2);
 }
 .proximoBarra {
   display: grid;
@@ -233,7 +233,7 @@
 }
 .proximoBarraTexto {
   font-size: var(--fs-small);
-  color: var(--on-destaque-2);
+  color: var(--on-realce-2);
 }
 .barraEscura {
   height: 6px;
@@ -258,8 +258,8 @@
   padding: 0 16px;
   border: 0;
   border-radius: var(--r-sm);
-  background: var(--on-destaque);
-  color: var(--destaque);
+  background: var(--on-realce);
+  color: var(--realce);
   font-weight: 650;
   transition: transform 0.15s;
 }
@@ -267,7 +267,7 @@
   transform: translateX(2px);
 }
 .proximo :focus-visible {
-  outline-color: var(--on-destaque);
+  outline-color: var(--on-realce);
 }
 
 /* ---------- Mapa (notebook) */
@@ -1152,8 +1152,8 @@
   gap: 8px;
   padding: 10px 8px 10px 16px;
   border-radius: var(--r-md);
-  background: var(--destaque);
-  color: var(--on-destaque);
+  background: var(--realce);
+  color: var(--on-realce);
   font-size: var(--fs-small);
   box-shadow: var(--shadow-float);
   pointer-events: auto;
@@ -1166,7 +1166,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--on-destaque);
+  color: var(--on-realce);
   font-size: 20px;
 }
 

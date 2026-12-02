@@ -2,7 +2,9 @@
   display: block;
   width: 100%;
   min-width: 0;
-  padding: 0;
+  /* O padding vertical com margem negativa dá 44 px de toque sem deslocar a linha. */
+  padding: 12px 0;
+  margin-block: -12px;
   border: 0;
   background: none;
   text-align: left;

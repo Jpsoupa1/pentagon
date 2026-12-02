@@ -149,7 +149,14 @@ export function expandirOcorrencias(
 
 /** Minutos planejados por área num conjunto de ocorrências (dia inteiro não conta). */
 export function minutosPorArea(ocorrencias: Ocorrencia[]): Record<AreaId, number> {
-  const total: Record<AreaId, number> = { aulas: 0, provas: 0, estudos: 0, estagio: 0, pessoal: 0 };
+  const total: Record<AreaId, number> = {
+    aulas: 0,
+    provas: 0,
+    estudos: 0,
+    estagio: 0,
+    pessoal: 0,
+    meta: 0,
+  };
   for (const o of ocorrencias) {
     if (o.diaInteiro) continue;
     total[o.areaId] += Math.round((o.fim.getTime() - o.inicio.getTime()) / 60_000);

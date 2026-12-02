@@ -1,0 +1,45 @@
+.anel {
+  position: relative;
+  flex: none;
+}
+.anel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+  O arco cresce de 0 ao valor em 0,6 s. É a única exceção à regra "só transform e opacity":
+  o traço do SVG não tem equivalente em transform, e o custo é de um círculo pequeno.
+*/
+.arco {
+  transition: stroke-dashoffset var(--t-anel) cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: anel-entra var(--t-anel) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes anel-entra {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes anel-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Movimento reduzido: o arco só aparece com fade. */
+@media (prefers-reduced-motion: reduce) {
+  .arco {
+    transition: none;
+    animation: anel-fade var(--t-toque) linear backwards !important;
+  }
+}

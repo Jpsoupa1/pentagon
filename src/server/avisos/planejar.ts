@@ -4,7 +4,7 @@ import type { Ocorrencia } from "../agenda/recorrencia";
 
 // Regras puras de agendamento de avisos: o que deveria estar agendado e o que muda.
 
-export type AlvoAviso = "evento" | "avaliacao" | "sessao" | "lembrete" | "bloco" | "folga";
+export type AlvoAviso = "evento" | "avaliacao" | "sessao" | "lembrete" | "bloco" | "folga" | "meta";
 
 export type AvisoDesejado = {
   alvoTipo: AlvoAviso;
@@ -115,11 +115,17 @@ export type AvaliacaoParaAviso = {
   lembrarMin: number | null;
 };
 
-/** Provas e entregas: na véspera (24 h antes) e horas antes (o "lembrar antes" da avaliação). */
+const TRES_DIAS_MIN = 3 * 24 * 60;
+
+/**
+ * Provas e entregas: na véspera (24 h antes) e horas antes (o "lembrar antes" da avaliação).
+ * Com `avisar3Dias` (preferência `notif_provas_3d`), as provas também avisam 3 dias antes.
+ */
 export function avisosDeAvaliacoes(
   avaliacoes: AvaliacaoParaAviso[],
   agora: Date,
   horaLocal: (d: Date) => string,
+  avisar3Dias = false,
 ): AvisoDesejado[] {
   const saida: AvisoDesejado[] = [];
   for (const a of avaliacoes) {
@@ -130,6 +136,12 @@ export function avisosDeAvaliacoes(
       momentos.push({
         quando: new Date(a.entregaEm.getTime() - a.lembrarMin * 60_000),
         titulo: `${nome} ${minutosTexto(a.lembrarMin)} · ${horaLocal(a.entregaEm)}`,
+      });
+    }
+    if (avisar3Dias && a.tipo === "Prova" && a.lembrarMin !== TRES_DIAS_MIN) {
+      momentos.push({
+        quando: new Date(a.entregaEm.getTime() - TRES_DIAS_MIN * 60_000),
+        titulo: `Em 3 dias: ${nome} às ${horaLocal(a.entregaEm)}`,
       });
     }
     for (const m of momentos) {
@@ -146,6 +158,16 @@ export function avisosDeAvaliacoes(
     }
   }
   return saida;
+}
+
+/** Preferência "silêncio durante a aula": tira os avisos que cairiam com uma aula em andamento. */
+export function semAvisosEmAula(
+  avisos: AvisoDesejado[],
+  aulas: { inicio: Date; fim: Date }[],
+): AvisoDesejado[] {
+  return avisos.filter(
+    (a) => !aulas.some((u) => a.enviarEm.getTime() >= u.inicio.getTime() && a.enviarEm < u.fim),
+  );
 }
 
 /** Lembretes: aviso na hora marcada. */

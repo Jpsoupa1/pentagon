@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Checklist, ConcluirAvaliacao } from "@/components/telas/Acoes";
 import { EditarAvaliacao } from "@/components/telas/EditarAvaliacao";
+import { ProximaProva } from "@/components/telas/ProximaProva";
 import { Cartao, CartaoCabeca, Rotulo } from "@/components/ui/Cartao";
 import { ChipArea } from "@/components/ui/ChipArea";
 import { Contagem } from "@/components/ui/Contagem";
@@ -64,6 +65,15 @@ export default async function Provas({ searchParams }: PageProps<"/provas">) {
       ) : (
         <div className={layout.listaDetalhe}>
           <div className={layout.pilha}>
+            {abertas[0] && (
+              <ProximaProva
+                id={abertas[0].id}
+                titulo={abertas[0].titulo}
+                tipo={TIPO_AVALIACAO_NOME[abertas[0].tipo]}
+                dias={contagemRegressiva(abertas[0].entregaEm, agora, fuso).dias}
+                quando={`${dataCurta(partesLocais(abertas[0].entregaEm, fuso).data)} às ${horaLocal(abertas[0].entregaEm, fuso)}`}
+              />
+            )}
             {grupos.map((g) => (
               <Cartao key={g.titulo} aria-label={g.titulo}>
                 <CartaoCabeca

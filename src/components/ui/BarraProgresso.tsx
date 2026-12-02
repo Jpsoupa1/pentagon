@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import s from "./ui.module.css";
 
+/** Barra fina de progresso. A cor vem de `data-area` do ancestral ou, sem área, do destaque. */
 export function BarraProgresso({
   valor,
   rotulo,
@@ -10,7 +12,7 @@ export function BarraProgresso({
   rotulo: string;
   escura?: boolean;
 }) {
-  const pct = Math.round(Math.min(1, Math.max(0, valor)) * 100);
+  const pct = Math.round(Math.min(1, Math.max(0, Number.isFinite(valor) ? valor : 0)) * 100);
   return (
     <div
       className={[s.barra, escura && s.barraEscura].filter(Boolean).join(" ")}
@@ -20,7 +22,7 @@ export function BarraProgresso({
       aria-valuemax={100}
       aria-valuenow={pct}
     >
-      <span style={{ width: `${pct}%` }} />
+      <span style={{ "--falta": `${pct - 100}%` } as CSSProperties} />
     </div>
   );
 }

@@ -76,10 +76,55 @@ for (const t of LARGURAS) {
   });
 }
 
-test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
+  page,
+  request,
+  browserName,
+}) => {
+  if (browserName === "webkit") {
+    // O WebKit headless do Playwright pinta o backdrop-filter na CPU e, em Hoje (13 camadas de
+    // vidro, inclusive as fora da tela, a 3x), leva segundos por quadro: o requestAnimationFrame
+    // quase não dispara e a folha que sobe nunca fica "stable" para o clique. Sem o desfoque o
+    // fluxo é o mesmo; o vidro continua coberto pelo Chromium e pelas capturas de tela.
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const estilo = document.createElement("style");
+        estilo.textContent =
+          "*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}";
+        document.head.append(estilo);
+      });
+    });
+  }
+  // O seed da Meta tira a Academia antiga da Agenda do dono no primeiro acesso (a Home já o faz),
+  // então o teste cria o compromisso com que vai conflitar em vez de depender dela.
+  const bloqueio = await request.post("/api/eventos", {
+    data: {
+      titulo: "Aula de apoio",
+      areaId: "pessoal",
+      data: hojeEmSaoPaulo(),
+      hora: "16:00",
+      duracaoMin: 80,
+      diasSemana: [1, 2, 3, 4, 5],
+      ignorarConflito: true,
+    },
+  });
+  expect(bloqueio.status(), await bloqueio.text()).toBe(201);
+  // Sem forçar a largura: o perfil do iPhone é de celular (no WebKit o setViewportSize de 1440 px
+  // não vira layout largo) e o "Novo item" fica na barra lateral (a partir de 900 px) ou, no
+  // celular, dentro de "Mais". Vale o botão que está visível no layout em que o teste roda.
   await page.goto("/");
-  await page.getByRole("button", { name: "Novo item" }).first().click();
+  const lateral = page.getByRole("navigation", { name: "Principal" }).getByRole("button", {
+    name: "Novo item",
+  });
+  if (await lateral.isVisible()) {
+    await lateral.click();
+  } else {
+    await page.getByRole("button", { name: "Mais" }).click();
+    await page
+      .getByRole("dialog", { name: "Mais" })
+      .getByRole("button", { name: "Novo item" })
+      .click();
+  }
   const folha = page.getByRole("dialog", { name: "Novo item" });
   await folha.getByLabel("Título").fill("Natação");
   await folha.getByText("Pessoal", { exact: true }).click();
@@ -87,9 +132,9 @@ test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
   await folha.getByLabel("Fim").fill("17:30");
   await folha.getByRole("combobox", { name: "Repetir" }).selectOption("uteis");
   await folha.getByRole("button", { name: "Salvar na agenda" }).click();
-  // A rotina já tem academia nesse horário: o servidor acusa o conflito e pede confirmação.
+  // Já existe um compromisso nesse horário: o servidor acusa o conflito e pede confirmação.
   await expect(folha.getByText("Esse horário choca com outro compromisso")).toBeVisible();
-  await expect(folha.getByText(/choca com Academia/).first()).toBeVisible();
+  await expect(folha.getByText(/choca com Aula de apoio/).first()).toBeVisible();
   await folha.getByRole("button", { name: "Salvar mesmo assim" }).click();
   await expect(folha).toBeHidden();
   // Salvar dispara router.refresh() em Hoje; no WebKit ele pode atropelar a próxima navegação.
@@ -98,7 +143,7 @@ test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
     await page.goto("/agenda");
   }).toPass({ timeout: 15_000 });
   await expect(
-    page.locator('[data-area="pessoal"]').filter({ hasText: "Academia" }).first(),
+    page.locator('[data-area="pessoal"]').filter({ hasText: "Natação" }).first(),
   ).toBeVisible();
 });
 
@@ -630,6 +675,8 @@ test.describe("Estudos e Trilhas para quem não é dono", () => {
         hora: "12:30",
         duracaoMin: 45,
         lembrarMin: 15,
+        // A conta fora do plano guarda os compromissos das execuções anteriores.
+        ignorarConflito: true,
       },
     });
     expect(r.status(), await r.text()).toBe(201);

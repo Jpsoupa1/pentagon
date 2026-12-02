@@ -50,3 +50,7 @@ next-env.d.ts
 # serwist
 /public/sw*
 /public/swe-worker*
+
+# mockups de referência do design (ficam só na máquina)
+referencia_design/
+pentagon_referencia_design.zip

@@ -1,14 +1,14 @@
 import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { AREAS } from "../src/lib/areas";
+import { TODAS_AS_AREAS } from "../src/lib/areas";
 import { areas } from "../src/server/db/schema";
 
-/** Idempotente: cria ou atualiza as 5 áreas fixas. */
+/** Idempotente: cria ou atualiza as áreas fixas (as 5 do pentágono e a Meta). */
 export async function semearAreas(db: NodePgDatabase) {
   await db
     .insert(areas)
     .values(
-      AREAS.map((a, i) => ({
+      TODAS_AS_AREAS.map((a, i) => ({
         id: a.id,
         nome: a.nome,
         cor: a.cor,

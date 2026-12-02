@@ -11,6 +11,7 @@ import {
   avisosDeLembretes,
   avisosDeSessoes,
   diferencaAvisos,
+  semAvisosEmAula,
   type AvisoExistente,
 } from "./planejar";
 
@@ -179,6 +180,41 @@ describe("avisos de todas as áreas", () => {
       [paraUtc("2026-10-19", "19:10").toISOString(), "Amanhã: Prova de CALC às 19:10"],
       [paraUtc("2026-10-20", "17:10").toISOString(), "Prova de CALC em 2 h · 19:10"],
     ]);
+  });
+
+  it("prova avisa 3 dias antes só com a preferência ligada", () => {
+    const prova = {
+      id: "p1",
+      titulo: "Prova 1",
+      tipo: "Prova",
+      sigla: "CALC",
+      entregaEm: paraUtc("2026-10-22", "19:10"),
+      lembrarMin: null,
+    };
+    const quando = (avisos: ReturnType<typeof avisosDeAvaliacoes>) =>
+      avisos.map((x) => [x.enviarEm.toISOString(), x.titulo]);
+    expect(quando(avisosDeAvaliacoes([prova], agora, hl, true))).toEqual([
+      [paraUtc("2026-10-19", "19:10").toISOString(), "Em 3 dias: Prova de CALC às 19:10"],
+    ]);
+    expect(avisosDeAvaliacoes([prova], agora, hl, false)).toEqual([]);
+    // Entrega que não é prova não ganha o aviso de 3 dias.
+    expect(avisosDeAvaliacoes([{ ...prova, tipo: "Entrega" }], agora, hl, true)).toEqual([]);
+  });
+
+  it("silêncio na aula tira só os avisos que cairiam durante a aula", () => {
+    const aula = { inicio: paraUtc("2026-10-19", "19:00"), fim: paraUtc("2026-10-19", "22:00") };
+    const aviso = (hora: string) => ({
+      alvoTipo: "meta" as const,
+      alvoId: hora,
+      ocorrencia: null,
+      enviarEm: paraUtc("2026-10-19", hora),
+      titulo: "t",
+      corpo: "c",
+      url: "/",
+    });
+    const antes = [aviso("18:59"), aviso("19:00"), aviso("21:59"), aviso("22:00")];
+    expect(semAvisosEmAula(antes, [aula]).map((a) => a.alvoId)).toEqual(["18:59", "22:00"]);
+    expect(semAvisosEmAula(antes, [])).toHaveLength(4);
   });
 
   it("lembrete avisa na hora marcada, só dentro da janela", () => {

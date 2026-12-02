@@ -26,7 +26,7 @@ describe("trilha Segurança", () => {
     });
   });
 
-  it("não cruza com estágio, academia, aulas nem com a DevOps (que fica com todas as tardes)", () => {
+  it("não cruza com estágio, aulas nem com a DevOps (que fica com todas as tardes)", () => {
     const ocupados = [
       ...COMPROMISSOS.flatMap((c) =>
         c.dias.map((dia) => ({ dia, ini: hmParaMin(c.hora), fim: hmParaMin(c.hora) + c.minutos })),

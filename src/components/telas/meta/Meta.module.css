@@ -1,0 +1,130 @@
+/* Peças comuns das telas da Meta: cabeçalho, abas, avisos, estados de carregamento e erro. */
+
+.meta {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Abas: o controle segmentado ocupa a largura toda, cada aba divide o espaço */
+.abas {
+  margin-bottom: 20px;
+}
+.abas > nav {
+  display: flex;
+  width: 100%;
+}
+.abas > nav > a {
+  flex: 1;
+}
+@media (min-width: 768px) {
+  .abas > nav {
+    width: auto;
+    display: inline-flex;
+  }
+  .abas > nav > a {
+    flex: none;
+    min-width: 110px;
+  }
+}
+
+/* ---------- Pílula "peso atual → próxima meta" */
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Colunas das telas (uma no celular, duas a partir de 1024 px) */
+.colunas {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pilha {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .colunas {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+}
+
+/* ---------- Aviso e erro dentro do vidro */
+.aviso {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+}
+.avisoTexto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+.avisoTexto p {
+  color: var(--ink-2);
+}
+.avisoAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.erro {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---------- Carregamento: vidro que pulsa (só opacidade) */
+.esqueleto {
+  display: grid;
+  gap: 16px;
+}
+.bloco {
+  border-radius: var(--r-cartao);
+  animation: pulsa 1.4s ease-in-out infinite alternate;
+}
+@keyframes pulsa {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloco {
+    animation: none !important;
+  }
+}
+
+/* ---------- Estado de erro da rota */
+.falha {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 24px;
+  border-radius: var(--r-cartao);
+}
+.falha h2 {
+  font-size: var(--fs-card);
+  font-weight: 700;
+}
+.falha p {
+  color: var(--text-2);
+}

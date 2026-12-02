@@ -94,6 +94,10 @@ export async function visaoDaExecucao(userId: string, runId: string): Promise<Ex
         : null,
     })),
     conflitoDecisao: a.conflitoDecisao,
+    categoria: a.descricao.meta?.categoria ?? null,
+    ferramenta: a.descricao.meta?.ferramenta ?? null,
+    resumo: a.descricao.meta?.resumo ?? null,
+    href: a.descricao.meta?.href ?? null,
   }));
   return {
     id: r.id,

@@ -1,0 +1,171 @@
+/* Aba Dieta da Meta: total do plano e um cartão por refeição. */
+
+.total {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--r-cartao);
+}
+.totalCabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titulo {
+  font-size: var(--fs-cabeca);
+  font-weight: 700;
+}
+.apoio {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+}
+.numero {
+  display: grid;
+  gap: 2px;
+  padding: 10px 4px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  min-width: 0;
+}
+.numero b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.numero span {
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.refeicoes {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .refeicoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.refeicao {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 26px;
+  min-width: 0;
+}
+.refeicaoTopo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.refeicaoNome {
+  font-size: 17px;
+  font-weight: 700;
+}
+.refeicaoHora {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.chipKcal {
+  background: var(--realce);
+  color: var(--on-realce);
+}
+.itens {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.trocas {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--lembretes-bg);
+  color: var(--lembretes-text);
+}
+.trocas svg {
+  flex: none;
+  margin-top: 2px;
+}
+.trocas ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+
+/* ---------- Ajustes de calorias aplicados */
+.ajustes {
+  display: grid;
+  gap: 10px;
+}
+.ajustesTitulo {
+  padding: 4px 4px 0;
+  font-size: var(--fs-card);
+  font-weight: 700;
+}
+.ajustesLista {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ajuste {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--r-bloco);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ajuste b {
+  font-size: 15px;
+}
+.ajuste p {
+  color: var(--text-2);
+}
+
+/* Atalho discreto para trocar o plano pelos Ajustes. */
+.trocarPlano {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-self: start;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
