@@ -3,7 +3,15 @@ import { enfileirar } from "./fila";
 export type Resultado<T> =
   | { ok: true; dados: T; enfileirado?: false }
   | { ok: true; enfileirado: true; dados?: undefined }
-  | { ok: false; erro: string; campos?: Record<string, string[]>; detalhes?: unknown };
+  | {
+      ok: false;
+      erro: string;
+      campos?: Record<string, string[]>;
+      detalhes?: unknown;
+      /** Só quando o servidor respondeu: o status HTTP e, nos conflitos (409), o código do motivo. */
+      status?: number;
+      motivo?: string;
+    };
 
 export const SEM_CONEXAO = "Sem conexão. Tente de novo quando a internet voltar.";
 
@@ -43,6 +51,8 @@ export async function enviar<T = unknown>(
       erro: json.erro ?? "Não foi possível salvar.",
       campos: json.campos,
       detalhes: json.detalhes,
+      status: r.status,
+      motivo: json.motivo,
     };
   return { ok: true, dados: json as T };
 }

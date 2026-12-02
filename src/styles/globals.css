@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./vidro.css";
 
 *,
 *::before,
@@ -19,6 +20,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--fs-body);
   line-height: 1.45;
+  font-feature-settings: "cv11", "ss03";
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
@@ -53,8 +55,8 @@ button {
   border-radius: 6px;
 }
 
+/* Números tabulares em Inter. Para trecho de código, use a fonte --font-mono. */
 .mono {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -70,11 +72,14 @@ button {
   border: 0;
 }
 
+/* Movimento reduzido: sem manchas, escala nem deslize. O que sobra é só fade. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

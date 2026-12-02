@@ -2,6 +2,7 @@
   padding: 0;
   border: 0;
   background: transparent;
+  color: inherit;
   max-width: none;
   max-height: none;
   width: 100%;
@@ -10,29 +11,39 @@
   inset: 0;
 }
 .folha::backdrop {
-  background: rgb(21 23 28 / 0.35);
+  background: var(--veu);
 }
 .folha[open] {
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
+/* Vidro espesso: o sheet e o modal são a camada mais alta. */
 .conteudo {
   width: 100%;
   max-height: calc(100dvh - var(--safe-top) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--surface);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  box-shadow: var(--shadow-sheet);
+  background: var(--vidro-espesso-bg);
+  border: 1px solid var(--vidro-espesso-borda);
+  border-bottom: 0;
+  border-radius: var(--r-cartao) var(--r-cartao) 0 0;
+  box-shadow: var(--vidro-espesso-sombra);
+  -webkit-backdrop-filter: var(--vidro-espesso-blur);
+  backdrop-filter: var(--vidro-espesso-blur);
   padding: 8px 20px calc(20px + var(--safe-bottom));
-  animation: subir 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: subir var(--t-sheet) cubic-bezier(0.32, 0.72, 0, 1);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .conteudo {
+    background: var(--vidro-solido);
+  }
 }
 .alca {
   width: 40px;
   height: 5px;
   border-radius: var(--r-pill);
-  background: var(--line);
+  background: var(--line-strong);
   margin: 0 auto 8px;
 }
 .cabeca {
@@ -43,8 +54,8 @@
   margin-bottom: 12px;
 }
 .titulo {
-  font-size: var(--fs-card);
-  font-weight: 650;
+  font-size: var(--fs-titulo);
+  font-weight: 700;
 }
 .fechar {
   display: grid;
@@ -52,14 +63,28 @@
   width: var(--touch);
   height: var(--touch);
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   background: var(--active);
   color: var(--text-2);
+  transition: transform var(--t-toque) var(--mola);
+}
+.fechar:active {
+  transform: scale(var(--escala-toque));
 }
 
 @keyframes subir {
   from {
-    transform: translateY(40px);
+    transform: translateY(100%);
+  }
+}
+@keyframes entrar {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes aparecer {
+  from {
     opacity: 0;
   }
 }
@@ -70,11 +95,23 @@
   }
   .conteudo {
     max-width: 540px;
-    border-radius: var(--r-lg);
+    border: 1px solid var(--vidro-espesso-borda);
+    border-radius: var(--r-cartao);
     padding: 20px 24px 24px;
     margin: 24px;
+    animation-name: entrar;
   }
   .alca {
     display: none;
+  }
+}
+
+/* Movimento reduzido: sem deslize, só fade (!important porque o reset global zera as durações). */
+@media (prefers-reduced-motion: reduce) {
+  .conteudo {
+    animation: aparecer var(--t-toque) linear !important;
+  }
+  .fechar:active {
+    transform: none;
   }
 }

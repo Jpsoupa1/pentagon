@@ -76,7 +76,24 @@ for (const t of LARGURAS) {
   });
 }
 
-test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({ page }) => {
+test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
+  page,
+  request,
+}) => {
+  // O seed da Meta tira a Academia antiga da Agenda do dono no primeiro acesso (a Home já o faz),
+  // então o teste cria o compromisso com que vai conflitar em vez de depender dela.
+  const bloqueio = await request.post("/api/eventos", {
+    data: {
+      titulo: "Aula de apoio",
+      areaId: "pessoal",
+      data: hojeEmSaoPaulo(),
+      hora: "16:00",
+      duracaoMin: 80,
+      diasSemana: [1, 2, 3, 4, 5],
+      ignorarConflito: true,
+    },
+  });
+  expect(bloqueio.status(), await bloqueio.text()).toBe(201);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.getByRole("button", { name: "Novo item" }).first().click();
@@ -87,9 +104,9 @@ test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
   await folha.getByLabel("Fim").fill("17:30");
   await folha.getByRole("combobox", { name: "Repetir" }).selectOption("uteis");
   await folha.getByRole("button", { name: "Salvar na agenda" }).click();
-  // A rotina já tem academia nesse horário: o servidor acusa o conflito e pede confirmação.
+  // Já existe um compromisso nesse horário: o servidor acusa o conflito e pede confirmação.
   await expect(folha.getByText("Esse horário choca com outro compromisso")).toBeVisible();
-  await expect(folha.getByText(/choca com Academia/).first()).toBeVisible();
+  await expect(folha.getByText(/choca com Aula de apoio/).first()).toBeVisible();
   await folha.getByRole("button", { name: "Salvar mesmo assim" }).click();
   await expect(folha).toBeHidden();
   // Salvar dispara router.refresh() em Hoje; no WebKit ele pode atropelar a próxima navegação.
@@ -98,7 +115,7 @@ test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
     await page.goto("/agenda");
   }).toPass({ timeout: 15_000 });
   await expect(
-    page.locator('[data-area="pessoal"]').filter({ hasText: "Academia" }).first(),
+    page.locator('[data-area="pessoal"]').filter({ hasText: "Natação" }).first(),
   ).toBeVisible();
 });
 
@@ -630,6 +647,8 @@ test.describe("Estudos e Trilhas para quem não é dono", () => {
         hora: "12:30",
         duracaoMin: 45,
         lembrarMin: 15,
+        // A conta fora do plano guarda os compromissos das execuções anteriores.
+        ignorarConflito: true,
       },
     });
     expect(r.status(), await r.text()).toBe(201);

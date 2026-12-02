@@ -15,6 +15,9 @@ export class Conflito extends Error {
   }
 }
 
+/** O corpo do pedido passa do limite da rota (413). */
+export class CorpoGrandeDemais extends Error {}
+
 /** A conta não tem acesso a este recurso (403). */
 export class Proibido extends Error {}
 

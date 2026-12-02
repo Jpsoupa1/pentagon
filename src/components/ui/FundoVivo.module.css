@@ -1,0 +1,85 @@
+/* Camada fixa atrás de tudo. Cada variante troca só a cor base. */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--fundo-base);
+}
+.fundo[data-variante="meta"] {
+  background: var(--fundo-meta);
+}
+.fundo[data-variante="dieta"] {
+  background: var(--fundo-dieta);
+}
+.fundo[data-variante="provas"] {
+  background: var(--fundo-provas);
+}
+.fundo[data-variante="estudos"] {
+  background: var(--fundo-estudos);
+}
+.fundo[data-variante="estagio"] {
+  background: var(--fundo-estagio);
+}
+
+/* Em qualquer tela da Meta (inclusive Progresso, que usa o fundo base) as manchas são verde e ciano. */
+.fundo[data-meta] {
+  --mancha-1: #5ac8fa;
+  --mancha-2: #30d158;
+  --mancha-3: #64d2ff;
+}
+
+/* Mancha: blur 60 a 80 px, opacidade 0,5 a 0,6 (0,35 no escuro), deriva 30 px, 24 px e escala 1,12. */
+.mancha {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: var(--mancha-opacidade);
+  will-change: transform;
+  animation: deriva 18s ease-in-out infinite alternate;
+}
+.m1 {
+  width: clamp(300px, 42vw, 620px);
+  aspect-ratio: 1;
+  left: -12%;
+  top: -10%;
+  background: var(--mancha-1);
+}
+.m2 {
+  width: clamp(280px, 38vw, 560px);
+  aspect-ratio: 1;
+  right: -12%;
+  top: 34%;
+  background: var(--mancha-2);
+  animation-delay: -6s;
+}
+.m3 {
+  width: clamp(260px, 34vw, 500px);
+  aspect-ratio: 1;
+  left: 30%;
+  bottom: -18%;
+  background: var(--mancha-3);
+  animation-delay: -11s;
+}
+
+@keyframes deriva {
+  to {
+    transform: translate3d(30px, -24px, 0) scale(1.12);
+  }
+}
+
+/* Aba oculta: pausa para não gastar bateria. */
+.fundo[data-pausado="true"] .mancha {
+  animation-play-state: paused;
+}
+
+/* Movimento desligado nos Ajustes ou reduzido no sistema: sem manchas, fica a cor base. */
+:global(html[data-movimento="off"]) .mancha {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mancha {
+    display: none;
+  }
+}

@@ -22,6 +22,7 @@
     "icons": "node scripts/gerar-icones.mjs",
     "seed:trilha": "tsx scripts/seed-trilha.ts",
     "seed:rotina": "tsx scripts/seed-rotina.ts",
+    "seed:meta": "tsx scripts/seed-meta.ts",
     "seed:seguranca": "tsx scripts/seed-seguranca.ts",
     "seed:roadmap": "tsx scripts/seed-roadmap.ts",
     "seed:plano": "tsx scripts/seed-plano.ts",

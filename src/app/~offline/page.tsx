@@ -3,6 +3,10 @@ import { Logo } from "@/components/ui/Logo";
 
 export const metadata: Metadata = { title: "Sem conexão" };
 
+// Página estática: o service worker a guarda uma vez para todos, então ela sai com a aparência
+// padrão (o layout raiz não vê sessão aqui) e nunca carrega o tema de quem instalou o app.
+export const dynamic = "force-static";
+
 export default function SemConexao() {
   return (
     <main

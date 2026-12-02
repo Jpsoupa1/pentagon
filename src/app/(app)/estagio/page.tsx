@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
+import { Cartao, CartaoCabeca, Rotulo } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { LinhaAgenda } from "@/components/ui/LinhaAgenda";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
@@ -16,10 +16,24 @@ export default async function Estagio() {
   const { fuso } = await obterAjustes(usuario.id);
   const dados = await agenda(usuario.id, semanaDe(hojeLocal(new Date(), fuso)));
   const turnos = dados.ocorrencias.filter((o) => o.areaId === "estagio");
+  const hoje = hojeLocal(new Date(), fuso);
+  const minutosHoje = turnos
+    .filter((o) => !o.diaInteiro && partesLocais(o.inicio, fuso).data === hoje)
+    .reduce((soma, o) => soma + Math.round((o.fim.getTime() - o.inicio.getTime()) / 60_000), 0);
 
   return (
     <>
       <CabecalhoPagina titulo="Estágio" sobre="Codevasf" />
+      <div className={layout.numeros} data-area="estagio" style={{ marginBottom: 16 }}>
+        <Cartao>
+          <Rotulo>Hoje</Rotulo>
+          <p className="tx-titulo num">{duracaoTexto(minutosHoje)}</p>
+        </Cartao>
+        <Cartao>
+          <Rotulo>Semana</Rotulo>
+          <p className="tx-titulo num">{duracaoTexto(dados.minutosPorArea.estagio)}</p>
+        </Cartao>
+      </div>
       <div className={layout.colunas}>
         <Cartao>
           <CartaoCabeca titulo="Expediente da semana" />
@@ -41,12 +55,6 @@ export default async function Estagio() {
               Nenhum expediente cadastrado. Crie um compromisso na área Estágio.
             </EstadoVazio>
           )}
-        </Cartao>
-        <Cartao>
-          <CartaoCabeca titulo="Horas na semana" />
-          <p className="mono" style={{ fontSize: 32 }}>
-            {duracaoTexto(dados.minutosPorArea.estagio)}
-          </p>
         </Cartao>
       </div>
     </>

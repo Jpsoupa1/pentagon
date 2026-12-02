@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { ajustesSchema, blocosPlanoSchema, eventoSchema, intervaloSchema } from "./validacao";
 
 describe("validação", () => {
+  it("evento do usuário não aceita a área meta", () => {
+    const base = { titulo: "x", data: "2026-10-19", duracaoMin: 60 };
+    expect(() => eventoSchema.parse({ ...base, areaId: "meta" })).toThrow();
+    expect(eventoSchema.parse({ ...base, areaId: "pessoal" }).areaId).toBe("pessoal");
+  });
+
   it("normaliza dias da semana e campos vazios", () => {
     const e = eventoSchema.parse({
       titulo: " Academia ",

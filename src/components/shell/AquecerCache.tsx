@@ -3,9 +3,10 @@
 import { useEffect } from "react";
 import { MENU, SECUNDARIO } from "./navegacao";
 
+// A Meta (dado de saúde) fica fora: não é guardada de antemão, para não sobrar no aparelho após sair.
 // As telas de Cards rodam da cópia local do acervo: guardadas, as duas sessões abrem offline.
 const PAGINAS = [
-  ...[...MENU, ...SECUNDARIO].map((i) => i.href),
+  ...[...MENU, ...SECUNDARIO].map((i) => i.href).filter((h) => h !== "/meta"),
   "/cards/dia",
   "/cards/aleatorio",
   "/cards/acervo",

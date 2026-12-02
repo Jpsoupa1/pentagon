@@ -1,8 +1,12 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "@/styles/globals.css";
+import { aparenciaDoUsuario } from "@/server/aparencia";
+
+// Inter variável cobre os pesos 400 a 800 do design; a Geist Mono fica só para trechos de código.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   applicationName: "Pentagon",
@@ -18,17 +22,25 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F4F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1115" },
+    { media: "(prefers-color-scheme: light)", color: "#EEF0F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0C10" },
   ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Os atributos vêm do servidor para a página já chegar com o tema certo, sem piscar.
+  const { tema, destaque, movimento } = await aparenciaDoUsuario();
   return (
-    <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${inter.variable} ${GeistMono.variable}`}
+      data-tema={tema}
+      data-destaque={destaque}
+      data-movimento={movimento}
+    >
       <body>
         <SerwistProvider
           swUrl="/serwist/sw.js"

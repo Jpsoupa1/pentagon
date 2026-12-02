@@ -1,0 +1,1 @@
+ALTER TABLE "meta_exercicios" ADD COLUMN "ativo" boolean DEFAULT true NOT NULL;

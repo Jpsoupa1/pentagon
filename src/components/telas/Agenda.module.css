@@ -21,9 +21,12 @@
   min-width: var(--touch);
   min-height: var(--touch);
   padding: 0 12px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border-radius: var(--r-pill);
+  background: var(--vidro-regular-bg);
+  border: 1px solid var(--vidro-regular-borda);
+  box-shadow: var(--vidro-regular-sombra);
+  -webkit-backdrop-filter: var(--vidro-regular-blur);
+  backdrop-filter: var(--vidro-regular-blur);
   color: var(--ink);
   text-decoration: none;
   font-weight: 600;
@@ -37,10 +40,14 @@
 }
 .filtro select {
   min-height: var(--touch);
-  padding: 0 12px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--vidro-regular-bg);
+  border: 1px solid var(--vidro-regular-borda);
+  box-shadow: var(--vidro-regular-sombra);
+  -webkit-backdrop-filter: var(--vidro-regular-blur);
+  backdrop-filter: var(--vidro-regular-blur);
+  color: var(--ink);
   font-size: var(--fs-small);
   font-weight: 600;
 }
@@ -50,17 +57,24 @@
 .linkBotao {
   min-height: var(--touch);
   padding: 0 16px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border-radius: var(--r-pill);
+  background: var(--vidro-regular-bg);
+  border: 1px solid var(--vidro-regular-borda);
+  box-shadow: var(--vidro-regular-sombra);
+  -webkit-backdrop-filter: var(--vidro-regular-blur);
+  backdrop-filter: var(--vidro-regular-blur);
+  color: var(--ink);
   font-weight: 600;
 }
 
 /* ---------- Semana */
 .semana {
   --col-hora: 52px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--vidro-regular-bg);
+  border: 1px solid var(--vidro-regular-borda);
+  box-shadow: var(--vidro-regular-sombra);
+  -webkit-backdrop-filter: var(--vidro-regular-blur);
+  backdrop-filter: var(--vidro-regular-blur);
   border-radius: var(--r-lg);
   overflow: hidden;
   min-width: 0;
@@ -94,8 +108,9 @@
   border-radius: 50%;
 }
 [data-hoje] .diaNum {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--destaque-forte);
+  color: #ffffff;
+  box-shadow: 0 6px 14px var(--destaque-sombra);
 }
 .faixaInteira {
   min-height: 34px;
@@ -119,7 +134,7 @@
   display: block;
   padding: 3px 6px;
   border-radius: 6px;
-  background: var(--area-bg);
+  background: linear-gradient(var(--area-bg), var(--area-bg)), var(--vidro-solido);
   color: var(--area-text);
   font-size: var(--fs-tiny);
   font-weight: 600;
@@ -162,9 +177,8 @@
   align-content: start;
   gap: 1px;
   padding: 5px 6px;
-  border-radius: 8px;
-  background: var(--area-bg);
-  border-left: 3px solid var(--area);
+  border-radius: var(--r-tile);
+  background: linear-gradient(var(--area-bg), var(--area-bg)), var(--vidro-solido);
   color: var(--area-text);
   overflow: hidden;
   font-size: var(--fs-label);
@@ -180,7 +194,6 @@
 }
 .blocoHora {
   font-size: 10.5px;
-  opacity: 0.9;
 }
 .blocoDetalhe {
   font-size: 10.5px;
@@ -233,9 +246,12 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
+  background: var(--vidro-regular-bg);
+  border: 1px solid var(--vidro-regular-borda);
+  box-shadow: var(--vidro-regular-sombra);
+  -webkit-backdrop-filter: var(--vidro-regular-blur);
+  backdrop-filter: var(--vidro-regular-blur);
+  border-radius: var(--r-lg);
 }
 .botaoDia {
   display: grid;
@@ -244,11 +260,29 @@
   min-height: 64px;
   padding: 6px 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: transparent;
+  color: var(--text-2);
+  transition: transform var(--t-toque) var(--mola);
+}
+.botaoDia:active {
+  transform: scale(var(--escala-toque));
 }
 .botaoDia[aria-selected="true"] {
-  background: var(--active);
+  background: var(--destaque-forte);
+  color: #ffffff;
+  box-shadow: 0 6px 14px var(--destaque-sombra);
+}
+.botaoDia[aria-selected="true"] .diaNome,
+.botaoDia[aria-selected="true"] .diaNum {
+  color: #ffffff;
+}
+.botaoDia[aria-selected="true"] [data-area] {
+  background: #ffffff;
+}
+.botaoDia[data-hoje] .diaNum {
+  background: transparent;
+  box-shadow: none;
 }
 .pontos {
   display: flex;
@@ -275,7 +309,8 @@
   align-items: start;
 }
 .tempoItem[data-passado] {
-  opacity: 0.6;
+  /* Esmaece sem baixar o contraste do texto (opacidade tiraria o 4,5:1). */
+  filter: saturate(0.6);
 }
 .tempoHora {
   padding-top: 12px;
@@ -285,10 +320,9 @@
 .tempoCartao {
   display: grid;
   gap: 2px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--area-bg);
-  border-left: 3px solid var(--area);
+  padding: 14px;
+  border-radius: var(--r-bloco);
+  background: linear-gradient(var(--area-bg), var(--area-bg)), var(--vidro-solido);
   color: var(--area-text);
   text-decoration: none;
   min-width: 0;
@@ -309,9 +343,7 @@ button.bloco,
 button.tempoCartao {
   font-family: inherit;
   text-align: left;
-  border-top: 0;
-  border-right: 0;
-  border-bottom: 0;
+  border: 0;
   cursor: pointer;
 }
 button.bloco:hover,
@@ -330,9 +362,15 @@ button.tempoCartao {
   border-radius: var(--r-pill);
   font-size: 10.5px;
   line-height: 1.5;
-  opacity: 0.75;
   white-space: nowrap;
 }
 .tempoCartao .selo {
   font-size: var(--fs-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botaoDia:active {
+    transition: none;
+    transform: none;
+  }
 }

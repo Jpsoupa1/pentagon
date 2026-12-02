@@ -110,13 +110,12 @@ test("Roadmap no iPhone e no iPad: uma coluna, pílulas e só 5 requisitos de in
     await expect(page.getByText("Prova AWS SAA")).toBeVisible();
     await semRolagemHorizontal(page);
   }
-  // Na barra de abas do iPhone, "Trilhas" fica ativo.
+  // Na pílula do iPhone, "Trilhas" mora no "Mais", que fica marcado como atual.
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto(URL);
-  await expect(page.getByRole("link", { name: "Trilhas" }).last()).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(
+    page.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Mais" }),
+  ).toHaveAttribute("data-atual", "true");
 });
 
 test("Trocar de trilha mantém a aba; a Segurança mostra semanas leves e portão de marco", async ({
@@ -172,6 +171,15 @@ test("Segurança no iPhone e no iPad: seletor abaixo do título e sem rolagem la
     const titulo = page.getByRole("heading", { name: "Roadmap", level: 1 });
     const trocar = page.getByRole("navigation", { name: "Trocar de trilha" });
     await expect(titulo).toBeVisible();
+    // A tela entra deslizando: medir com a animação no meio dá alturas fracionadas (43,99999).
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished),
+      ),
+    );
     const [t, s] = [await titulo.boundingBox(), await trocar.boundingBox()];
     expect(s!.y).toBeGreaterThan(t!.y);
     await expect(trocar.getByRole("link", { name: "Segurança" })).toHaveAttribute(

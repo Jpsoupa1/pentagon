@@ -1,0 +1,499 @@
+/*
+  Meta, aba Treino. Mobile em uma coluna; a partir de 1024 px o exercício fica à esquerda e a lista
+  "Depois" à direita. Vidro só no primeiro nível (cartões, chips, rodapé); dentro dele vale --surface.
+  O rodapé do descanso é sticky: no celular fica acima da pílula de navegação, no notebook rente à base.
+*/
+.tela {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Chips A, B, C e D */
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  margin-bottom: -6px;
+  scrollbar-width: none;
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.chip[aria-current="page"] {
+  background: var(--destaque-forte);
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px var(--destaque-sombra);
+}
+
+/* ---------- Grade */
+.grade {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.pilha {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .grade {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  }
+}
+
+/* ---------- Cartão do exercício */
+.exercicio {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+.exercicioCabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.etapa {
+  display: block;
+  color: var(--meta-text);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.nome {
+  margin: 2px 0 0;
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.detalhe {
+  color: var(--text-2);
+  font-size: 14px;
+}
+.botaoIcone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-2);
+  box-shadow: var(--vidro-sombra-leve);
+}
+.sugestao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--meta-bg);
+  color: var(--ink);
+  font-size: 14px;
+}
+.sugestao svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--meta-text);
+}
+.variante {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.variante > span {
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+/* ---------- Tabela de séries */
+.tabela {
+  display: grid;
+  gap: 8px;
+}
+.linhaCabeca,
+.linha {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 74px 64px 52px;
+  gap: 8px;
+  align-items: center;
+}
+.linhaCabeca {
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.numero {
+  font-size: 16px;
+  font-weight: 700;
+}
+.ultima {
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.semDado {
+  color: var(--faint);
+  font-size: var(--fs-small);
+}
+/* 16 px: abaixo disso o iPhone dá zoom ao focar o campo. */
+.campo {
+  width: 100%;
+  height: 48px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 16px var(--font-sans);
+  text-align: center;
+}
+.campo::placeholder {
+  color: var(--faint);
+  font-weight: 500;
+}
+.campo:disabled {
+  opacity: 0.6;
+}
+.campo[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.check {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--muted);
+  transition:
+    transform var(--t-toque) var(--mola),
+    background-color 0.2s;
+}
+.check:active {
+  transform: scale(0.95);
+}
+.check[aria-pressed="true"] {
+  background: var(--destaque-forte);
+  color: #ffffff;
+}
+.check[aria-disabled="true"] {
+  opacity: 0.6;
+}
+.erro {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.nota {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+
+/* ---------- Depois e Feitos */
+.secao {
+  display: grid;
+  gap: 8px;
+}
+.secaoTitulo {
+  margin: 4px 4px 2px;
+  font-size: var(--fs-card);
+  font-weight: 700;
+}
+.lista {
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+  border-radius: var(--r-lg);
+}
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 13px 8px;
+  border: 0;
+  border-radius: var(--r-tile);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.item:hover {
+  background: var(--active);
+}
+.itemNome {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.itemNome svg {
+  flex: none;
+  color: var(--meta-text);
+}
+.itemInfo {
+  flex: none;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.regra {
+  margin: 2px 6px 0;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+
+/* ---------- Rodapé: timer, Pular e Concluir */
+.rodape {
+  position: sticky;
+  bottom: calc(104px + var(--safe-bottom));
+  z-index: 15;
+  display: flex;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .rodape {
+    bottom: 20px;
+  }
+}
+.timer {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 18px;
+  border-radius: var(--r-pill);
+}
+.timer > svg {
+  flex: none;
+  color: var(--muted);
+}
+.timer[data-fase="correndo"] > svg {
+  color: var(--lembretes);
+}
+.timer[data-fase="acabou"] > svg {
+  color: var(--meta-text);
+}
+/* Fim do descanso: anel que pulsa (só opacidade) e o texto do estado em destaque. */
+.timer[data-fase="acabou"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--destaque);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: pulsar 1s ease-in-out 4;
+}
+@keyframes pulsar {
+  50% {
+    opacity: 0.2;
+  }
+}
+.relogio {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.tempo {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.estado {
+  color: var(--text-2);
+  font-size: var(--fs-label);
+  line-height: 1.2;
+}
+.timer[data-fase="acabou"] .estado {
+  color: var(--meta-text);
+  font-weight: 700;
+}
+.pular {
+  flex: none;
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 14px var(--font-sans);
+}
+.pular:disabled {
+  opacity: 0.5;
+}
+.concluir {
+  flex: none;
+  height: 60px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--destaque-forte);
+  color: #ffffff;
+  font: 700 15px var(--font-sans);
+  box-shadow: 0 10px 22px var(--destaque-sombra);
+}
+.concluir:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- Aviso de treino concluído */
+.concluido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  color: var(--ink);
+  font-weight: 600;
+}
+.concluidoResumo {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- Folhas (histórico e concluir) */
+.folha {
+  display: grid;
+  gap: 16px;
+}
+.paragrafo {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-body);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+}
+.tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.tile span {
+  color: var(--muted);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.tile strong {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.listaSimples {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: var(--fs-body);
+}
+.acoes {
+  display: grid;
+  gap: 10px;
+}
+.grafico {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--muted);
+}
+.graficoGuia {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.graficoLinha {
+  fill: none;
+  stroke: var(--destaque);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.graficoPonto {
+  fill: var(--surface);
+  stroke: var(--destaque);
+  stroke-width: 2.5;
+}
+.graficoUltimo {
+  fill: var(--destaque);
+  stroke: var(--destaque);
+  stroke-width: 2.5;
+}
+.graficoTexto {
+  fill: currentColor;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sessoes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sessao {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.sessaoData {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.sessaoSeries {
+  color: var(--text-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check:active {
+    transform: none;
+  }
+}

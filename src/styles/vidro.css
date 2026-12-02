@@ -1,0 +1,131 @@
+/*
+  Materiais de vidro e movimento, como classes utilitárias globais.
+  Uso: className="vidro-regular" (ou fino, espesso). Combine com .toque (mola ao apertar),
+  .eleva (sobe 3 px no hover) e .entrada (desliza 24 px com fade).
+  Regra: no máximo um nível de vidro sobre o fundo. Dentro de um vidro use --surface, não outro vidro.
+  Anime só transform e opacity.
+*/
+
+.vidro-fino,
+.vidro-regular,
+.vidro-espesso {
+  border: 1px solid var(--vidro-borda);
+  background: var(--vidro-bg);
+  box-shadow: var(--vidro-sombra);
+  -webkit-backdrop-filter: var(--vidro-blur);
+  backdrop-filter: var(--vidro-blur);
+}
+.vidro-fino {
+  --vidro-bg: var(--vidro-fino-bg);
+  --vidro-borda: var(--vidro-fino-borda);
+  --vidro-blur: var(--vidro-fino-blur);
+  --vidro-sombra: var(--vidro-fino-sombra, none);
+}
+.vidro-regular {
+  --vidro-bg: var(--vidro-regular-bg);
+  --vidro-borda: var(--vidro-regular-borda);
+  --vidro-blur: var(--vidro-regular-blur);
+  --vidro-sombra: var(--vidro-regular-sombra);
+}
+.vidro-espesso {
+  --vidro-bg: var(--vidro-espesso-bg);
+  --vidro-borda: var(--vidro-espesso-borda);
+  --vidro-blur: var(--vidro-espesso-blur);
+  --vidro-sombra: var(--vidro-espesso-sombra);
+}
+
+/* Navegador sem blur de fundo: branco a 85% (ou o equivalente escuro). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro-fino,
+  .vidro-regular,
+  .vidro-espesso {
+    background: var(--vidro-solido);
+  }
+}
+
+/* Toque: encolhe para 0,97 e volta com mola. */
+.toque {
+  transition: transform var(--t-toque) var(--mola);
+}
+.toque:active {
+  transform: scale(var(--escala-toque));
+}
+
+/* Hover: sobe 3 px (só com mouse). */
+.eleva {
+  transition:
+    transform var(--t-toque) var(--mola),
+    box-shadow var(--t-toque);
+}
+@media (hover: hover) {
+  .eleva:hover {
+    transform: translateY(var(--sobe-hover));
+  }
+}
+
+/* Entrada de tela e de bloco: desliza 24 px com fade. */
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.entrada {
+  animation: entrada var(--t-entrada) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Movimento reduzido: sem escala, sem deslize, só fade. */
+@media (prefers-reduced-motion: reduce) {
+  .toque,
+  .eleva {
+    transition: none;
+  }
+  .toque:active,
+  .eleva:hover {
+    transform: none;
+  }
+  /* !important porque o reset de globals.css zera a duração de toda animação. */
+  .entrada {
+    animation: fade var(--t-toque) linear backwards !important;
+  }
+}
+
+/* ---------- Tipografia */
+.tx-grande {
+  font-size: var(--fs-grande);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.tx-titulo {
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.tx-cabeca {
+  font-size: var(--fs-cabeca);
+  font-weight: 600;
+}
+.tx-corpo {
+  font-size: var(--fs-body);
+}
+.tx-legenda {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+/* Rótulo de seção: 13 px, 600, espaçado, caixa alta. */
+.tx-secao {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}

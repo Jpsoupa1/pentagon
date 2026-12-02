@@ -8,9 +8,9 @@
   color: #fff;
 }
 .destaqueRotulo {
-  font-family: var(--font-mono);
-  font-size: var(--fs-tiny);
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  font-size: var(--fs-small);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgb(255 255 255 / 0.85);
 }
@@ -23,7 +23,7 @@
   letter-spacing: -0.015em;
 }
 .destaqueNumero strong {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 44px;
   font-weight: 500;
   line-height: 1;
@@ -53,7 +53,7 @@
   margin-bottom: 14px;
 }
 .hojeLinha strong {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 32px;
   font-weight: 500;
   line-height: 1;
@@ -83,7 +83,7 @@
   text-align: center;
 }
 .caixa strong {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 22px;
   font-weight: 500;
 }
@@ -115,7 +115,7 @@
 }
 .temaTopo span:last-child {
   flex: none;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 
@@ -145,7 +145,7 @@
   color: var(--text-2);
 }
 .contador {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 .card {
@@ -205,7 +205,7 @@
   max-width: 100%;
   padding: 14px;
   border-radius: var(--r-sm);
-  background: var(--destaque);
+  background: var(--realce);
   color: #e8eaef;
   font-family: var(--font-mono);
   font-size: 13px;
@@ -276,7 +276,7 @@
   color: var(--text-2);
 }
 .fimNumeros strong {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
@@ -340,7 +340,7 @@
   font-size: var(--fs-body);
 }
 .resumo strong {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .errosImportacao {
   margin: 0;
@@ -353,7 +353,7 @@
 }
 .errosImportacao strong {
   color: var(--danger);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .arquivo {
   font-size: var(--fs-small);

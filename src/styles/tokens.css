@@ -1,125 +1,375 @@
-/* Tokens do Pentagon. O tema escuro (prefers-color-scheme) redefine as mesmas variáveis no fim. */
+/*
+  Tokens do Pentagon (Liquid Glass).
+  O <html> recebe data-tema (claro | escuro | auto), data-destaque (azul | verde | roxo | laranja)
+  e data-movimento (on | off), lidos dos ajustes no servidor.
+  O bloco escuro aparece duas vezes (tema escuro manual e tema automático com prefers-color-scheme).
+  Os dois precisam ficar iguais: src/styles/tokens.test.ts confere.
+*/
 :root {
-  --bg: #f3f4f6;
-  --surface: #ffffff;
-  --sidebar: #fafafb;
-  --line: #e6e8ec;
-  --line-soft: #f0f1f4;
-  --line-strong: #e1e3e8;
-  --ink: #15171c;
+  color-scheme: light;
+
+  /* ---------- Fundo (a camada viva fica em FundoVivo; cada área tem o seu tom) */
+  --fundo-base: #eef0f6;
+  --fundo-meta: #eef3ee;
+  --fundo-dieta: #f3f1ec;
+  --fundo-provas: #f4eeee;
+  --fundo-estudos: #f0eef6;
+  --fundo-estagio: #eaf2f6;
+  --mancha-1: #5ac8fa;
+  --mancha-2: #bf5af2;
+  --mancha-3: #ff9f0a;
+  --mancha-opacidade: 0.55;
+
+  --bg: var(--fundo-base);
+
+  /* ---------- Texto e superfícies de apoio */
+  --ink: #1c1c1e;
+  --ink-2: #3a3a44;
+  --text-2: #4a4a55;
+  --muted: #55555f;
+  --faint: #6e6e78;
   --on-ink: #ffffff;
-  --on-ink-2: #b9bdc7;
-  --ink-2: #2a2d35;
-  --text-2: #4a4f5c;
-  --muted: #6b7080;
-  --faint: #9aa0ad;
-  --active: #ecedf1;
-  --focus: #4361ee;
-  --danger: #b8400f;
-  --now-line: #f2643d;
+  --on-ink-2: #d4d4dc;
+  /* Campos e linhas dentro do vidro (nunca vidro dentro de vidro). */
+  --surface: rgb(255 255 255 / 0.78);
+  --sidebar: rgb(255 255 255 / 0.45);
+  --active: rgb(60 60 67 / 0.08);
+  --line: rgb(60 60 67 / 0.16);
+  --line-soft: rgb(60 60 67 / 0.1);
+  --line-strong: rgb(60 60 67 / 0.24);
+  --trilho: rgb(60 60 67 / 0.12);
+  --danger: #c42b22;
+  --now-line: #ff453a;
 
-  --aulas: #4361ee;
-  --aulas-bg: #ebeffe;
-  --aulas-text: #2f4ad0;
-  --provas: #f2643d;
-  --provas-bg: #feede7;
-  --provas-text: #b8400f;
-  --estudos: #12a37a;
-  --estudos-bg: #e3f5ef;
-  --estudos-text: #0b7a5b;
-  --estagio: #8e4fd6;
-  --estagio-bg: #f2eafb;
-  --estagio-text: #7039b8;
-  --pessoal: #e0a100;
-  --pessoal-bg: #fbf3dc;
-  --pessoal-text: #8a6300;
-  /* Verde para fundo com texto branco (o --estudos-text clareia no escuro). */
-  --estudos-forte: #0b7a5b;
-  --estudos-forte-2: #096a4f;
+  /* Cartão escuro de realce (sessão agora, portão, blocos de código). */
+  --realce: #1c1c1e;
+  --on-realce: #ffffff;
+  --on-realce-2: #c9c9d2;
 
-  /* Card de destaque escuro (sessão agora, próximo portão, blocos de código). */
-  --destaque: #15171c;
-  --on-destaque: #ffffff;
-  --on-destaque-2: #b9bdc7;
-  /* Barras translúcidas sobre o conteúdo. */
-  --vidro: rgb(255 255 255 / 0.94);
-  --vidro-fundo: rgb(243 244 246 / 0.9);
+  /* ---------- Vidro: fino, regular, espesso */
+  --vidro-fino-bg: rgb(255 255 255 / 0.28);
+  --vidro-fino-borda: rgb(255 255 255 / 0.5);
+  --vidro-fino-blur: blur(10px);
+  --vidro-fino-sombra: none;
 
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vidro-regular-bg: rgb(255 255 255 / 0.55);
+  --vidro-regular-borda: rgb(255 255 255 / 0.75);
+  --vidro-regular-blur: blur(28px) saturate(180%);
+  --vidro-regular-sombra: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 30px rgb(20 20 40 / 0.08);
+
+  --vidro-espesso-bg: rgb(255 255 255 / 0.82);
+  --vidro-espesso-borda: rgb(255 255 255 / 0.9);
+  --vidro-espesso-blur: blur(40px) saturate(180%);
+  --vidro-espesso-sombra: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 -12px 48px rgb(20 20 40 / 0.18);
+
+  /* Sem backdrop-filter o vidro vira branco quase opaco. */
+  --vidro-solido: rgb(255 255 255 / 0.85);
+  --vidro-ativo: #ffffff;
+  --vidro-sombra-leve: 0 4px 12px rgb(0 0 0 / 0.1);
+  --veu: rgb(20 20 40 / 0.32);
+
+  /* Compatibilidade: barras translúcidas antigas. */
+  --vidro: var(--vidro-regular-bg);
+  --vidro-fundo: rgb(238 240 246 / 0.9);
+
+  /* ---------- Cores por área: ponto e ícone; o texto sobre o vidro usa o tom escuro */
+  --aulas: #0a84ff;
+  --aulas-bg: rgb(10 132 255 / 0.14);
+  --aulas-text: #0a58c0;
+  --provas: #ff453a;
+  --provas-bg: rgb(255 69 58 / 0.14);
+  --provas-text: #b0261e;
+  --estudos: #bf5af2;
+  --estudos-bg: rgb(191 90 242 / 0.14);
+  --estudos-text: #8e2ec0;
+  --estagio: #64d2ff;
+  --estagio-bg: rgb(100 210 255 / 0.22);
+  --estagio-text: #0a6fb0;
+  --meta: #30d158;
+  --meta-bg: rgb(48 209 88 / 0.16);
+  --meta-text: #1a6e34;
+  --meta-text-grande: #1e9e46;
+  --lembretes: #ff9f0a;
+  --lembretes-bg: rgb(255 159 10 / 0.18);
+  /* O #C27400 do pedido dá 3,2:1 sobre o fundo: texto pequeno usa o tom abaixo, o do pedido fica para texto grande. */
+  --lembretes-text: #9a5300;
+  --lembretes-text-grande: #c27400;
+  /* A área "pessoal" do banco usa a cor de Lembretes. */
+  --pessoal: var(--lembretes);
+  --pessoal-bg: var(--lembretes-bg);
+  --pessoal-text: var(--lembretes-text);
+  /* Roxo para fundo com texto branco (os 4,5:1 valem no claro e no escuro). */
+  --estudos-forte: #8e2ec0;
+  --estudos-forte-2: #7a2fb0;
+
+  /* ---------- Tipografia: Inter, depois SF e sistema */
+  --font-sans:
+    var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI",
+    sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
-  --fs-page: 32px;
-  --fs-card: 21px;
+  --fs-grande: 34px;
+  --fs-page: 34px;
+  --fs-titulo: 22px;
+  --fs-card: 20px;
+  --fs-cabeca: 17px;
   --fs-body: 15px;
   --fs-small: 13px;
   --fs-label: 12px;
   --fs-tiny: 11px;
 
-  --r-lg: 22px;
+  /* ---------- Raios: cartão 28, painel 24, bloco 22, tile 12 a 18, campo 14 a 16, botão pílula */
+  --r-cartao: 28px;
+  --r-lg: 24px;
+  --r-bloco: 22px;
   --r-md: 16px;
-  --r-sm: 12px;
-  --r-pill: 99px;
+  --r-sm: 14px;
+  --r-tile: 12px;
+  --r-pill: 999px;
 
+  /* ---------- Medidas */
+  --margem: 18px;
+  --gap: 14px;
   --touch: 44px;
-  --shadow-float: 0 8px 30px rgb(21 23 28 / 0.12), 0 1px 3px rgb(21 23 28 / 0.08);
-  --shadow-sheet: 0 -10px 40px rgb(21 23 28 / 0.16);
+  --botao-primario: 48px;
+  --largura-maxima: 1400px;
+  --largura-lateral: clamp(220px, 20vw, 260px);
+
+  /* ---------- Movimento */
+  --mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-toque: 0.3s;
+  --t-entrada: 0.4s;
+  --t-sheet: 0.42s;
+  --t-anel: 0.6s;
+  --escala-toque: 0.97;
+  --sobe-hover: -3px;
+
+  --shadow-float: 0 8px 30px rgb(20 20 40 / 0.14), 0 1px 3px rgb(20 20 40 / 0.08);
+  --shadow-sheet: var(--vidro-espesso-sombra);
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-
-  color-scheme: light;
 }
 
+/*
+  Destaque do sistema. --destaque é o tom de ícone e anel; --destaque-forte é o fundo de botão com
+  texto branco (4,5:1); --destaque-texto é o texto sobre o vidro.
+  Vale em qualquer elemento: a Meta fixa o verde com data-destaque="verde" no seu contêiner.
+*/
+:root,
+[data-destaque="azul"] {
+  --destaque: #0a84ff;
+  --destaque-forte: #0a6ee8;
+  --destaque-texto: #0a64d8;
+  --destaque-sombra: rgb(10 132 255 / 0.35);
+  --focus: #0a64d8;
+}
+[data-destaque="verde"] {
+  --destaque: #30d158;
+  --destaque-forte: #1e7a3a;
+  --destaque-texto: #1e7a3a;
+  --destaque-sombra: rgb(48 209 88 / 0.35);
+  --focus: #1e7a3a;
+}
+[data-destaque="roxo"] {
+  --destaque: #bf5af2;
+  --destaque-forte: #8e2ec0;
+  --destaque-texto: #8e2ec0;
+  --destaque-sombra: rgb(191 90 242 / 0.35);
+  --focus: #8e2ec0;
+}
+[data-destaque="laranja"] {
+  --destaque: #ff9f0a;
+  --destaque-forte: #a86200;
+  --destaque-texto: #9a5300;
+  --destaque-sombra: rgb(255 159 10 / 0.35);
+  --focus: #9a5300;
+}
+
+/* ---------- Tema escuro manual */
+/* escuro:inicio */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo-base: #0b0c10;
+  --fundo-meta: #0b0c10;
+  --fundo-dieta: #0b0c10;
+  --fundo-provas: #0b0c10;
+  --fundo-estudos: #0b0c10;
+  --fundo-estagio: #0b0c10;
+  --mancha-opacidade: 0.35;
+
+  --ink: #f5f5f7;
+  --ink-2: #d4d4dc;
+  --text-2: #c4c4cc;
+  --muted: #a1a1aa;
+  --faint: #8b8b95;
+  --on-ink: #1c1c1e;
+  --on-ink-2: #4a4a55;
+  --surface: rgb(255 255 255 / 0.08);
+  --sidebar: rgb(255 255 255 / 0.05);
+  --active: rgb(255 255 255 / 0.1);
+  --line: rgb(255 255 255 / 0.14);
+  --line-soft: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.22);
+  --trilho: rgb(255 255 255 / 0.14);
+  --danger: #ff8a80;
+  --now-line: #ff6961;
+
+  --realce: #2a2a30;
+  --on-realce: #f5f5f7;
+  --on-realce-2: #b4b4bd;
+
+  --vidro-fino-bg: rgb(28 28 32 / 0.4);
+  --vidro-fino-borda: rgb(255 255 255 / 0.12);
+  --vidro-regular-bg: rgb(28 28 32 / 0.55);
+  --vidro-regular-borda: rgb(255 255 255 / 0.12);
+  --vidro-regular-sombra: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 30px rgb(0 0 0 / 0.4);
+  --vidro-espesso-bg: rgb(28 28 32 / 0.78);
+  --vidro-espesso-borda: rgb(255 255 255 / 0.14);
+  --vidro-espesso-sombra: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 -12px 48px rgb(0 0 0 / 0.6);
+  --vidro-solido: rgb(28 28 32 / 0.92);
+  --vidro-ativo: rgb(255 255 255 / 0.16);
+  --vidro-sombra-leve: 0 4px 12px rgb(0 0 0 / 0.4);
+  --veu: rgb(0 0 0 / 0.5);
+  --vidro-fundo: rgb(11 12 16 / 0.88);
+
+  --aulas-bg: rgb(10 132 255 / 0.22);
+  --aulas-text: #5ab0ff;
+  --provas-bg: rgb(255 69 58 / 0.22);
+  --provas-text: #ff8a80;
+  --estudos-bg: rgb(191 90 242 / 0.22);
+  --estudos-text: #d58aff;
+  --estagio-bg: rgb(100 210 255 / 0.2);
+  --estagio-text: #7dd8ff;
+  --meta-bg: rgb(48 209 88 / 0.2);
+  --meta-text: #4fd97a;
+  --meta-text-grande: #4fd97a;
+  --lembretes-bg: rgb(255 159 10 / 0.22);
+  --lembretes-text: #ffb340;
+  --lembretes-text-grande: #ffb340;
+
+  --shadow-float: 0 8px 30px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+:root[data-tema="escuro"],
+:root[data-tema="escuro"] [data-destaque] {
+  --destaque-sombra: rgb(0 0 0 / 0.45);
+}
+:root[data-tema="escuro"],
+:root[data-tema="escuro"][data-destaque="azul"],
+:root[data-tema="escuro"] [data-destaque="azul"] {
+  --destaque-texto: #5ab0ff;
+  --focus: #5ab0ff;
+}
+:root[data-tema="escuro"][data-destaque="verde"],
+:root[data-tema="escuro"] [data-destaque="verde"] {
+  --destaque-texto: #4fd97a;
+  --focus: #4fd97a;
+}
+:root[data-tema="escuro"][data-destaque="roxo"],
+:root[data-tema="escuro"] [data-destaque="roxo"] {
+  --destaque-texto: #d58aff;
+  --focus: #d58aff;
+}
+:root[data-tema="escuro"][data-destaque="laranja"],
+:root[data-tema="escuro"] [data-destaque="laranja"] {
+  --destaque-texto: #ffb340;
+  --focus: #ffb340;
+}
+/* escuro:fim */
+
+/* ---------- Tema automático: segue o aparelho */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --surface: #181b21;
-    --sidebar: #1c1f26;
-    --line: #2a2e37;
-    --line-soft: #23262e;
-    --line-strong: #363b46;
-    --ink: #eceef2;
-    --on-ink: #15171c;
-    --on-ink-2: #4a4f5c;
-    --ink-2: #d4d7de;
-    --text-2: #b4b9c4;
-    --muted: #8f95a2;
-    --faint: #666c79;
-    --active: #262a33;
-    --focus: #8fa3ff;
-    --danger: #ff8a5c;
+  /* auto:inicio */
+  :root[data-tema="auto"] {
+    color-scheme: dark;
+    --fundo-base: #0b0c10;
+    --fundo-meta: #0b0c10;
+    --fundo-dieta: #0b0c10;
+    --fundo-provas: #0b0c10;
+    --fundo-estudos: #0b0c10;
+    --fundo-estagio: #0b0c10;
+    --mancha-opacidade: 0.35;
 
-    --aulas: #6b84f5;
-    --aulas-bg: #1e2542;
-    --aulas-text: #a9b8ff;
-    --provas: #f47a58;
-    --provas-bg: #3b2119;
-    --provas-text: #ffab90;
-    --estudos: #2bbd91;
-    --estudos-bg: #12302a;
-    --estudos-text: #6fd3b0;
-    --estagio: #a777e6;
-    --estagio-bg: #2c2141;
-    --estagio-text: #cfb2f5;
-    --pessoal: #e8b52c;
-    --pessoal-bg: #352c12;
-    --pessoal-text: #f1cd6b;
-    --estudos-forte: #0e6b51;
-    --estudos-forte-2: #0c5c46;
+    --ink: #f5f5f7;
+    --ink-2: #d4d4dc;
+    --text-2: #c4c4cc;
+    --muted: #a1a1aa;
+    --faint: #8b8b95;
+    --on-ink: #1c1c1e;
+    --on-ink-2: #4a4a55;
+    --surface: rgb(255 255 255 / 0.08);
+    --sidebar: rgb(255 255 255 / 0.05);
+    --active: rgb(255 255 255 / 0.1);
+    --line: rgb(255 255 255 / 0.14);
+    --line-soft: rgb(255 255 255 / 0.08);
+    --line-strong: rgb(255 255 255 / 0.22);
+    --trilho: rgb(255 255 255 / 0.14);
+    --danger: #ff8a80;
+    --now-line: #ff6961;
 
-    --destaque: #262a34;
-    --on-destaque: #f5f6f8;
-    --on-destaque-2: #a9aebb;
-    --vidro: rgb(24 27 33 / 0.92);
-    --vidro-fundo: rgb(15 17 21 / 0.88);
+    --realce: #2a2a30;
+    --on-realce: #f5f5f7;
+    --on-realce-2: #b4b4bd;
+
+    --vidro-fino-bg: rgb(28 28 32 / 0.4);
+    --vidro-fino-borda: rgb(255 255 255 / 0.12);
+    --vidro-regular-bg: rgb(28 28 32 / 0.55);
+    --vidro-regular-borda: rgb(255 255 255 / 0.12);
+    --vidro-regular-sombra: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 30px rgb(0 0 0 / 0.4);
+    --vidro-espesso-bg: rgb(28 28 32 / 0.78);
+    --vidro-espesso-borda: rgb(255 255 255 / 0.14);
+    --vidro-espesso-sombra: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 -12px 48px rgb(0 0 0 / 0.6);
+    --vidro-solido: rgb(28 28 32 / 0.92);
+    --vidro-ativo: rgb(255 255 255 / 0.16);
+    --vidro-sombra-leve: 0 4px 12px rgb(0 0 0 / 0.4);
+    --veu: rgb(0 0 0 / 0.5);
+    --vidro-fundo: rgb(11 12 16 / 0.88);
+
+    --aulas-bg: rgb(10 132 255 / 0.22);
+    --aulas-text: #5ab0ff;
+    --provas-bg: rgb(255 69 58 / 0.22);
+    --provas-text: #ff8a80;
+    --estudos-bg: rgb(191 90 242 / 0.22);
+    --estudos-text: #d58aff;
+    --estagio-bg: rgb(100 210 255 / 0.2);
+    --estagio-text: #7dd8ff;
+    --meta-bg: rgb(48 209 88 / 0.2);
+    --meta-text: #4fd97a;
+    --meta-text-grande: #4fd97a;
+    --lembretes-bg: rgb(255 159 10 / 0.22);
+    --lembretes-text: #ffb340;
+    --lembretes-text-grande: #ffb340;
 
     --shadow-float: 0 8px 30px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
-    --shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.55);
-
-    color-scheme: dark;
   }
+  :root[data-tema="auto"],
+  :root[data-tema="auto"] [data-destaque] {
+    --destaque-sombra: rgb(0 0 0 / 0.45);
+  }
+  :root[data-tema="auto"],
+  :root[data-tema="auto"][data-destaque="azul"],
+  :root[data-tema="auto"] [data-destaque="azul"] {
+    --destaque-texto: #5ab0ff;
+    --focus: #5ab0ff;
+  }
+  :root[data-tema="auto"][data-destaque="verde"],
+  :root[data-tema="auto"] [data-destaque="verde"] {
+    --destaque-texto: #4fd97a;
+    --focus: #4fd97a;
+  }
+  :root[data-tema="auto"][data-destaque="roxo"],
+  :root[data-tema="auto"] [data-destaque="roxo"] {
+    --destaque-texto: #d58aff;
+    --focus: #d58aff;
+  }
+  :root[data-tema="auto"][data-destaque="laranja"],
+  :root[data-tema="auto"] [data-destaque="laranja"] {
+    --destaque-texto: #ffb340;
+    --focus: #ffb340;
+  }
+  /* auto:fim */
 }
 
 /* Cada elemento com data-area recebe as cores da sua área em variáveis genéricas. */
@@ -143,8 +393,14 @@
   --area-bg: var(--estagio-bg);
   --area-text: var(--estagio-text);
 }
+[data-area="meta"] {
+  --area: var(--meta);
+  --area-bg: var(--meta-bg);
+  --area-text: var(--meta-text);
+}
+[data-area="lembretes"],
 [data-area="pessoal"] {
-  --area: var(--pessoal);
-  --area-bg: var(--pessoal-bg);
-  --area-text: var(--pessoal-text);
+  --area: var(--lembretes);
+  --area-bg: var(--lembretes-bg);
+  --area-text: var(--lembretes-text);
 }

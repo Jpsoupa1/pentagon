@@ -1,5 +1,6 @@
 import "server-only";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import type { AcaoMeta } from "@/lib/assistente";
 import type { AreaId } from "@/lib/dominio";
 import { DIAS_CURTOS, dataCurta, horaLocal, partesLocais } from "@/lib/tempo";
 import { db } from "../db";
@@ -10,6 +11,11 @@ import {
   checklistItems,
   eventExceptions,
   events,
+  metaDia,
+  metaPesagens,
+  metaRefeicaoLog,
+  metaSeriesLog,
+  metaSessoes,
   reminders,
   studySessions,
   type ConflitoDaAcao,
@@ -17,6 +23,7 @@ import {
   type entidadesDoAssistente,
 } from "../db/schema";
 import { Conflito, NaoEncontrado } from "../erros";
+import { usaMeta } from "../servicos/meta-lembretes";
 
 export type Entidade = (typeof entidadesDoAssistente)[number];
 export type Foto = Record<string, unknown>;
@@ -34,6 +41,9 @@ const CAMPOS_DE_DATA = new Set([
   "feitaEm",
   "entregaEm",
   "concluidaEm",
+  "marcadoEm",
+  "registradoEm",
+  "iniciadoEm",
   "createdAt",
   "updatedAt",
 ]);
@@ -62,6 +72,27 @@ export function mesmasFotos(a: Foto | null, b: Foto | null): boolean {
 }
 
 // ---------------------------------------------------------------- Leitura do estado atual
+
+/** Linhas da Meta que as ferramentas de voz tocam. Todas têm `id` e `user_id`. */
+const TABELAS_DA_META = {
+  meta_refeicao_log: metaRefeicaoLog,
+  meta_dia: metaDia,
+  meta_serie: metaSeriesLog,
+  meta_pesagem: metaPesagens,
+  meta_sessao: metaSessoes,
+} as const;
+
+type EntidadeDaMeta = keyof typeof TABELAS_DA_META;
+
+async function linhaDaMeta(userId: string, entidade: EntidadeDaMeta, id: string) {
+  // As cinco tabelas têm as mesmas colunas de chave; o tipo de uma serve para a consulta das outras.
+  const tabela = TABELAS_DA_META[entidade] as typeof metaDia;
+  const [linha] = await db()
+    .select()
+    .from(tabela)
+    .where(and(eq(tabela.id, id), eq(tabela.userId, userId)));
+  return fotografar(linha);
+}
 
 /** Chave da exceção: `<eventId>:<data>`. */
 export const chaveExcecao = (eventId: string, data: string) => `${eventId}:${data}`;
@@ -128,6 +159,12 @@ export async function fotoAtual(
     // O assistente ainda não lê nem altera o plano (etapa 7).
     case "item_plano":
       return null;
+    case "meta_refeicao_log":
+    case "meta_dia":
+    case "meta_serie":
+    case "meta_pesagem":
+    case "meta_sessao":
+      return linhaDaMeta(userId, entidade, id);
     case "falta": {
       const [f] = await db()
         .select()
@@ -170,6 +207,7 @@ async function restaurar(userId: string, entidade: Entidade, id: string, foto: F
     sessao: studySessions,
     avaliacao: assessments,
     falta: absences,
+    ...TABELAS_DA_META,
   }[entidade];
   const existe = await fotoAtual(userId, entidade, id);
   if (!foto) {
@@ -203,6 +241,25 @@ async function restaurar(userId: string, entidade: Entidade, id: string, foto: F
 }
 
 /**
+ * A série de voz pode ter aberto a sessão do dia (`_sessaoCriada` na foto). Ao desfazer a série, a
+ * sessão que ela abriu e que ficou sem nenhuma série sai junto; se já tem série ou foi concluída, fica.
+ */
+async function fecharSessaoVazia(userId: string, depois: Foto | null) {
+  const sessaoId = depois?._sessaoCriada;
+  if (typeof sessaoId !== "string") return;
+  await db()
+    .delete(metaSessoes)
+    .where(
+      and(
+        eq(metaSessoes.id, sessaoId),
+        eq(metaSessoes.userId, userId),
+        isNull(metaSessoes.concluidoEm),
+        sql`not exists (select 1 from ${metaSeriesLog} where ${metaSeriesLog.sessaoId} = ${metaSessoes.id})`,
+      ),
+    );
+}
+
+/**
  * Desfaz uma ação já feita: confere se o item ainda está como a ação deixou e volta ao "antes".
  * Se ele mudou depois, avisa em vez de sobrescrever.
  */
@@ -210,6 +267,10 @@ export async function desfazerAcaoGravada(
   userId: string,
   acao: typeof assistantActions.$inferSelect,
 ) {
+  // Dado de saúde: quem perdeu o acesso à Meta (ou o app ficou sem OWNER_EMAILS) não mexe nele nem desfazendo.
+  if (acao.entidade.startsWith("meta_") && !(await usaMeta(userId))) {
+    throw new NaoEncontrado("Ação");
+  }
   const atual = await fotoAtual(userId, acao.entidade, acao.entidadeId);
   if (!mesmasFotos(atual, acao.depois ?? null)) {
     throw new Conflito(
@@ -219,6 +280,7 @@ export async function desfazerAcaoGravada(
     );
   }
   await restaurar(userId, acao.entidade, acao.entidadeId, acao.antes ?? null);
+  if (acao.entidade === "meta_serie") await fecharSessaoVazia(userId, acao.depois);
   await db()
     .update(assistantActions)
     .set({ status: "desfeita", atualizadaEm: new Date() })
@@ -250,11 +312,13 @@ export async function gravarAcao(a: {
   return gravada;
 }
 
-export async function obterAcao(userId: string, id: string) {
-  const [a] = await db()
+/** Com `travar`, a linha fica bloqueada até o fim da transação: dois pedidos iguais correm em fila. */
+export async function obterAcao(userId: string, id: string, opcoes: { travar?: boolean } = {}) {
+  const consulta = db()
     .select()
     .from(assistantActions)
     .where(and(eq(assistantActions.id, id), eq(assistantActions.userId, userId)));
+  const [a] = await (opcoes.travar ? consulta.for("update") : consulta);
   if (!a) throw new NaoEncontrado("Ação");
   return a;
 }
@@ -278,6 +342,7 @@ export function descricao(
   areaId: AreaId | null,
   titulo: string,
   campos: DescricaoDaAcao["campos"],
+  meta?: AcaoMeta,
 ): DescricaoDaAcao {
-  return { areaId, titulo, campos };
+  return meta ? { areaId, titulo, campos, meta } : { areaId, titulo, campos };
 }

@@ -54,7 +54,7 @@ export function CartaoAgora({
   const item = atual ?? proximo;
   if (!item) {
     return (
-      <section className={s.cartao} aria-labelledby="agora-titulo">
+      <section className={`vidro-regular ${s.cartao}`} aria-labelledby="agora-titulo">
         <span className={s.rotulo}>Agora</span>
         <h2 id="agora-titulo" className={s.titulo}>
           Nada agendado por enquanto.
@@ -63,7 +63,7 @@ export function CartaoAgora({
           Adicione aulas, estágio ou estudos e eles aparecem aqui na hora certa.
         </p>
         <div className={s.acoes}>
-          <Botao variante="claro" onClick={() => abrir()}>
+          <Botao variante="primario" onClick={() => abrir()}>
             Novo item
           </Botao>
         </div>
@@ -111,7 +111,11 @@ export function CartaoAgora({
   }
 
   return (
-    <section className={s.cartao} data-area={item.areaId} aria-labelledby="agora-titulo">
+    <section
+      className={`vidro-regular ${s.cartao}`}
+      data-area={item.areaId}
+      aria-labelledby="agora-titulo"
+    >
       <div className={s.topo}>
         <span className={s.rotulo}>{atual ? "Agora" : "A seguir"}</span>
         <span className={s.chip}>
@@ -130,7 +134,7 @@ export function CartaoAgora({
       {item.detalhe && <p className={s.detalhe}>{item.detalhe}</p>}
       {atual ? (
         <>
-          <BarraProgresso valor={progresso} rotulo="Andamento" escura />
+          <BarraProgresso valor={progresso} rotulo="Andamento" />
           <p className={`${s.meta} mono`}>termina em {duracaoTexto(restante)}</p>
         </>
       ) : (
@@ -138,17 +142,17 @@ export function CartaoAgora({
       )}
       <div className={s.acoes}>
         {ehBloco && (
-          <BotaoLink variante="claro" href="/plano">
+          <BotaoLink variante="fantasma" className={s.acao} href="/plano">
             Abrir o plano
           </BotaoLink>
         )}
         {!ehSessao && !ehBloco && (
-          <Botao variante="claro" onClick={adiar} disabled={ocupado}>
+          <Botao variante="fantasma" className={s.acao} onClick={adiar} disabled={ocupado}>
             Adiar {ADIAR_MIN} min
           </Botao>
         )}
         {(atual || ehSessao) && !ehBloco && (
-          <Botao variante="claro" onClick={concluir} disabled={ocupado} className={s.concluir}>
+          <Botao variante="primario" onClick={concluir} disabled={ocupado}>
             Concluir
           </Botao>
         )}

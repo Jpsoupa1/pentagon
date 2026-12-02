@@ -344,11 +344,16 @@ test("Plano: o caderno de erros lista o vencido, e revisar com Acertei o tira da
     const caderno = page.getByRole("region", { name: "Caderno de erros" });
     await expect(caderno.getByRole("button", { name: "Anotar erro" })).toBeVisible();
     await expect(caderno.getByText(tema)).toBeVisible();
+    // A lista tira o erro na hora (otimista); só depois do PATCH o servidor já refletiu.
+    const gravou = page.waitForResponse(
+      (r) => r.request().method() === "PATCH" && r.url().includes(`/api/estudos/erros/${id}`),
+    );
     await caderno
       .getByRole("listitem")
       .filter({ hasText: tema })
       .getByRole("button", { name: "Acertei" })
       .click();
+    await gravou;
     await expect(caderno.getByText(tema)).toHaveCount(0);
     const lista = await (await page.request.get("/api/estudos/erros")).json();
     expect(lista.some((e: { id: string }) => e.id === id)).toBe(false);
