@@ -70,8 +70,9 @@ export function BarraLateral({ dono, podeMeta, contadores }: Props) {
 }
 
 /**
- * Abaixo de 900 px: pílula de vidro flutuante com os destinos fixos, o "Mais" (folha espessa com o
- * resto do menu) e o microfone. O destino atual abre com o nome; os outros ficam só no ícone.
+ * Abaixo de 900 px: barra de abas flutuante. A cápsula de vidro leva os destinos fixos e o "Mais"
+ * (folha espessa com o resto do menu); o microfone é um círculo à parte, à direita. Toda aba mostra
+ * o ícone e o nome, e a atual ganha a pílula de fundo.
  */
 export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
   const pathname = usePathname();
@@ -82,38 +83,40 @@ export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
   const fechar = () => setMaisAberto(false);
   return (
     <>
-      <nav className={classesVidro("regular", { extra: s.pilula })} aria-label="Principal">
-        {destinosDaPilula(dono, podeMeta).map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            prefetch={item.emBreve ? false : undefined}
+      <div className={s.barra}>
+        <nav className={classesVidro("regular", { extra: s.pilula })} aria-label="Principal">
+          {destinosDaPilula(dono, podeMeta).map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={item.emBreve ? false : undefined}
+              className={`${s.destino} toque`}
+              aria-current={ativo(pathname, item.href) ? "page" : undefined}
+            >
+              <Icone nome={item.icone} tamanho={24} />
+              <span className={s.destinoRotulo}>{item.curto}</span>
+            </Link>
+          ))}
+          <button
+            type="button"
             className={`${s.destino} toque`}
-            aria-current={ativo(pathname, item.href) ? "page" : undefined}
+            aria-haspopup="dialog"
+            aria-expanded={maisAberto}
+            data-atual={maisAtivo || undefined}
+            onClick={() => setMaisAberto(true)}
           >
-            <Icone nome={item.icone} />
-            <span className={s.destinoRotulo}>{item.curto}</span>
-          </Link>
-        ))}
-        <button
-          type="button"
-          className={`${s.destino} toque`}
-          aria-haspopup="dialog"
-          aria-expanded={maisAberto}
-          data-atual={maisAtivo || undefined}
-          onClick={() => setMaisAberto(true)}
-        >
-          <Icone nome="reticencias" />
-          <span className={s.destinoRotulo}>Mais</span>
-        </button>
+            <Icone nome="reticencias" tamanho={24} />
+            <span className={s.destinoRotulo}>Mais</span>
+          </button>
+        </nav>
         <Link
           href={HREF_ASSISTENTE}
           className={`${s.microfone} toque`}
           aria-label="Assistente de voz"
         >
-          <Icone nome="microfone" tamanho={20} />
+          <Icone nome="microfone" tamanho={24} />
         </Link>
-      </nav>
+      </div>
 
       <FolhaInferior aberta={maisAberto} aoFechar={fechar} titulo="Mais">
         <button

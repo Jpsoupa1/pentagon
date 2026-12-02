@@ -1,10 +1,14 @@
 /*
   Uma navegação por tamanho de tela:
-  - até 899 px: pílula de vidro flutuante (Hoje, Agenda, Meta, estudo, Mais e microfone)
+  - até 899 px: barra de abas flutuante (Hoje, Agenda, Meta, estudo e Mais, com o microfone ao lado)
   - a partir de 900 px: barra lateral de vidro de 220 a 260 px, conteúdo em grade (máximo 1400 px)
   O vidro vem das classes globais vidro-* (src/styles/vidro.css); aqui só a posição e o miolo.
 */
 .app {
+  /* Medidas da barra de abas: o fim de .principal reserva a altura dela mais a distância do rodapé. */
+  --barra-altura: 64px;
+  --barra-distancia: max(12px, calc(var(--safe-bottom) - 8px));
+  --barra-reserva: calc(var(--barra-altura) + var(--barra-distancia) + 16px);
   min-height: 100dvh;
   max-width: calc(var(--largura-maxima) + 48px);
   margin: 0 auto;
@@ -14,8 +18,8 @@
 }
 .principal {
   min-width: 0;
-  padding: calc(24px + var(--safe-top)) calc(var(--margem) + var(--safe-right))
-    calc(140px + var(--safe-bottom)) calc(var(--margem) + var(--safe-left));
+  padding: calc(24px + var(--safe-top)) calc(var(--margem) + var(--safe-right)) var(--barra-reserva)
+    calc(var(--margem) + var(--safe-left));
 }
 .conteudo {
   min-width: 0;
@@ -130,100 +134,76 @@
   box-shadow: 0 8px 18px var(--destaque-sombra);
 }
 
-/* ---------- Pílula do celular */
-.pilula {
+/* ---------- Barra de abas do celular */
+.barra {
   position: fixed;
-  left: calc(var(--margem) + var(--safe-left));
-  right: calc(var(--margem) + var(--safe-right));
-  bottom: calc(28px + var(--safe-bottom));
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  bottom: var(--barra-distancia);
   max-width: 560px;
   margin-inline: auto;
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  padding: 7px;
+  gap: 8px;
+}
+.pilula {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: stretch;
+  height: var(--barra-altura);
+  padding: 6px;
   border-radius: var(--r-pill);
 }
 @media (min-width: 900px) {
-  .pilula {
+  .barra {
     display: none;
   }
 }
 .destino {
   position: relative;
   display: flex;
-  flex: none;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 44px;
-  height: 48px;
-  padding: 0;
+  gap: 2px;
+  padding: 0 2px;
   border: 0;
   border-radius: var(--r-pill);
   background: transparent;
   color: var(--ink-2);
-  font-size: 15px;
-  font-weight: 600;
   text-decoration: none;
 }
-.destino[aria-current="page"] {
-  width: auto;
-  padding: 0 14px;
-  background: var(--vidro-ativo);
-  box-shadow: var(--vidro-sombra-leve);
-  color: var(--destaque-texto);
-}
+.destino[aria-current="page"],
 .destino[data-atual] {
   background: var(--vidro-ativo);
   box-shadow: var(--vidro-sombra-leve);
   color: var(--destaque-texto);
 }
-/* O nome fica para leitor de tela e aparece só no destino atual. */
 .destinoRotulo {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
-.destino[aria-current="page"] .destinoRotulo {
-  position: static;
-  width: auto;
-  height: auto;
-  margin: 0;
-  overflow: visible;
-  clip: auto;
+@media (max-width: 359px) {
+  .destinoRotulo {
+    font-size: 9px;
+  }
 }
 .microfone {
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--botao-primario);
-  height: var(--botao-primario);
+  width: var(--barra-altura);
+  height: var(--barra-altura);
   border-radius: 50%;
   background: var(--destaque-forte);
   color: #ffffff;
   box-shadow: 0 8px 18px var(--destaque-sombra);
-}
-/* Telas estreitas: sem espaço para o nome do destino atual, fica só o ícone destacado. */
-@media (max-width: 379px) {
-  .destino[aria-current="page"] {
-    width: 44px;
-    padding: 0;
-  }
-  .destino[aria-current="page"] .destinoRotulo {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
 }
 
 /* ---------- Folha "Mais" */
