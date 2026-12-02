@@ -2,7 +2,6 @@
 
 Copiado do plano no Cerebro em 2026-12-02. Os mockups em `referencia_design/` são a fonte da verdade visual.
 
-
 **0. Como trabalhar.** Ler o projeto e seguir os padrões existentes, sem trocar bibliotecas nem dependência pesada (justificar antes). Plano curto antes de implementar. Branch `feat/design_meta`, commits pequenos, sem push sem pedido. Ordem: tokens e componentes base, navegação e responsivo, restyle, dados e seeds da Meta, telas da Meta, regras, lembretes, assistente, card na Home, testes. Tudo em plano gratuito; se exigir pago, parar e avisar. Textos em português, sem travessão nem hífen como pontuação.
 
 **1. Referências.** Mockups em `referencia_design/` (`design_geral`: Main, Home_iPhone, Home_Desktop; `templates`: Main = Meta Hoje, Meta_Treino, Meta_Dieta, Meta_Progresso, Assistente, Lembretes, Agenda, Provas, Estudos, Estagio, Ajustes). Ler como HTML com estilo inline. Colchetes são dados dinâmicos. Textos de exemplo são ilustração: usar dados reais. Comportamentos do mockup são reais. Links entre arquivos são só protótipo.
@@ -34,8 +33,10 @@ Copiado do plano no Cerebro em 2026-12-02. Os mockups em `referencia_design/` s�
 ## Seção 7 completa: refeições, substituições e treinos (texto do dono, fonte da verdade)
 
 ### Refeições, substituições e treinos
+
 O plano do dono (refeições com porções e horários, substituições e fichas com séries e repetições) não fica neste repositório: ver o plano no Cerebro (Meta plano.json), importado pela tela "Importar plano".
 
 Regras genéricas do app:
-* Repetição fixa: reps_min = reps_max. Exercício por perna usa `por_perna`. Exercício com `variantes` grava a variante usada em cada série. Carga zero é aceita.
-* Descanso: 120 s quando reps_min ≤ 8, senão 60 s. Incremento 2,5 kg por padrão; o plano pode trazer outro por exercício. Sem carga inicial.
+
+- Repetição fixa: reps_min = reps_max. Exercício por perna usa `por_perna`. Exercício com `variantes` grava a variante usada em cada série. Carga zero é aceita.
+- Descanso: 120 s quando reps_min ≤ 8, senão 60 s. Incremento 2,5 kg por padrão; o plano pode trazer outro por exercício. Sem carga inicial.
