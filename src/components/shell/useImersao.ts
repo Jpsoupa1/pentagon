@@ -88,7 +88,13 @@ export function useImersao() {
       const logo = document.querySelector<HTMLElement>(
         `[data-imersao-logo="${larga ? "doca" : "botao"}"]`,
       );
-      const alvo = foco === "logo" ? logo : origem.current?.isConnected ? origem.current : null;
+      // Quem ligou pode ter sumido (recarregou a página): cai no botão de origem do tamanho atual.
+      const quem = origem.current?.isConnected
+        ? origem.current
+        : document.querySelector<HTMLElement>(
+            `[data-imersao-origem="${larga ? "lateral" : "mais"}"]`,
+          );
+      const alvo = foco === "logo" ? logo : quem;
       alvo?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(quadro);

@@ -29,7 +29,8 @@ export function Casca({ children }: { children: ReactNode }) {
         data-pronto={imersao.pronto || undefined}
       >
         {children}
-        <div role="status" aria-live="polite" className="sr-only">
+        {/* Sem role="status": várias telas já têm o próprio status e os testes o procuram por papel. */}
+        <div aria-live="polite" className="sr-only">
           {imersao.anuncio}
         </div>
         {imersao.aviso && (

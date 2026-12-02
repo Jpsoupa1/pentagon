@@ -123,6 +123,7 @@ export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
           ))}
           <button
             ref={botaoMais}
+            data-imersao-origem="mais"
             type="button"
             className={`${s.destino} toque`}
             aria-haspopup="dialog"

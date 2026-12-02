@@ -58,11 +58,16 @@ export function Doca({ dono, podeMeta, contadores }: Props) {
             prefetch={item.emBreve ? false : undefined}
             className={s.docaBotao}
             style={ordem(i + 1)}
-            aria-label={n > 0 ? `${item.rotulo}, ${n}` : item.rotulo}
             aria-current={ativo(pathname, item.href) ? "page" : undefined}
           >
             <Icone nome={item.icone} tamanho={20} />
-            {n > 0 && <span className={s.docaContador}>{n}</span>}
+            {n > 0 && (
+              <span className={s.docaContador} aria-hidden>
+                {n}
+              </span>
+            )}
+            {/* O nome vem do texto (não de aria-label) para não duplicar rótulos no DOM. */}
+            <span className="sr-only">{n > 0 ? `${item.rotulo}, ${n}` : item.rotulo}</span>
             <span className={s.dica} aria-hidden>
               {item.rotulo}
             </span>
