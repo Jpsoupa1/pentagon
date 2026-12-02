@@ -1,8 +1,10 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { GeistMono } from "geist/font/mono";
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
+import { BloqueioDeZoom } from "@/components/shell/BloqueioDeZoom";
+import { VIEWPORT } from "@/lib/viewport";
 import { aparenciaDoUsuario } from "@/server/aparencia";
 
 // Inter variável cobre os pesos 400 a 800 do design; a Geist Mono fica só para trechos de código.
@@ -20,15 +22,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#EEF0F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0C10" },
-  ],
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
+export const viewport = VIEWPORT;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Os atributos vêm do servidor para a página já chegar com o tema certo, sem piscar.
@@ -42,6 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       data-movimento={movimento}
     >
       <body>
+        <BloqueioDeZoom />
         <SerwistProvider
           swUrl="/serwist/sw.js"
           disable={process.env.NODE_ENV === "development"}

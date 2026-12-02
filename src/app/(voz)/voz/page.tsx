@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VIEWPORT } from "@/lib/viewport";
 import { ModoVoz } from "@/components/voz/ModoVoz";
 import type { ExecucaoVisivel } from "@/lib/assistente";
 import { visaoDaExecucao } from "@/server/assistente/visao";
@@ -7,6 +8,8 @@ import { exigirUsuario } from "@/server/sessao";
 import { obterAjustes } from "@/server/servicos/ajustes";
 
 export const metadata: Metadata = { title: "Assistente" };
+// Rota própria no PWA: repete o bloqueio de zoom em vez de depender só da herança do layout raiz.
+export const viewport = VIEWPORT;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
