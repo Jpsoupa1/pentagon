@@ -30,36 +30,38 @@
   --mancha-3: #64d2ff;
 }
 
-/* Mancha: blur 60 a 80 px, opacidade 0,5 a 0,6 (0,35 no escuro), deriva 30 px, 24 px e escala 1,12. */
+/* Mancha: desfoque equivalente a 60 a 80 px, opacidade 0,5 a 0,6 (0,35 no escuro), deriva 30 px, 24 px e escala 1,12.
+ * O desfoque vem pintado no próprio gradiente radial, sem `filter`: com `filter: blur` e `transform` animado,
+ * o WebKit (iPhone) rasteriza a mancha de novo a cada quadro; assim a animação fica só no compositor. */
 .mancha {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
+  background: radial-gradient(closest-side, var(--cor) 0%, var(--cor) 35%, transparent 100%);
   opacity: var(--mancha-opacidade);
   will-change: transform;
   animation: deriva 18s ease-in-out infinite alternate;
 }
 .m1 {
-  width: clamp(300px, 42vw, 620px);
+  width: clamp(420px, 59vw, 870px);
   aspect-ratio: 1;
-  left: -12%;
-  top: -10%;
-  background: var(--mancha-1);
+  left: -22%;
+  top: -20%;
+  --cor: var(--mancha-1);
 }
 .m2 {
-  width: clamp(280px, 38vw, 560px);
+  width: clamp(390px, 53vw, 785px);
   aspect-ratio: 1;
-  right: -12%;
-  top: 34%;
-  background: var(--mancha-2);
+  right: -22%;
+  top: 26%;
+  --cor: var(--mancha-2);
   animation-delay: -6s;
 }
 .m3 {
-  width: clamp(260px, 34vw, 500px);
+  width: clamp(365px, 48vw, 700px);
   aspect-ratio: 1;
-  left: 30%;
-  bottom: -18%;
-  background: var(--mancha-3);
+  left: 22%;
+  bottom: -28%;
+  --cor: var(--mancha-3);
   animation-delay: -11s;
 }
 
