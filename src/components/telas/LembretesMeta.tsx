@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { enviar } from "@/lib/cliente/api";
+import { periodoDoHorario, type Periodo } from "@/lib/lembretes-periodo";
 import type { LembreteMetaApi } from "@/lib/meta-api";
 import { Interruptor } from "../ui/Interruptor";
-import f from "../shell/Form.module.css";
-import s from "../ui/Pagina.module.css";
+import s from "./Lembretes.module.css";
 
 type Mudanca = { ativo?: boolean; horario?: string };
 
@@ -17,8 +17,19 @@ function corpoDaMudanca(l: LembreteMetaApi, m: Mudanca) {
   return { alvo: l.alvo, ...m };
 }
 
-/** Lembretes da Meta: liga e desliga cada um e ajusta o horário. Grava no servidor a cada mudança. */
-export function LembretesMeta({ inicial }: { inicial: LembreteMetaApi[] }) {
+/**
+ * Linhas (<li>) dos lembretes da Meta de um período: liga e desliga cada um e ajusta o horário.
+ * Grava no servidor a cada mudança. A lista inteira vem em `inicial` e o período filtra o que
+ * aparece; quem usa renomeia a `key` quando `inicial` muda, para o estado acompanhar o servidor.
+ */
+export function LinhasLembretesMeta({
+  inicial,
+  periodo,
+}: {
+  inicial: LembreteMetaApi[];
+  /** Só os lembretes deste período aparecem nas linhas. */
+  periodo: Periodo;
+}) {
   const router = useRouter();
   const [, iniciar] = useTransition();
   const [lista, definir] = useState(inicial);
@@ -46,43 +57,42 @@ export function LembretesMeta({ inicial }: { inicial: LembreteMetaApi[] }) {
 
   return (
     <>
-      <ul className={s.lista}>
-        {lista.map((l) => {
+      {lista
+        .filter((l) => periodoDoHorario(l.horario) === periodo)
+        .map((l) => {
           const nome = `${l.rotulo} ${l.quando}`;
           return (
-            <li
-              key={`${l.alvo}:${l.id ?? ""}`}
-              style={{ display: "flex", alignItems: "center", gap: 12 }}
-            >
-              <span style={{ flex: 1 }}>
-                {l.rotulo} <span className={s.meta}>{l.quando}</span>
-              </span>
+            <li key={`${l.alvo}:${l.id ?? ""}`} className={s.linha}>
               {l.horario_editavel ? (
                 <input
                   type="time"
                   required
                   value={l.horario}
                   aria-label={`Horário: ${nome}`}
-                  className={`${f.entrada} mono`}
-                  style={{ width: "auto" }}
+                  className={s.horaCampo}
                   onChange={(e) => e.target.value && mudar(l, { horario: e.target.value })}
                 />
               ) : (
-                <span className={`${s.meta} mono`}>{l.horario}</span>
+                <span className={s.hora}>{l.horario}</span>
               )}
-              <Interruptor
-                ligado={l.ativo}
-                aoMudar={(ativo) => mudar(l, { ativo })}
-                aria-label={`Lembrete: ${nome}`}
-              />
+              <span className={s.texto}>
+                <span className={s.titulo}>{l.rotulo}</span>
+                <span className={s.repeticao}>{l.quando}</span>
+              </span>
+              <span className={s.fim}>
+                <Interruptor
+                  ligado={l.ativo}
+                  aoMudar={(ativo) => mudar(l, { ativo })}
+                  aria-label={`Lembrete: ${nome}`}
+                />
+              </span>
             </li>
           );
         })}
-      </ul>
       {erro && (
-        <p role="alert" className={s.meta}>
+        <li role="alert" className={s.erro}>
           {erro}
-        </p>
+        </li>
       )}
     </>
   );
