@@ -1,34 +1,24 @@
-import Link from "next/link";
-import { classesVidro } from "@/components/ui/Vidro";
+import { ControleSegmentadoLinks } from "@/components/ui/ControleSegmentadoLinks";
 import type { TreinoApi } from "@/lib/meta-api";
 import { DIAS_CURTOS } from "@/lib/tempo";
 import s from "./Treino.module.css";
 
-/** Chips A, B, C e D. O treino aberto leva `aria-current`; cada chip é um link, então a escolha vale ao recarregar. */
-export function TreinoChips({
-  treinos,
-  atual,
-  doDia,
-}: {
-  treinos: TreinoApi[];
-  atual: string;
-  /** Letra do treino de hoje, se hoje tem treino. */
-  doDia: string | null;
-}) {
+/**
+ * Chips A, B, C e D: controle segmentado secundário (cápsula --fill, sem vidro). Cada opção é um
+ * link, então a escolha vale ao recarregar. O treino aberto leva `aria-current="page"`.
+ */
+export function TreinoChips({ treinos, atual }: { treinos: TreinoApi[]; atual: string }) {
   return (
-    <nav className={s.chips} aria-label="Treinos da semana">
-      {treinos.map((t) => (
-        <Link
-          key={t.letra}
-          href={`/meta/treino?treino=${t.letra}`}
-          scroll={false}
-          className={classesVidro("fino", { toque: true, extra: s.chip })}
-          aria-current={t.letra === atual ? "page" : undefined}
-        >
-          {t.letra} · {DIAS_CURTOS[t.dia_semana]}
-          {t.letra === doDia && <span className="sr-only">, treino de hoje</span>}
-        </Link>
-      ))}
-    </nav>
+    <div className={s.chips}>
+      <ControleSegmentadoLinks
+        variante="secundario"
+        rotulo="Treinos da semana"
+        atual={`/meta/treino?treino=${atual}`}
+        opcoes={treinos.map((t) => ({
+          href: `/meta/treino?treino=${t.letra}`,
+          rotulo: `${t.letra} · ${DIAS_CURTOS[t.dia_semana]}`,
+        }))}
+      />
+    </div>
   );
 }

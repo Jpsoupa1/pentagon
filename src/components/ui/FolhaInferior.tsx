@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import s from "./FolhaInferior.module.css";
 
 /**
- * Folha que sobe do rodapé no iPhone e vira painel centralizado em telas maiores.
+ * Sheet de vidro espesso que sobe do rodapé no iPhone e vira painel centralizado em telas maiores.
  * Usa <dialog> nativo: Esc fecha, o foco fica preso dentro e volta ao botão de origem.
  */
 export function FolhaInferior({
@@ -38,7 +38,7 @@ export function FolhaInferior({
         if (e.target === e.currentTarget) aoFechar();
       }}
     >
-      <div className={s.conteudo}>
+      <div className={`glass--sheet ${s.conteudo}`}>
         <div className={s.alca} aria-hidden />
         <header className={s.cabeca}>
           <h2 id={idTitulo} className={s.titulo}>
@@ -55,7 +55,7 @@ export function FolhaInferior({
             </svg>
           </button>
         </header>
-        {aberta && children}
+        <div className={s.rolagem}>{aberta && children}</div>
       </div>
     </dialog>
   );

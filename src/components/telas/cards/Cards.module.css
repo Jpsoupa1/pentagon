@@ -227,9 +227,7 @@
   padding: 10px;
   margin: 0 -10px;
   border-radius: calc(var(--r-lg) + 4px);
-  background: var(--vidro-fundo);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--bg);
 }
 @media (max-width: 767px) {
   .respostas {

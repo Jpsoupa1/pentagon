@@ -1,36 +1,42 @@
+import { formatarKcal } from "@/lib/meta/formato";
 import { fracaoDaMeta } from "@/lib/meta/totais";
 import type { MetaDoDia, TotaisDoDia } from "@/lib/meta/totais";
-import { formatarKcal } from "@/lib/meta/formato";
-import { Anel } from "../../ui/Anel";
-import { Vidro } from "../../ui/Vidro";
+import { BarraProgresso } from "../../ui/BarraProgresso";
+import { Celula } from "../../ui/Lista";
 import s from "./Hoje.module.css";
 
-/** Anéis do dia: calorias por fora (cor de destaque) e proteína por dentro (laranja), com os números ao lado. */
+const g = (n: number) => Math.round(n);
+
+/** Energia do dia: calorias (verde da Meta) e proteína (laranja), com as barras, e carboidrato e gordura em rodapé. */
 export function ResumoDoDia({ totais, meta }: { totais: TotaisDoDia; meta: MetaDoDia }) {
-  const g = (n: number) => Math.round(n);
   return (
-    <Vidro as="section" className={s.resumo} aria-label="Resumo do dia">
-      <Anel
-        tamanho={112}
-        rotulo={`Calorias ${formatarKcal(totais.kcal)} de ${formatarKcal(meta.kcal)}. Proteína ${g(totais.proteinaG)} de ${g(meta.proteinaG)} gramas.`}
-        aneis={[
-          { valor: fracaoDaMeta(totais.kcal, meta.kcal), cor: "var(--destaque)" },
-          { valor: fracaoDaMeta(totais.proteinaG, meta.proteinaG), cor: "var(--lembretes)" },
-        ]}
-      />
-      <div className={s.resumoTexto}>
-        <div className={s.valor}>
-          <b>{formatarKcal(totais.kcal)}</b>
-          <span> / {formatarKcal(meta.kcal)} kcal</span>
+    <Celula aria-label="Resumo do dia" className={s.resumo}>
+      <div className={s.metricas}>
+        <div className={s.metrica} data-area="meta">
+          <span className={s.rotulo}>Calorias</span>
+          <span className={s.numero}>{formatarKcal(totais.kcal)}</span>
+          <span className={s.de}>de {formatarKcal(meta.kcal)} kcal</span>
+          <BarraProgresso valor={fracaoDaMeta(totais.kcal, meta.kcal)} rotulo="Calorias do dia" />
         </div>
-        <div className={s.valor}>
-          <b>{g(totais.proteinaG)} g</b>
-          <span> / {g(meta.proteinaG)} g proteína</span>
+        <div className={s.metrica} data-area="lembretes">
+          <span className={s.rotulo}>Proteína</span>
+          <span className={s.numero}>{g(totais.proteinaG)} g</span>
+          <span className={s.de}>de {g(meta.proteinaG)} g</span>
+          <BarraProgresso
+            valor={fracaoDaMeta(totais.proteinaG, meta.proteinaG)}
+            rotulo="Proteína do dia"
+          />
         </div>
-        <span className={s.apoio}>
-          C {g(totais.carboG)} / {g(meta.carboG)} g · G {g(totais.gorduraG)} / {g(meta.gorduraG)} g
+      </div>
+      <div className={s.separador} />
+      <div className={s.macros}>
+        <span>
+          Carboidrato {g(totais.carboG)} de {g(meta.carboG)} g
+        </span>
+        <span>
+          Gordura {g(totais.gorduraG)} de {g(meta.gorduraG)} g
         </span>
       </div>
-    </Vidro>
+    </Celula>
   );
 }

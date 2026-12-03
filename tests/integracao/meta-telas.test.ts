@@ -291,6 +291,26 @@ describe("falha da regra semanal depois da pesagem", () => {
   });
 });
 
+describe("falha do resumo da Meta na Home", () => {
+  it("devolve null e loga só strings, sem o id do usuário, com o SQLSTATE da causa", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      // Um id com byte nulo faz o Postgres recusar a consulta, e o erro do Drizzle carrega a
+      // consulta e os parâmetros (o id do usuário entre eles).
+      const idInvalido = "usuario-com-byte-nulo\u0000";
+      expect(await resumoDaMetaParaHome(idInvalido, AGORA)).toBeNull();
+      expect(log).toHaveBeenCalledTimes(1);
+      const argumentos = log.mock.calls[0];
+      expect(argumentos[0]).toBe("Meta na Home falhou");
+      expect(argumentos.every((a) => typeof a === "string")).toBe(true);
+      expect(argumentos.join(" ")).not.toContain("usuario-com-byte-nulo");
+      expect(argumentos.some((a) => /^SQLSTATE \w{5}$/.test(a as string))).toBe(true);
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
 describe("resumo da Meta na Home para quem não recebe", () => {
   it("não dono e OWNER_EMAILS vazio recebem null e nada é semeado", async () => {
     const [vazio] = await db()

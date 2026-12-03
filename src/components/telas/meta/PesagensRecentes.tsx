@@ -5,7 +5,7 @@ import { useState } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { formatarData, formatarKg } from "@/lib/meta/formato";
 import type { PesagemApi } from "@/lib/meta-api";
-import { Vidro } from "../../ui/Vidro";
+import { Celula } from "../../ui/Lista";
 import s from "./Progresso.module.css";
 
 /** As últimas pesagens, com Apagar para corrigir um lançamento errado (a regra semanal recalcula na próxima). */
@@ -26,7 +26,7 @@ export function PesagensRecentes({ pesagens }: { pesagens: PesagemApi[] }) {
   }
 
   return (
-    <Vidro as="section" className={s.medidas} aria-labelledby="pesagens-titulo">
+    <Celula className={s.celulaLista} aria-labelledby="pesagens-titulo">
       <details className={s.detalhes}>
         <summary id="pesagens-titulo">Pesagens registradas</summary>
         <ul className={s.lista}>
@@ -53,6 +53,6 @@ export function PesagensRecentes({ pesagens }: { pesagens: PesagemApi[] }) {
           </p>
         )}
       </details>
-    </Vidro>
+    </Celula>
   );
 }

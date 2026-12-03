@@ -1,9 +1,12 @@
 "use client";
 
-import { Vidro } from "../../ui/Vidro";
-import s from "./Hoje.module.css";
+import { Interruptor } from "../../ui/Interruptor";
+import { Linha } from "../../ui/Lista";
 
-/** Creatina e whey do pré treino: cada um liga e desliga, e o ligado fica roxo. */
+/**
+ * Creatina e whey do pré treino: duas linhas com interruptor, para dentro da lista da célula de água.
+ * O nome do interruptor vem do texto da própria linha.
+ */
 export function SuplementosDoDia({
   creatina,
   whey,
@@ -16,30 +19,27 @@ export function SuplementosDoDia({
   aoAlternar: (qual: "creatina" | "whey", valor: boolean) => void;
 }) {
   return (
-    <Vidro
-      as="section"
-      className={`${s.mini} ${s.suplementos}`}
-      aria-labelledby="suplementos-titulo"
-    >
-      <h2 id="suplementos-titulo" className={s.miniRotulo}>
-        Suplementos
-      </h2>
-      <button
-        type="button"
-        className={s.suplemento}
-        aria-pressed={creatina}
-        onClick={() => aoAlternar("creatina", !creatina)}
-      >
-        Creatina {creatinaG} g
-      </button>
-      <button
-        type="button"
-        className={s.suplemento}
-        aria-pressed={whey}
-        onClick={() => aoAlternar("whey", !whey)}
-      >
-        Whey pré treino
-      </button>
-    </Vidro>
+    <>
+      <Linha
+        titulo={<span id="creatina-rotulo">Creatina {creatinaG} g</span>}
+        fim={
+          <Interruptor
+            ligado={creatina}
+            aoMudar={(v) => aoAlternar("creatina", v)}
+            aria-labelledby="creatina-rotulo"
+          />
+        }
+      />
+      <Linha
+        titulo={<span id="whey-rotulo">Whey pré treino</span>}
+        fim={
+          <Interruptor
+            ligado={whey}
+            aoMudar={(v) => aoAlternar("whey", v)}
+            aria-labelledby="whey-rotulo"
+          />
+        }
+      />
+    </>
   );
 }

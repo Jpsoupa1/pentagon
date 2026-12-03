@@ -514,7 +514,7 @@
   outline-offset: 2px;
 }
 
-/* Movimento reduzido (sistema ou Ajustes): a sheet só faz fade e nada fica animado em loop. */
+/* Movimento reduzido (sistema): a sheet só faz fade e nada fica animado em loop. */
 @media (prefers-reduced-motion: reduce) {
   .folha {
     animation: fade 200ms linear backwards !important;
@@ -530,11 +530,4 @@
   .microfone {
     transition: none;
   }
-}
-:global([data-movimento="off"]) .folha {
-  animation: fade 200ms linear backwards;
-}
-:global([data-movimento="off"]) .onda span,
-:global([data-movimento="off"]) .pulso {
-  animation: none;
 }

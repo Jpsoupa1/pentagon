@@ -1,0 +1,50 @@
+/* Células de resumo: só aparecem no notebook, abaixo do pentágono e de "A seguir". */
+.resumos {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+@media (min-width: 900px) {
+  .resumos {
+    display: grid;
+  }
+}
+.celula {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--margem);
+  border-radius: var(--r-cartao);
+  background: var(--cell);
+}
+.rotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--label-2);
+}
+.ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--area);
+}
+.valor {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.apoio {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,5 +1,5 @@
 import { Icone } from "@/components/shell/icones";
-import { Vidro } from "@/components/ui/Vidro";
+import { CabecalhoSecao, Linha, ListaAgrupada } from "@/components/ui/Lista";
 import { formatarKg } from "@/lib/meta/formato";
 import {
   faixaDeReps,
@@ -8,9 +8,8 @@ import {
   type ExercicioDaFicha,
   type LinhaSerie,
 } from "./treino-regras";
-import s from "./Treino.module.css";
 
-function Linhas({
+function Secao({
   titulo,
   exercicios,
   variantes,
@@ -24,30 +23,30 @@ function Linhas({
   aoEscolher: (id: string) => void;
 }) {
   return (
-    <section className={s.secao}>
-      <h2 className={s.secaoTitulo}>{titulo}</h2>
-      <Vidro as="ul" className={s.lista}>
+    <section aria-label={titulo}>
+      <CabecalhoSecao titulo={titulo} />
+      <ListaAgrupada>
         {exercicios.map((e) => {
           const sugestao = sugestaoDoExercicio(e, variantes[e.id]);
           const carga =
             sugestao.tipo === "definir" ? "sem carga" : `${formatarKg(sugestao.cargaKg)} kg`;
           return (
-            <li key={e.id}>
-              <button type="button" className={s.item} onClick={() => aoEscolher(e.id)}>
-                <span className={s.itemNome}>
-                  {feito && <Icone nome="check" tamanho={16} strokeWidth={3} />}
+            <Linha
+              key={e.id}
+              icone={feito ? <Icone nome="check" tamanho={18} strokeWidth={3} /> : undefined}
+              titulo={
+                <>
                   {e.nome}
                   {feito && <span className="sr-only">, feito</span>}
-                </span>
-                <span className={s.itemInfo}>
-                  {e.series} × {faixaDeReps(e)}
-                  {e.por_perna ? " por perna" : ""} · {carga}
-                </span>
-              </button>
-            </li>
+                </>
+              }
+              fim={`${e.series} × ${faixaDeReps(e)}${e.por_perna ? " por perna" : ""} · ${carga}`}
+              chevron
+              aoClicar={() => aoEscolher(e.id)}
+            />
           );
         })}
-      </Vidro>
+      </ListaAgrupada>
     </section>
   );
 }
@@ -77,7 +76,7 @@ export function TreinoDepois({
   return (
     <>
       {depois.length > 0 && (
-        <Linhas
+        <Secao
           titulo="Depois"
           exercicios={depois}
           variantes={variantes}
@@ -86,7 +85,7 @@ export function TreinoDepois({
         />
       )}
       {feitos.length > 0 && (
-        <Linhas
+        <Secao
           titulo="Feitos"
           exercicios={feitos}
           variantes={variantes}

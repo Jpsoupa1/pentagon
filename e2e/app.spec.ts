@@ -204,7 +204,7 @@ test("abre offline na primeira abertura e sincroniza a fila", async ({
   await page.goto("/agenda");
   await expect(page.locator("h1")).toHaveText("Agenda");
   await page.goto("/");
-  await expect(page.locator("h1")).toContainText(/Bom dia|Boa tarde|Boa noite/);
+  await expect(page.locator("h1")).toHaveText("Hoje");
   await expect(page.getByText("Sem conexão. Mostrando a última versão salva.")).toBeVisible();
 
   await page.goto("/lembretes");

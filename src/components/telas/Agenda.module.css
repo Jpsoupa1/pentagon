@@ -22,11 +22,7 @@
   min-height: var(--touch);
   padding: 0 12px;
   border-radius: var(--r-pill);
-  background: var(--vidro-regular-bg);
-  border: 1px solid var(--vidro-regular-borda);
-  box-shadow: var(--vidro-regular-sombra);
-  -webkit-backdrop-filter: var(--vidro-regular-blur);
-  backdrop-filter: var(--vidro-regular-blur);
+  background: var(--cell);
   color: var(--ink);
   text-decoration: none;
   font-weight: 600;
@@ -42,11 +38,7 @@
   min-height: var(--touch);
   padding: 0 14px;
   border-radius: var(--r-pill);
-  background: var(--vidro-regular-bg);
-  border: 1px solid var(--vidro-regular-borda);
-  box-shadow: var(--vidro-regular-sombra);
-  -webkit-backdrop-filter: var(--vidro-regular-blur);
-  backdrop-filter: var(--vidro-regular-blur);
+  background: var(--cell);
   color: var(--ink);
   font-size: var(--fs-small);
   font-weight: 600;
@@ -58,11 +50,7 @@
   min-height: var(--touch);
   padding: 0 16px;
   border-radius: var(--r-pill);
-  background: var(--vidro-regular-bg);
-  border: 1px solid var(--vidro-regular-borda);
-  box-shadow: var(--vidro-regular-sombra);
-  -webkit-backdrop-filter: var(--vidro-regular-blur);
-  backdrop-filter: var(--vidro-regular-blur);
+  background: var(--cell);
   color: var(--ink);
   font-weight: 600;
 }
@@ -70,11 +58,7 @@
 /* ---------- Semana */
 .semana {
   --col-hora: 52px;
-  background: var(--vidro-regular-bg);
-  border: 1px solid var(--vidro-regular-borda);
-  box-shadow: var(--vidro-regular-sombra);
-  -webkit-backdrop-filter: var(--vidro-regular-blur);
-  backdrop-filter: var(--vidro-regular-blur);
+  background: var(--cell);
   border-radius: var(--r-lg);
   overflow: hidden;
   min-width: 0;
@@ -246,11 +230,7 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   padding: 6px;
-  background: var(--vidro-regular-bg);
-  border: 1px solid var(--vidro-regular-borda);
-  box-shadow: var(--vidro-regular-sombra);
-  -webkit-backdrop-filter: var(--vidro-regular-blur);
-  backdrop-filter: var(--vidro-regular-blur);
+  background: var(--cell);
   border-radius: var(--r-lg);
 }
 .botaoDia {

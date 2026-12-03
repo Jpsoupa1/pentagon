@@ -8,7 +8,8 @@ import { formatarData, formatarKg } from "@/lib/meta/formato";
 import { PARTES_DO_CORPO, resumoDasMedidas, textoDaDiferenca } from "@/lib/meta/medidas";
 import type { MedidaApi } from "@/lib/meta-api";
 import { Botao } from "../../ui/Botao";
-import { Vidro } from "../../ui/Vidro";
+import { Campo } from "../../ui/Campo";
+import { CabecalhoSecao, Celula, Linha, ListaAgrupada, RodapeSecao } from "../../ui/Lista";
 import s from "./Progresso.module.css";
 
 /**
@@ -58,75 +59,72 @@ export function MedidasDoCorpo({ medidas, hoje }: { medidas: MedidaApi[]; hoje: 
   }
 
   return (
-    <Vidro as="section" className={s.medidas} aria-labelledby="medidas-titulo">
-      <div className={s.medidasCabeca}>
-        <h2 id="medidas-titulo" className={s.titulo}>
-          Medidas
-        </h2>
-        <span className={s.apoio}>opcional</span>
-      </div>
-      <dl style={{ margin: 0 }}>
+    <section aria-label="Medidas">
+      <CabecalhoSecao titulo="Medidas" />
+      <ListaAgrupada aria-label="Última medida de cada parte do corpo">
         {resumo.map((r) => (
-          <div key={r.chave} className={s.medida}>
-            <dt>{r.rotulo}</dt>
-            <dd style={{ margin: 0 }} className={s.medidaValor}>
-              {r.atual === null ? "sem medida" : `${formatarKg(r.atual)} cm`}
-              {r.diferenca !== null && (
-                <span className={s.diferenca}>{textoDaDiferenca(r.diferenca)}</span>
-              )}
-            </dd>
-          </div>
+          <Linha
+            key={r.chave}
+            titulo={r.rotulo}
+            fim={
+              <>
+                {r.atual === null ? "sem medida" : `${formatarKg(r.atual)} cm`}
+                {r.diferenca !== null && (
+                  <span className={s.diferenca}>{textoDaDiferenca(r.diferenca)}</span>
+                )}
+              </>
+            }
+          />
         ))}
-      </dl>
-      <details className={s.detalhes}>
-        <summary>Registrar medidas de hoje</summary>
-        <form className={s.formMedidas} onSubmit={salvar} noValidate>
-          {PARTES_DO_CORPO.map(({ chave, rotulo }) => (
-            <div key={chave} className={s.campoGrupo}>
-              <label htmlFor={`medida-${chave}`} className={s.campoRotulo}>
-                {rotulo} (cm)
-              </label>
-              <input
-                id={`medida-${chave}`}
-                name={chave}
-                className={s.campo}
-                inputMode="decimal"
-                placeholder="cm"
-              />
-            </div>
-          ))}
-          <Botao type="submit" disabled={ocupado}>
-            Salvar medidas
-          </Botao>
-        </form>
-        {erro && (
-          <p role="alert" className={s.erro}>
-            {erro}
-          </p>
-        )}
-        {status && (
-          <p role="status" className={s.status}>
-            {status}
-          </p>
-        )}
-      </details>
-      {historico.length > 0 && (
+      </ListaAgrupada>
+      <Celula className={`${s.celulaLista} ${s.apos}`}>
         <details className={s.detalhes}>
-          <summary>Histórico de medidas</summary>
-          <ul className={s.lista}>
-            {historico.map((m) => (
-              <li key={m.id} className={s.itemLista}>
-                <span>{formatarData(m.data, true)}</span>
-                <span className={s.medidaValor}>
-                  {PARTES_DO_CORPO.filter(({ chave }) => m[chave] !== null)
-                    .map(({ rotulo, chave }) => `${rotulo} ${formatarKg(m[chave] as number)}`)
-                    .join(" · ")}
-                </span>
-              </li>
+          <summary>Registrar medidas de hoje</summary>
+          <form className={s.formMedidas} onSubmit={salvar} noValidate>
+            {PARTES_DO_CORPO.map(({ chave, rotulo }) => (
+              <div key={chave} className={s.campoGrupo}>
+                <label htmlFor={`medida-${chave}`} className={s.campoRotulo}>
+                  {rotulo} (cm)
+                </label>
+                <Campo id={`medida-${chave}`} name={chave} inputMode="decimal" placeholder="cm" />
+              </div>
             ))}
-          </ul>
+            <Botao type="submit" disabled={ocupado}>
+              Salvar medidas
+            </Botao>
+          </form>
+          {erro && (
+            <p role="alert" className={s.erro}>
+              {erro}
+            </p>
+          )}
+          {status && (
+            <p role="status" className={s.status}>
+              {status}
+            </p>
+          )}
         </details>
-      )}
-    </Vidro>
+        {historico.length > 0 && (
+          <details className={s.detalhes}>
+            <summary>Histórico de medidas</summary>
+            <ul className={s.lista}>
+              {historico.map((m) => (
+                <li key={m.id} className={s.itemLista}>
+                  <span>{formatarData(m.data, true)}</span>
+                  <span className={s.medidaValor}>
+                    {PARTES_DO_CORPO.filter(({ chave }) => m[chave] !== null)
+                      .map(({ rotulo, chave }) => `${rotulo} ${formatarKg(m[chave] as number)}`)
+                      .join(" · ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </Celula>
+      <RodapeSecao>
+        Medir é opcional. Meça de novo no mesmo dia para completar o que faltou.
+      </RodapeSecao>
+    </section>
   );
 }

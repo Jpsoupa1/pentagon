@@ -9,5 +9,4 @@ test("/~offline renderiza com a aparência padrão mesmo com sessão", async ({ 
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-tema", "auto");
   await expect(html).toHaveAttribute("data-destaque", "azul");
-  await expect(html).toHaveAttribute("data-movimento", "on");
 });

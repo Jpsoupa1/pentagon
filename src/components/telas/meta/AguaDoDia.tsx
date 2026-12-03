@@ -5,7 +5,8 @@ import { AGUA_MAXIMA_ML, AGUA_PASSO_ML } from "@/lib/meta/estado-do-dia";
 import { formatarLitros } from "@/lib/meta/formato";
 import { fracaoDaMeta } from "@/lib/meta/totais";
 import { BarraProgresso } from "../../ui/BarraProgresso";
-import { Vidro } from "../../ui/Vidro";
+import { Botao } from "../../ui/Botao";
+import { Campo } from "../../ui/Campo";
 import s from "./Hoje.module.css";
 
 /**
@@ -50,73 +51,84 @@ export function AguaDoDia({
   }
 
   return (
-    <Vidro as="section" className={`${s.mini} ${s.agua}`} aria-labelledby="agua-titulo">
-      <h2 id="agua-titulo" className={s.miniRotulo}>
-        Água
-      </h2>
-      {corrigindo ? (
-        <form className={s.aguaCorrigir} onSubmit={confirmar} onReset={() => setCorrigindo(false)}>
-          <label className="sr-only" htmlFor="agua-total">
-            Total de água do dia em mililitros
-          </label>
-          <input
-            id="agua-total"
-            className={s.campo}
-            inputMode="numeric"
-            autoFocus
-            value={texto}
-            onChange={(e) => {
-              setTexto(e.target.value);
-              setInvalido(false);
-            }}
-            aria-invalid={invalido}
-            aria-describedby={invalido ? "agua-erro" : undefined}
-          />
-          <button
-            type="submit"
-            className={s.botaoMini}
-            style={{ width: "auto", padding: "0 14px" }}
-          >
-            Salvar
-          </button>
-          {invalido && (
-            <p id="agua-erro" role="alert" className={s.pesoErro} style={{ gridColumn: "1 / -1" }}>
-              Use um total de 0 a {AGUA_MAXIMA_ML.toLocaleString("pt-BR")} ml.
-            </p>
+    <section className={s.aguaTopo} aria-labelledby="agua-titulo">
+      <div className={s.aguaLinha}>
+        <div>
+          <h3 id="agua-titulo" className={s.rotulo}>
+            Água
+          </h3>
+          {corrigindo ? (
+            <form
+              className={s.aguaCorrigir}
+              onSubmit={confirmar}
+              onReset={() => setCorrigindo(false)}
+            >
+              <label className="sr-only" htmlFor="agua-total">
+                Total de água do dia em mililitros
+              </label>
+              <Campo
+                id="agua-total"
+                inputMode="numeric"
+                autoFocus
+                value={texto}
+                onChange={(e) => {
+                  setTexto(e.target.value);
+                  setInvalido(false);
+                }}
+                aria-invalid={invalido}
+                aria-describedby={invalido ? "agua-erro" : undefined}
+              />
+              <Botao type="submit" variante="secundario">
+                Salvar
+              </Botao>
+              {invalido && (
+                <p
+                  id="agua-erro"
+                  role="alert"
+                  className={s.erroTexto}
+                  style={{ gridColumn: "1 / -1" }}
+                >
+                  Use um total de 0 a {AGUA_MAXIMA_ML.toLocaleString("pt-BR")} ml.
+                </p>
+              )}
+            </form>
+          ) : (
+            <div className={s.aguaValor}>
+              <button
+                type="button"
+                className={s.aguaNumero}
+                onClick={abrirCorrecao}
+                aria-label={`Água do dia: ${formatarLitros(aguaMl)} litros. Tocar para corrigir.`}
+              >
+                {formatarLitros(aguaMl)}
+              </button>
+              <span className={s.aguaMeta}>de {formatarLitros(metaMl, 1)} L</span>
+            </div>
           )}
-        </form>
-      ) : (
-        <div className={s.aguaValor}>
-          <button
-            type="button"
-            className={s.aguaNumero}
-            onClick={abrirCorrecao}
-            aria-label={`Água do dia: ${formatarLitros(aguaMl)} litros. Tocar para corrigir.`}
-          >
-            {formatarLitros(aguaMl)} L
-          </button>
-          <span className={s.aguaMeta}>/ {formatarLitros(metaMl, 1)} L</span>
         </div>
-      )}
-      <BarraProgresso valor={fracaoDaMeta(aguaMl, metaMl)} rotulo="Água do dia" />
-      <button type="button" className={s.botaoMini} onClick={aoSomar}>
-        + {AGUA_PASSO_ML} ml
-      </button>
-      <button
-        type="button"
-        className={s.desfazer}
-        onClick={aoDesfazer}
-        disabled={ultima === undefined}
-        aria-label={
-          ultima === undefined
-            ? "Desfazer o último registro de água"
-            : ultima > 0
-              ? `Desfazer o último acréscimo de ${ultima} ml`
-              : `Desfazer a última correção de ${ultima} ml`
-        }
-      >
-        Desfazer
-      </button>
-    </Vidro>
+        <Botao onClick={aoSomar}>+ {AGUA_PASSO_ML} ml</Botao>
+      </div>
+      <div className={s.aguaBarra}>
+        <BarraProgresso valor={fracaoDaMeta(aguaMl, metaMl)} rotulo="Água do dia" />
+      </div>
+      <div className={s.aguaRodape}>
+        <Botao
+          variante="texto"
+          pequeno
+          className={s.desfazer}
+          onClick={aoDesfazer}
+          disabled={ultima === undefined}
+          aria-label={
+            ultima === undefined
+              ? "Desfazer o último registro de água"
+              : ultima > 0
+                ? `Desfazer o último acréscimo de ${ultima} ml`
+                : `Desfazer a última correção de ${ultima} ml`
+          }
+        >
+          Desfazer
+        </Botao>
+      </div>
+    </section>
   );
 }

@@ -66,7 +66,7 @@ export const MENU: ItemNav[] = [
     href: "/meta",
     rotulo: "Meta",
     curto: "Meta",
-    icone: "meta",
+    icone: "halter",
     area: "meta",
     soMeta: true,
   },

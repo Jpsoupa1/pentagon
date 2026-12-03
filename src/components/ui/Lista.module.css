@@ -1,0 +1,133 @@
+/* Células e listas de conteúdo: --cell sólida, raio 24, sem sombra, sem borda e sem vidro. */
+.celula {
+  background: var(--cell);
+  border-radius: var(--r-cartao);
+  padding: var(--margem);
+  min-width: 0;
+}
+
+/* ---------- Lista agrupada: linhas dentro de uma célula, separador de 0,5 px recuado até o texto */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--cell);
+  border-radius: var(--r-cartao);
+  overflow: hidden;
+  min-width: 0;
+}
+.linha {
+  --recuo: var(--margem);
+  position: relative;
+  min-width: 0;
+}
+.linha.comIcone {
+  /* Padding 16 + ícone de 30 + respiro de 12. */
+  --recuo: 58px;
+}
+.linha + .linha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--recuo);
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.corpo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--altura-linha, 52px);
+  padding: 8px var(--margem);
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font-size: 17px;
+  text-align: left;
+  text-decoration: none;
+}
+.comSubtitulo > .corpo {
+  min-height: var(--altura-linha, 64px);
+}
+button.corpo,
+a.corpo {
+  cursor: pointer;
+}
+button.corpo:active,
+a.corpo:active {
+  background: var(--sel);
+}
+.icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+.texto {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.subtitulo {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fim {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--label-2);
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.chevron {
+  flex: none;
+  color: var(--label-3);
+}
+
+/* ---------- Cabeçalho e rodapé de seção */
+.cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  margin-bottom: 8px;
+}
+.cabecalhoTitulo {
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+/* Ação de texto (Agenda, Ver tudo): --tint-txt, 17 regular, com área de toque de 44 px. */
+.cabecalhoAcao {
+  position: relative;
+  flex: none;
+  font-size: 17px;
+  color: var(--tint-txt);
+  text-decoration: none;
+}
+.cabecalhoAcao::after {
+  content: "";
+  position: absolute;
+  inset: -14px -8px;
+}
+.rodape {
+  padding: 0 var(--margem);
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}

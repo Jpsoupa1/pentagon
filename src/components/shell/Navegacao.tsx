@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { FolhaInferior } from "../ui/FolhaInferior";
 import { LogoSelo } from "../ui/Logo";
 import { classesVidro } from "../ui/Vidro";
@@ -31,6 +31,12 @@ type Props = {
 
 const contagemDe = (item: ItemNav, contadores: Contadores) =>
   item.contador ? contadores[item.contador] : 0;
+
+/** Só o pentágono de Hoje enche quando a aba está ativa (o CSS decide pelo aria-current). */
+const preenchivel = (item: ItemNav) => (item.icone === "hoje" ? { "data-preenchivel": "" } : {});
+
+/** O haltere da Meta é desenhado com traço de 1,8 (o dos demais ícones é 2). */
+const traco = (item: ItemNav) => (item.icone === "halter" ? { strokeWidth: 1.8 } : {});
 
 /** A partir de 900 px: barra lateral de vidro com o menu inteiro e o assistente no rodapé. */
 export function BarraLateral({ dono, podeMeta, contadores }: Props) {
@@ -63,7 +69,7 @@ export function BarraLateral({ dono, podeMeta, contadores }: Props) {
                   className={s.lateralItem}
                   aria-current={ativo(pathname, item.href) ? "page" : undefined}
                 >
-                  <Icone nome={item.icone} tamanho={20} />
+                  <Icone nome={item.icone} tamanho={20} {...preenchivel(item)} />
                   <span>{item.rotulo}</span>
                   {n > 0 && <span className={s.contador}>{n}</span>}
                 </Link>
@@ -71,7 +77,7 @@ export function BarraLateral({ dono, podeMeta, contadores }: Props) {
             );
           })}
         </ul>
-        <Link href={HREF_ASSISTENTE} className={`${s.lateralAssistente} toque`}>
+        <Link href={HREF_ASSISTENTE} className={`${s.lateralAssistente} glass-tinted toque`}>
           <Icone nome="microfone" tamanho={18} />
           Falar com o assistente
         </Link>
@@ -103,13 +109,25 @@ export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
   const [maisAberto, setMaisAberto] = useState(false);
   const botaoMais = useRef<HTMLButtonElement>(null);
   const resto = restoDoMenu(dono, podeMeta);
+  const destinos = destinosDaPilula(dono, podeMeta);
   const maisAtivo = resto.some((i) => ativo(pathname, i.href));
+  // Posição da pílula --sel: a aba atual ou o Mais (a última). Fora das duas, a pílula some.
+  const noDestino = destinos.findIndex((i) => ativo(pathname, i.href));
+  const posicao = noDestino >= 0 ? noDestino : maisAtivo ? destinos.length : -1;
   const fechar = () => setMaisAberto(false);
   return (
     <>
       <div className={s.barra} id="barra-menu" inert={ligada || escondida} onFocus={mostrar}>
         <nav className={classesVidro("regular", { extra: s.pilula })} aria-label="Principal">
-          {destinosDaPilula(dono, podeMeta).map((item) => (
+          <span
+            className={s.indicador}
+            style={
+              { "--abas": destinos.length + 1, "--ativa": Math.max(posicao, 0) } as CSSProperties
+            }
+            data-sem={posicao < 0 || undefined}
+            aria-hidden
+          />
+          {destinos.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -117,7 +135,7 @@ export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
               className={`${s.destino} toque`}
               aria-current={ativo(pathname, item.href) ? "page" : undefined}
             >
-              <Icone nome={item.icone} tamanho={24} />
+              <Icone nome={item.icone} tamanho={24} {...preenchivel(item)} {...traco(item)} />
               <span className={s.destinoRotulo}>{item.curto}</span>
             </Link>
           ))}
@@ -137,7 +155,7 @@ export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
         </nav>
         <Link
           href={HREF_ASSISTENTE}
-          className={`${s.microfone} toque`}
+          className={classesVidro("regular", { toque: true, extra: s.microfone })}
           aria-label="Assistente de voz"
         >
           <Icone nome="microfone" tamanho={24} />
@@ -160,7 +178,7 @@ export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
       <FolhaInferior aberta={maisAberto} aoFechar={fechar} titulo="Mais">
         <button
           type="button"
-          className={`${s.maisNovo} toque`}
+          className={`${s.maisNovo} glass-tinted toque`}
           onClick={() => {
             fechar();
             abrir();

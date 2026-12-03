@@ -320,7 +320,11 @@ export const studySessions = pgTable(
     feitaEm: timestamp("feita_em", tz),
     updatedAt: atualizadoEm(),
   },
-  (t) => [uniqueIndex("study_sessions_track_data_turno_uq").on(t.trackId, t.data, t.turno)],
+  (t) => [
+    uniqueIndex("study_sessions_track_data_turno_uq").on(t.trackId, t.data, t.turno),
+    // O pentágono do dia soma as sessões feitas num intervalo de `feita_em` de um usuário.
+    index("study_sessions_user_feita_idx").on(t.userId, t.feitaEm),
+  ],
 );
 
 /** Revisão de sexta de uma semana: etapas do roteiro feitas, nota de 0 a 10 e pontos fracos. */
@@ -711,8 +715,11 @@ export const settings = pgTable(
       .notNull()
       .default(sql`ARRAY['aulas','provas','estudos','estagio','pessoal']::area_id[]`),
     tema: text("tema").notNull().default("auto"),
+    /** Sem uso desde o Pentagon Glass; a coluna sai do banco no plano 2 (migrations rodam antes do código novo). */
     movimentoFundo: boolean("movimento_fundo").notNull().default(true),
     corDestaque: text("cor_destaque").notNull().default("azul"),
+    /** Minutos de estudo que fecham o eixo Estudos do pentágono no dia. */
+    metaEstudoMin: smallint("meta_estudo_min").notNull().default(120),
     notifMeta: boolean("notif_meta").notNull().default(true),
     notifProvas3d: boolean("notif_provas_3d").notNull().default(true),
     silencioAula: boolean("silencio_aula").notNull().default(false),
@@ -727,6 +734,7 @@ export const settings = pgTable(
   (t) => [
     check("settings_tema", noConjunto(t.tema, temas)),
     check("settings_cor_destaque", noConjunto(t.corDestaque, coresDestaque)),
+    check("settings_meta_estudo_min", sql`${t.metaEstudoMin} BETWEEN 15 AND 600`),
   ],
 );
 

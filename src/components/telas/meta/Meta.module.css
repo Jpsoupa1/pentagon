@@ -1,4 +1,4 @@
-/* Peças comuns das telas da Meta: cabeçalho, abas, avisos, estados de carregamento e erro. */
+/* Peças comuns das telas da Meta: abas, colunas, avisos, carregamento e erro. */
 
 .meta {
   display: grid;
@@ -6,39 +6,25 @@
   min-width: 0;
 }
 
-/* ---------- Abas: o controle segmentado ocupa a largura toda, cada aba divide o espaço */
+/* O cabeçalho fica a 12 px das abas (o gap de 16 menos 4), como no mockup. */
+.meta > header {
+  margin-bottom: -4px;
+}
+
+/* ---------- Abas: o controle segmentado de vidro ocupa a largura toda no celular */
 .abas {
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 .abas > nav {
-  display: flex;
+  display: grid;
   width: 100%;
-}
-.abas > nav > a {
-  flex: 1;
 }
 @media (min-width: 768px) {
   .abas > nav {
+    display: inline-grid;
     width: auto;
-    display: inline-flex;
+    min-width: 440px;
   }
-  .abas > nav > a {
-    flex: none;
-    min-width: 110px;
-  }
-}
-
-/* ---------- Pílula "peso atual → próxima meta" */
-.pilula {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: var(--r-pill);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 /* ---------- Colunas das telas (uma no celular, duas a partir de 1024 px) */
@@ -61,13 +47,11 @@
   }
 }
 
-/* ---------- Aviso e erro dentro do vidro */
+/* ---------- Aviso e erro: célula comum, o texto explica e o botão resolve */
 .aviso {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  padding: 14px 16px;
-  border-radius: var(--r-lg);
 }
 .avisoTexto {
   flex: 1;
@@ -78,7 +62,7 @@
   line-height: 1.45;
 }
 .avisoTexto p {
-  color: var(--ink-2);
+  color: var(--label-2);
 }
 .avisoAcoes {
   display: flex;
@@ -90,12 +74,13 @@
   font-weight: 600;
 }
 
-/* ---------- Carregamento: vidro que pulsa (só opacidade) */
+/* ---------- Carregamento: células que pulsam (só opacidade) */
 .esqueleto {
   display: grid;
   gap: 16px;
 }
 .bloco {
+  background: var(--cell);
   border-radius: var(--r-cartao);
   animation: pulsa 1.4s ease-in-out infinite alternate;
 }
@@ -118,13 +103,11 @@
   display: grid;
   gap: 12px;
   justify-items: start;
-  padding: 24px;
-  border-radius: var(--r-cartao);
 }
 .falha h2 {
   font-size: var(--fs-card);
   font-weight: 700;
 }
 .falha p {
-  color: var(--text-2);
+  color: var(--label-2);
 }

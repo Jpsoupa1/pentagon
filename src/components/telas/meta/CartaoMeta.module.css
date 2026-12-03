@@ -1,10 +1,11 @@
-/* Card da Meta na Home. */
+/* Card da Meta na Home: célula sólida, sem vidro. */
 .cartao {
   display: grid;
   gap: 10px;
   padding: 16px 18px;
-  border-radius: var(--r-lg);
-  color: var(--ink);
+  border-radius: var(--r-cartao);
+  background: var(--cell);
+  color: var(--label);
   text-decoration: none;
   min-width: 0;
 }
@@ -15,13 +16,11 @@
 }
 .rotulo {
   font-size: var(--fs-small);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--meta-text);
+  font-weight: 600;
+  color: var(--meta-txt);
 }
 .seta {
-  color: var(--muted);
+  color: var(--label-3);
 }
 .corpo {
   display: flex;
@@ -39,9 +38,9 @@
 }
 .apoio {
   font-size: 14px;
-  color: var(--text-2);
+  color: var(--label-2);
 }
 .rodape {
   font-size: 14px;
-  color: var(--ink-2);
+  color: var(--label-2);
 }

@@ -1,351 +1,222 @@
-/* Aba Hoje da Meta: anéis, refeições, treino, água, suplementos e peso. */
+/* Aba Hoje da Meta: energia, refeições, treino, água e suplementos. Conteúdo em células sólidas. */
 
-.titulo {
-  font-size: var(--fs-card);
-  font-weight: 700;
-}
-.secao {
+/* ---------- Energia do dia: calorias e proteína lado a lado, carboidrato e gordura embaixo */
+.resumo {
   display: grid;
-  gap: 10px;
+  gap: 14px;
 }
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.metrica {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.rotulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.numero {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--area-text);
+}
+.de {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.metrica > [role="progressbar"] {
+  margin-top: 6px;
+}
+.separador {
+  height: 0.5px;
+  background: var(--sep);
+}
+.macros {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Refeições: a linha inteira é o botão, com o check de 26 px na cor da Meta */
+.refeicao {
+  position: relative;
+}
+.refeicao + .refeicao::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 58px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.refeicaoBotao {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px var(--margem);
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.refeicaoBotao:active {
+  background: var(--sel);
+}
+.check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--label-3);
+  color: #ffffff;
+  transition: background-color 0.2s;
+}
+.refeicaoBotao[aria-pressed="true"] .check {
+  border-color: transparent;
+  background: var(--meta);
+}
+.refeicaoTexto {
+  display: grid;
+  min-width: 0;
+}
+.refeicaoSub {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+/* Cabeçalho da seção com o contador à direita (o CabecalhoSecao só leva uma ação de link). */
 .secaoCabeca {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0 4px;
+  gap: 12px;
+  padding-top: 10px;
+  margin-bottom: 8px;
+}
+.secaoTitulo {
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 .contagem {
-  font-size: 14px;
-  color: var(--text-2);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Anéis: calorias (destaque) por fora e proteína (laranja) por dentro */
-.resumo {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 18px;
-  border-radius: var(--r-cartao);
+/* ---------- Treino do dia: halteres na cor da Meta, lua em --label-2 no descanso */
+.linhaTreino {
+  --altura-linha: 70px;
 }
-.resumoTexto {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.valor b {
-  font-size: 22px;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
-.valor span {
-  font-size: 14px;
-  color: var(--text-2);
-}
-.apoio {
-  font-size: var(--fs-small);
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Refeição como botão: bolinha de check, nome e horário, itens, macros */
-.refeicoes {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.refeicao {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: var(--r-bloco);
-  text-align: left;
-  color: var(--ink);
-  transition:
-    transform var(--t-toque) var(--mola),
-    opacity 0.25s;
-}
-.refeicao[aria-pressed="true"] {
-  opacity: 0.72;
-}
-.bolinha {
+.iconeTreino {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  color: #ffffff;
+  color: var(--meta);
 }
-.refeicao[aria-pressed="true"] .bolinha {
-  border-color: transparent;
-  background: var(--destaque-forte);
-}
-.refeicaoTexto {
+.iconeDescanso {
   display: grid;
-  gap: 2px;
-  flex: 1;
+  place-items: center;
+  color: var(--label-2);
+}
+
+/* ---------- Água, suplementos e peso: uma célula só */
+.agua {
+  background: var(--cell);
+  border-radius: var(--r-cartao);
+  overflow: hidden;
   min-width: 0;
 }
-.refeicaoTopo {
+.aguaTopo {
+  display: grid;
+  gap: 10px;
+  padding: var(--margem);
+}
+.aguaLinha {
   display: flex;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-}
-.refeicaoNome {
-  font-size: 16px;
-  font-weight: 700;
-}
-.refeicaoHora {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-.refeicaoItens {
-  font-size: var(--fs-small);
-  color: var(--ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.refeicaoMacros {
-  font-size: var(--fs-label);
-  font-weight: 600;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Treino de hoje (ou descanso) */
-.treino {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px;
-  border-radius: var(--r-cartao);
-  color: var(--ink);
-  text-decoration: none;
-}
-.treinoIcone {
-  display: grid;
-  place-items: center;
-  flex: none;
-  color: #ffffff;
-  width: 52px;
-  height: 52px;
-  border-radius: 18px;
-  background: var(--destaque-forte);
-  box-shadow: 0 8px 18px var(--destaque-sombra);
-}
-.treinoTexto {
-  display: grid;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-.treinoRotulo {
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--meta-text);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.treinoNome {
-  font-size: 18px;
-  font-weight: 700;
-}
-.treinoApoio {
-  font-size: var(--fs-small);
-  color: var(--text-2);
-}
-.seta {
-  flex: none;
-  color: var(--muted);
-}
-.descanso .treinoIcone {
-  background: var(--meta-bg);
-  color: var(--meta-text);
-  box-shadow: none;
-}
-
-/* ---------- Água e suplementos: dois cartões lado a lado no celular */
-.duas {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (max-width: 359px) {
-  .duas {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.mini {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  padding: 16px;
-  border-radius: var(--r-lg);
-  min-width: 0;
-}
-.miniRotulo {
-  font-size: var(--fs-small);
-  font-weight: 700;
-}
-.agua {
-  --area: var(--estagio);
-}
-.agua .miniRotulo {
-  color: var(--estagio-text);
-}
-.suplementos .miniRotulo {
-  color: var(--estudos-text);
 }
 .aguaValor {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 6px;
-  font-variant-numeric: tabular-nums;
+  gap: 0 6px;
+  min-width: 0;
 }
 .aguaNumero {
   min-height: var(--touch);
-  padding: 0 4px;
-  margin: 0 -4px;
+  padding: 0;
   border: 0;
-  border-radius: var(--r-tile);
   background: transparent;
-  font-size: 24px;
-  font-weight: 700;
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  text-align: left;
-}
-.aguaNumero:hover {
-  background: var(--active);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--aulas-txt);
+  cursor: pointer;
 }
 .aguaMeta {
-  font-size: 14px;
-  color: var(--text-2);
+  font-size: 15px;
+  color: var(--label-2);
+}
+.aguaBarra {
+  --area: var(--agua);
+}
+/* O botão de texto tem 14 px de respiro lateral: recua para o texto alinhar com o resto da célula. */
+.aguaRodape {
+  display: flex;
+  justify-content: flex-start;
+  margin-left: -14px;
+}
+.aguaRodape .desfazer {
+  min-height: var(--touch);
 }
 .aguaCorrigir {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
-.campo {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--touch);
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.recuo {
+  height: 0.5px;
+  margin-left: var(--margem);
+  background: var(--sep);
 }
-.campo:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 0;
-  border-color: var(--focus);
+.pesoFim input {
+  width: 88px;
 }
-.botaoMini {
-  width: 100%;
-  min-height: var(--botao-primario);
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--vidro-sombra-leve);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--estagio-text);
-  transition: transform var(--t-toque) var(--mola);
-}
-.botaoMini:active {
-  transform: scale(var(--escala-toque));
-}
-.desfazer {
-  min-height: var(--touch);
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
+.erroLinha {
+  padding: 0 var(--margem) 12px;
   font-size: var(--fs-small);
   font-weight: 600;
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.desfazer:hover:not(:disabled) {
-  background: var(--active);
-}
-/* Desabilitado sem opacidade: o texto continua com 4,5:1 e o sublinhado some. */
-.desfazer:disabled {
-  color: var(--muted);
-  text-decoration: none;
-  cursor: not-allowed;
-}
-.suplemento {
-  min-height: var(--botao-primario);
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--vidro-sombra-leve);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-  transition:
-    transform var(--t-toque) var(--mola),
-    background-color 0.25s;
-}
-.suplemento:active {
-  transform: scale(var(--escala-toque));
-}
-.suplemento[aria-pressed="true"] {
-  background: var(--estudos-forte);
-  color: #ffffff;
-}
-
-/* ---------- Peso de hoje (opcional) */
-.peso {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: var(--r-lg);
-}
-.pesoRotulo {
-  flex: 1;
-  font-size: 15px;
-  font-weight: 600;
-}
-.pesoRotulo span {
-  font-weight: 400;
-  color: var(--text-2);
-}
-.pesoCampo {
-  width: 96px;
-  text-align: center;
-  font-size: 17px;
-}
-.pesoErro {
-  padding: 0 16px;
-  font-size: var(--fs-small);
   color: var(--danger);
-  font-weight: 600;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .refeicao,
-  .botaoMini,
-  .suplemento {
-    transition: none;
-  }
-  .botaoMini:active,
-  .suplemento:active {
-    transform: none;
-  }
+.erroTexto {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--danger);
 }

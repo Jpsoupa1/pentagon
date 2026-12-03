@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { Botao } from "../../ui/Botao";
-import { Vidro } from "../../ui/Vidro";
+import { Celula } from "../../ui/Lista";
 import s from "./Meta.module.css";
 
 /**
@@ -29,7 +29,7 @@ export function AvisoAcademia({ texto }: { texto: string }) {
 
   if (!visivel) return null;
   return (
-    <Vidro as="section" className={s.aviso} aria-label="Aviso sobre a Academia">
+    <Celula className={s.aviso} aria-label="Aviso sobre a Academia">
       <div className={s.avisoTexto}>
         <p>{texto}</p>
         <div className={s.avisoAcoes}>
@@ -43,6 +43,6 @@ export function AvisoAcademia({ texto }: { texto: string }) {
           </p>
         )}
       </div>
-    </Vidro>
+    </Celula>
   );
 }

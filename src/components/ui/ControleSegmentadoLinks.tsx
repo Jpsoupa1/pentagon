@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { estiloSeletor } from "./seletor";
+import { classeSegmentado, SeletorSegmentado, type VarianteSegmentado } from "./segmentado";
 import s from "./ui.module.css";
 
 type Opcao = { href: string; rotulo: string };
@@ -11,14 +13,22 @@ export function ControleSegmentadoLinks({
   opcoes,
   atual,
   rotulo,
+  variante = "vidro",
 }: {
   opcoes: Opcao[];
   /** `href` da opção ativa. */
   atual: string;
   rotulo: string;
+  variante?: VarianteSegmentado;
 }) {
+  const indice = opcoes.findIndex((o) => o.href === atual);
   return (
-    <nav className={s.segmentado} aria-label={rotulo}>
+    <nav
+      className={classeSegmentado(variante)}
+      style={estiloSeletor(indice, opcoes.length)}
+      aria-label={rotulo}
+    >
+      <SeletorSegmentado indice={indice} total={opcoes.length} />
       {opcoes.map((o) => (
         <Link
           key={o.href}

@@ -18,11 +18,10 @@ body {
   margin: 0;
   min-height: 100dvh;
   background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
+  color: var(--label);
+  font-family: var(--font);
   font-size: var(--fs-body);
   line-height: 1.45;
-  font-feature-settings: "cv11", "ss03";
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
@@ -59,12 +58,12 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--tint-txt);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
-/* Números tabulares em Inter. Para trecho de código, use a fonte --font-mono. */
+/* Números tabulares. Número de métrica usa .num (fonte --font-num); código usa --font-mono. */
 .mono {
   font-variant-numeric: tabular-nums;
 }
@@ -81,7 +80,7 @@ button {
   border: 0;
 }
 
-/* Movimento reduzido: sem manchas, escala nem deslize. O que sobra é só fade. */
+/* Movimento reduzido: sem escala, deslize nem mola. O que sobra é só fade. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

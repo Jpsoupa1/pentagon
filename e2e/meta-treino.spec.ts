@@ -20,11 +20,16 @@ test.beforeAll(async () => {
   }
 });
 
-const carga = (page: Page, n = 1) => page.getByLabel(`Carga da série ${n} em kg`);
+// Os localizadores olham só o #conteudo: logo depois do carregamento o React ainda guarda, por um
+// instante, uma cópia escondida do trecho em streaming (div#S:0), e a busca por rótulo acharia as duas.
+const conteudo = (page: Page) => page.locator("#conteudo");
+const carga = (page: Page, n = 1) => conteudo(page).getByLabel(`Carga da série ${n} em kg`);
 const reps = (page: Page, n = 1, perna = false) =>
-  page.getByLabel(`Repetições${perna ? " por perna" : ""} da série ${n}`, { exact: true });
+  conteudo(page).getByLabel(`Repetições${perna ? " por perna" : ""} da série ${n}`, {
+    exact: true,
+  });
 const check = (page: Page, n = 1) =>
-  page.getByRole("button", { name: `Concluir série ${n}`, exact: true });
+  conteudo(page).getByRole("button", { name: `Concluir série ${n}`, exact: true });
 const relogio = (page: Page) => page.getByRole("timer", { name: "Tempo de descanso" });
 const concluir = (page: Page) => page.getByRole("button", { name: "Concluir", exact: true });
 
@@ -55,7 +60,7 @@ test("abre o treino pedido com cabeçalho, chips, sugestão inicial e rodapé", 
 
   await expect(page.getByRole("heading", { level: 1, name: "B · Pernas" })).toBeVisible();
   // O horário vem do dado do plano, não do mockup.
-  await expect(page.getByText(/Terça.* · 18h00 às 19h15/)).toBeVisible();
+  await expect(conteudo(page).getByText(/Terça.* · 18h00 às 19h15/)).toBeVisible();
 
   const chips = page.getByRole("navigation", { name: "Treinos da semana" }).getByRole("link");
   await expect(chips).toHaveText([/^A · Seg/, /^B · Ter/, /^C · Sex/]);
@@ -67,18 +72,19 @@ test("abre o treino pedido com cabeçalho, chips, sugestão inicial e rodapé", 
   await expect(page.getByText("Defina a carga inicial.")).toBeVisible();
   await expect(page.getByRole("group", { name: /^Série \d$/ })).toHaveCount(4);
 
-  const depois = page.getByRole("heading", { name: "Depois" }).locator("..");
+  const depois = page.getByRole("region", { name: "Depois" });
   await expect(depois.getByRole("button", { name: /Leg press/ })).toContainText(
     "3 × 12 a 15 · sem carga",
   );
 
-  // Check de 48 px e campos de 16 px (sem zoom no iPhone).
+  // Check de 44 px e campos de 17 px (sem zoom no iPhone).
   const caixa = await check(page).boundingBox();
-  expect(caixa!.height).toBeGreaterThanOrEqual(48);
-  expect(caixa!.width).toBeGreaterThanOrEqual(48);
+  expect(caixa!.height).toBeGreaterThanOrEqual(44);
+  expect(caixa!.width).toBeGreaterThanOrEqual(44);
 
-  await expect(relogio(page)).toHaveText("2:00");
-  await expect(page.getByRole("button", { name: "Pular" })).toBeDisabled();
+  // Sem descanso não há cápsula do timer.
+  await expect(relogio(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Pular" })).toBeHidden();
   await expect(concluir(page)).toBeVisible();
 });
 
@@ -100,12 +106,30 @@ test("série sem repetições é recusada na tela e nada é gravado", async ({ p
 test("registrar a série grava, começa o descanso e o término fica no aparelho", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/meta/treino?treino=B");
   await registrar(page, "60", "6");
 
   await expect(page.getByText("Descanso em andamento")).toBeVisible();
   await expect(relogio(page)).toHaveText(/^(2:00|1:5\d)$/);
-  await expect(page.getByRole("button", { name: "Pular" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Pular" })).toBeVisible();
+
+  // Acessório do timer: cápsula de vidro de 52 px logo acima da barra de abas.
+  const capsula = page.locator("[data-fase]");
+  expect((await capsula.boundingBox())!.height).toBe(52);
+  // Rolar para baixo esconde a barra (imersão): a folga só vale com ela de volta, no topo da página.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect
+    .poll(async () => {
+      const caixaCapsula = (await capsula.boundingBox())!;
+      const caixaBarra = (await page
+        .locator('#barra-menu nav[aria-label="Principal"]')
+        .boundingBox())!;
+      const folga = caixaBarra.y - (caixaCapsula.y + caixaCapsula.height);
+      return folga >= 0 && folga <= 24;
+    })
+    .toBe(true);
+  await expect(capsula).toHaveClass(/glass/);
 
   const guardado = await page.evaluate(() => localStorage.getItem("pentagon:meta:descanso"));
   const { termina_em, duracao_s } = JSON.parse(guardado!);
@@ -134,7 +158,7 @@ test("registrar a série grava, começa o descanso e o término fica no aparelho
   await expect(reps(page)).toHaveValue("6");
 
   await page.getByRole("button", { name: "Pular" }).click();
-  await expect(relogio(page)).toHaveText("2:00");
+  await expect(relogio(page)).toBeHidden();
   expect(await page.evaluate(() => localStorage.getItem("pentagon:meta:descanso"))).toBeNull();
 });
 
@@ -177,6 +201,10 @@ test("fim do descanso com a tela 'bloqueada': aviso visual com aria-live e dois 
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __bipes: number }).__bipes))
     .toBe(2);
+
+  // Passado o aviso de fim, a cápsula some sozinha.
+  await page.clock.fastForward("00:07");
+  await expect(relogio(page)).toBeHidden();
   await page.clock.resume();
 });
 
@@ -261,8 +289,8 @@ test("servidor recusa: a série volta ao que era, o descanso não começa e o er
     page.getByRole("alert").filter({ hasText: "A sessão já foi concluída." }),
   ).toBeVisible();
   await expect(check(page)).toHaveAttribute("aria-pressed", "false");
-  await expect(relogio(page)).toHaveText("2:00");
-  await expect(page.getByRole("button", { name: "Pular" })).toBeDisabled();
+  await expect(relogio(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Pular" })).toBeHidden();
 });
 
 test("sem internet a série vai para a fila e chega uma vez só quando a conexão volta", async ({
@@ -457,5 +485,57 @@ test.describe("sem sessão", () => {
   test("vai para o login", async ({ page }) => {
     await page.goto("/meta/treino");
     await expect(page).toHaveURL(/\/login/);
+  });
+});
+
+test.describe("cabeçalho, foco e timer", () => {
+  test.beforeEach(async () => {
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+    try {
+      await pool.query(`delete from meta_sessoes where user_id = ${DONO}`);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  test("Pular devolve o foco ao check da série que iniciou o descanso", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/meta/treino?treino=B");
+    await registrar(page, "60", "6");
+    await expect(relogio(page)).toBeVisible();
+
+    await page.getByRole("button", { name: "Pular" }).click();
+    await expect(relogio(page)).toBeHidden();
+    await expect(check(page)).toBeFocused();
+  });
+
+  test("o Treino tem as quatro abas da Meta e o Concluir no grupo do topo", async ({ page }) => {
+    await page.goto("/meta/treino?treino=B");
+    const abas = page.getByRole("navigation", { name: "Seções da Meta" });
+    for (const nome of ["Hoje", "Treino", "Dieta", "Progresso"]) {
+      await expect(abas.getByRole("link", { name: nome })).toBeVisible();
+    }
+    await expect(abas.getByRole("link", { name: "Treino" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(abas.getByRole("link", { name: "Hoje" })).not.toHaveAttribute("aria-current");
+    await expect(concluir(page)).toBeVisible();
+  });
+
+  test("com o timer ativo, o fim do conteúdo fica acima da cápsula", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/meta/treino?treino=B");
+    await registrar(page, "60", "6");
+    const capsula = page.locator("[data-fase]");
+    await expect(capsula).toBeVisible();
+    const regras = page.getByText(/Termine a 1 ou 2 reps da falha/);
+    await regras.scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll("*")) el.scrollTop = el.scrollHeight;
+    });
+    const caixaRegras = (await regras.boundingBox())!;
+    const caixaCapsula = (await capsula.boundingBox())!;
+    expect(caixaRegras.y + caixaRegras.height).toBeLessThanOrEqual(caixaCapsula.y);
   });
 });

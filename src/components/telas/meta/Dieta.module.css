@@ -1,15 +1,8 @@
-/* Aba Dieta da Meta: total do plano e um cartão por refeição. */
+/* Aba Dieta da Meta: total do plano, ajustes aplicados e uma célula por refeição. */
 
+/* ---------- Total do plano: quatro números e a meta embaixo de cada um */
 .total {
   display: grid;
-  gap: 12px;
-  padding: 18px;
-  border-radius: var(--r-cartao);
-}
-.totalCabeca {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
   gap: 12px;
 }
 .titulo {
@@ -18,32 +11,36 @@
 }
 .apoio {
   font-size: var(--fs-small);
-  color: var(--text-2);
+  color: var(--label-2);
 }
 .numeros {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  text-align: center;
 }
 .numero {
   display: grid;
   gap: 2px;
-  padding: 10px 4px;
-  border-radius: var(--r-md);
-  background: var(--surface);
   min-width: 0;
 }
 .numero b {
-  font-size: 18px;
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .numero span {
-  font-size: 11px;
-  color: var(--text-2);
+  font-size: 15px;
+  color: var(--label-2);
+}
+.numero small {
+  font-size: var(--fs-small);
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Refeições: uma célula cada, duas colunas a partir de 900 px */
 .refeicoes {
   display: grid;
   gap: 16px;
@@ -59,9 +56,10 @@
 }
 .refeicao {
   display: grid;
-  gap: 10px;
-  padding: 16px;
-  border-radius: 26px;
+  gap: 8px;
+  padding: var(--margem);
+  background: var(--cell);
+  border-radius: var(--r-cartao);
   min-width: 0;
 }
 .refeicaoTopo {
@@ -71,50 +69,41 @@
   gap: 12px;
 }
 .refeicaoNome {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: var(--fs-cabeca);
+  font-weight: 600;
 }
 .refeicaoHora {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-2);
+  font-family: var(--font-num);
+  font-size: 15px;
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.chip {
-  padding: 4px 9px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  color: var(--ink-2);
+.macros {
+  font-size: 15px;
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
-}
-.chipKcal {
-  background: var(--realce);
-  color: var(--on-realce);
 }
 .itens {
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 1.35;
+}
+.separador {
+  height: 0.5px;
+  background: var(--sep);
 }
 .trocas {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-start;
-  padding: 10px 12px;
-  border-radius: var(--r-sm);
-  background: var(--lembretes-bg);
-  color: var(--lembretes-text);
+  color: var(--label-2);
 }
 .trocas svg {
   flex: none;
-  margin-top: 2px;
+  margin-top: 1px;
+}
+.trocasRotulo {
+  font-size: var(--fs-small);
+  font-weight: 600;
 }
 .trocas ul {
   display: grid;
@@ -126,46 +115,35 @@
   line-height: 1.4;
 }
 
-/* ---------- Ajustes de calorias aplicados */
-.ajustes {
-  display: grid;
-  gap: 10px;
-}
-.ajustesTitulo {
-  padding: 4px 4px 0;
-  font-size: var(--fs-card);
-  font-weight: 700;
-}
-.ajustesLista {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* ---------- Ajustes de calorias aplicados: linha com ícone na cor dos lembretes */
 .ajuste {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px var(--margem);
+}
+.ajuste + .ajuste {
+  border-top: 0.5px solid var(--sep);
+}
+.ajusteIcone {
   display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: var(--r-bloco);
-  font-size: 14px;
-  line-height: 1.45;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--lembretes);
 }
-.ajuste b {
-  font-size: 15px;
+.ajusteTexto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--fs-body);
+  line-height: 1.4;
 }
-.ajuste p {
-  color: var(--text-2);
+.ajusteTexto b {
+  font-size: 17px;
+  font-weight: 600;
 }
-
-/* Atalho discreto para trocar o plano pelos Ajustes. */
-.trocarPlano {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  justify-self: start;
-  color: var(--text-2);
-  font-size: var(--fs-small);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.ajusteTexto p {
+  color: var(--label-2);
 }

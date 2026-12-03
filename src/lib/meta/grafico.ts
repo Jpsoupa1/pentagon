@@ -9,9 +9,9 @@ import type { DataCivil, PerfilMeta, Pesagem } from "./tipos";
 export const GRAFICO = {
   largura: 320,
   altura: 200,
-  /** Caixa onde os pontos ficam: x de 40 a 314 e y de 20 (topo, meta 2) a 148 (base). */
-  esquerda: 40,
-  direita: 314,
+  /** Caixa onde os pontos ficam: x de 12 a 266 e y de 20 (topo, meta 2) a 148 (base). À direita sobra a coluna dos rótulos das metas. */
+  esquerda: 12,
+  direita: 266,
   topo: 20,
   base: 148,
   /** Linha dos rótulos dos meses. */
@@ -38,29 +38,49 @@ export type GeometriaDoGrafico = {
   metas: { qual: 1 | 2; kg: number; y: number }[];
   /** Linha de referência de baixo, no menor quilo inteiro do gráfico. */
   base: { kg: number; y: number };
-  meses: { rotulo: string; x: number }[];
+  /** Rótulos do eixo X: um por mês (visão "meses") ou um a cada duas semanas (visão "semanas"). */
+  eixo: { rotulo: string; x: number }[];
   /** Trajetória planejada: do peso inicial à Meta 1 e daí, no ritmo da Meta 2, até o fim do gráfico. */
   planejada: string;
 };
 
 const arredondar = (n: number) => Math.round(n * 10) / 10;
 
+/** Visão do gráfico: o período todo, com o eixo em meses, ou as últimas semanas, com o eixo em semanas. */
+export type VisaoDoGrafico = "meses" | "semanas";
+
+/** Quantas semanas para trás (e quantos dias para a frente) a visão "semanas" mostra. */
+const SEMANAS_VISIVEIS = 12;
+const DIAS_A_FRENTE = 14;
+
 export function geometriaDoGrafico(
   pesagens: readonly Pesagem[],
   perfil: PerfilDoGrafico,
   hoje: DataCivil,
+  visao: VisaoDoGrafico = "meses",
 ): GeometriaDoGrafico {
-  const ordenadas = [...pesagens].sort(
+  const todas = [...pesagens].sort(
     (a, b) => a.data.localeCompare(b.data) || Number(b.oficial) - Number(a.oficial),
   );
-  const pesos = [perfil.pesoInicialKg, ...ordenadas.map((p) => p.pesoKg)];
+  const semanas = visao === "semanas";
+  const janela = addDias(hoje, -(SEMANAS_VISIVEIS * 7 - 1));
+  // Na visão de semanas só entram as pesagens da janela, e a escala vertical acompanha elas.
+  const ordenadas = semanas ? todas.filter((p) => p.data >= janela) : todas;
+  const pesos = semanas
+    ? ordenadas.map((p) => p.pesoKg)
+    : [perfil.pesoInicialKg, ...ordenadas.map((p) => p.pesoKg)];
+  if (pesos.length === 0) pesos.push(perfil.pesoInicialKg);
   const kgMin = Math.floor(Math.min(...pesos));
   const kgMax = Math.max(perfil.meta2Kg, Math.ceil(Math.max(...pesos)) + 1);
 
-  const inicio = [perfil.dataInicial, ordenadas[0]?.data].filter(Boolean).sort()[0] as DataCivil;
-  const fim = [addDias(perfil.meta1Data, 14), addDias(ordenadas.at(-1)?.data ?? inicio, 7), hoje]
-    .sort()
-    .at(-1) as DataCivil;
+  const inicio = semanas
+    ? janela
+    : ([perfil.dataInicial, ordenadas[0]?.data].filter(Boolean).sort()[0] as DataCivil);
+  const fim = semanas
+    ? addDias(hoje, DIAS_A_FRENTE)
+    : ([addDias(perfil.meta1Data, 14), addDias(ordenadas.at(-1)?.data ?? inicio, 7), hoje]
+        .sort()
+        .at(-1) as DataCivil);
   const dias = Math.max(1, difDias(inicio, fim));
 
   const x = (data: DataCivil) =>
@@ -91,14 +111,21 @@ export function geometriaDoGrafico(
     `L${GRAFICO.direita} ${y(kgNoFim)}`,
   ].join(" ");
 
-  // Rótulo no dia 1 de cada mês dentro do período; o mês do início entra se o próximo ficar longe.
-  const meses: GeometriaDoGrafico["meses"] = [];
   const rotulo = (data: DataCivil) => MESES[Number(data.slice(5, 7)) - 1].slice(0, 3);
-  for (let d = inicio.slice(0, 8) + "01"; d <= fim; d = proximoMes(d)) {
-    if (d >= inicio) meses.push({ rotulo: rotulo(d), x: x(d) });
-  }
-  if (!meses.length || meses[0].x - GRAFICO.esquerda > 30) {
-    meses.unshift({ rotulo: rotulo(inicio), x: GRAFICO.esquerda });
+  const eixo: GeometriaDoGrafico["eixo"] = [];
+  if (semanas) {
+    // Um rótulo a cada duas semanas, contando do fim: "2 dez", "16 dez".
+    for (let d = fim; d >= inicio; d = addDias(d, -14)) {
+      eixo.unshift({ rotulo: `${Number(d.slice(8, 10))} ${rotulo(d)}`, x: x(d) });
+    }
+  } else {
+    // Rótulo no dia 1 de cada mês dentro do período; o mês do início entra se o próximo ficar longe.
+    for (let d = inicio.slice(0, 8) + "01"; d <= fim; d = proximoMes(d)) {
+      if (d >= inicio) eixo.push({ rotulo: rotulo(d), x: x(d) });
+    }
+    if (!eixo.length || eixo[0].x - GRAFICO.esquerda > 30) {
+      eixo.unshift({ rotulo: rotulo(inicio), x: GRAFICO.esquerda });
+    }
   }
 
   return {
@@ -108,7 +135,7 @@ export function geometriaDoGrafico(
       { qual: 1, kg: perfil.meta1Kg, y: y(perfil.meta1Kg) },
     ],
     base: { kg: kgMin, y: y(kgMin) },
-    meses,
+    eixo,
     planejada,
   };
 }

@@ -86,10 +86,10 @@ test.describe("Assistente de voz", () => {
   });
 });
 
-test("Assistente: no celular, abre pelo topo de Hoje e pela página Áreas", async ({ page }) => {
+test("Assistente: no celular, abre pela barra de abas e pela página Áreas", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Abrir o assistente de voz" }).click();
+  await page.locator("#barra-menu").getByRole("link", { name: "Assistente de voz" }).click();
   await expect(page).toHaveURL(/\/voz$/);
   await page.goto("/areas");
   await page.getByRole("link", { name: "Assistente", exact: true }).click();

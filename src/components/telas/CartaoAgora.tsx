@@ -54,7 +54,7 @@ export function CartaoAgora({
   const item = atual ?? proximo;
   if (!item) {
     return (
-      <section className={`vidro-regular ${s.cartao}`} aria-labelledby="agora-titulo">
+      <section className={s.cartao} aria-labelledby="agora-titulo">
         <span className={s.rotulo}>Agora</span>
         <h2 id="agora-titulo" className={s.titulo}>
           Nada agendado por enquanto.
@@ -111,11 +111,7 @@ export function CartaoAgora({
   }
 
   return (
-    <section
-      className={`vidro-regular ${s.cartao}`}
-      data-area={item.areaId}
-      aria-labelledby="agora-titulo"
-    >
+    <section className={s.cartao} data-area={item.areaId} aria-labelledby="agora-titulo">
       <div className={s.topo}>
         <span className={s.rotulo}>{atual ? "Agora" : "A seguir"}</span>
         <span className={s.chip}>
