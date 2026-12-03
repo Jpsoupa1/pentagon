@@ -19,12 +19,7 @@ export function CartaoMeta({ hoje, minutosAgora }: { hoje: HojeApi; minutosAgora
   const proxima = proximaRefeicao(hoje.refeicoes, minutosAgora);
   const treino = hoje.treino_do_dia;
   return (
-    <Link
-      href="/meta"
-      className={`vidro-regular toque eleva ${s.cartao}`}
-      data-area="meta"
-      data-destaque="verde"
-    >
+    <Link href="/meta" className={`toque eleva ${s.cartao}`} data-area="meta">
       <span className={s.topo}>
         <span className={s.rotulo}>Meta · hoje</span>
         <Chevron tamanho={16} className={s.seta} />
@@ -34,7 +29,7 @@ export function CartaoMeta({ hoje, minutosAgora }: { hoje: HojeApi; minutosAgora
           tamanho={88}
           rotulo={`Calorias ${formatarKcal(totais.kcal)} de ${formatarKcal(meta.kcal)} e proteína ${Math.round(totais.proteinaG)} de ${Math.round(meta.proteinaG)} gramas`}
           aneis={[
-            { valor: fracaoDaMeta(totais.kcal, meta.kcal), cor: "var(--destaque)" },
+            { valor: fracaoDaMeta(totais.kcal, meta.kcal), cor: "var(--meta)" },
             { valor: fracaoDaMeta(totais.proteinaG, meta.proteinaG), cor: "var(--lembretes)" },
           ]}
         />

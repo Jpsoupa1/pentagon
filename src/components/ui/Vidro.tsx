@@ -3,7 +3,7 @@ import type { ElementType, HTMLAttributes } from "react";
 export type Espessura = "fino" | "regular" | "espesso";
 
 type Props = HTMLAttributes<HTMLElement> & {
-  /** Fino para chips, regular para cartões e barras, espesso para sheets e modais. */
+  /** Regular (e fino) para barras, grupos e acessórios; espesso para sheets e menus. */
   espessura?: Espessura;
   as?: "div" | "section" | "article" | "aside" | "header" | "nav" | "ul" | "li";
   /** Encolhe para 0,97 ao tocar e volta com mola. */
@@ -12,17 +12,25 @@ type Props = HTMLAttributes<HTMLElement> & {
   eleva?: boolean;
 };
 
-/** As classes globais de src/styles/vidro.css, para quem monta o className à mão. */
+/**
+ * As classes globais de src/styles/vidro.css, para quem monta o className à mão.
+ * Vidro é só da camada de navegação (ver o topo de vidro.css). Conteúdo usa <Cartao>.
+ */
 export function classesVidro(
   espessura: Espessura = "regular",
   opcoes: { toque?: boolean; eleva?: boolean; extra?: string } = {},
 ) {
-  return [`vidro-${espessura}`, opcoes.toque && "toque", opcoes.eleva && "eleva", opcoes.extra]
+  return [
+    espessura === "espesso" ? "glass--sheet" : "glass",
+    opcoes.toque && "toque",
+    opcoes.eleva && "eleva",
+    opcoes.extra,
+  ]
     .filter(Boolean)
     .join(" ");
 }
 
-/** Superfície de vidro. Não coloque outro Vidro dentro dele: dentro use --surface. */
+/** Superfície de vidro. Não coloque outro Vidro dentro dele: dentro use --fill. */
 export function Vidro({
   espessura = "regular",
   as = "div",

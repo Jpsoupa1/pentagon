@@ -58,7 +58,7 @@ export type StatusAjuste = (typeof statusAjuste)[number];
 export const temas = ["claro", "escuro", "auto"] as const;
 export type Tema = (typeof temas)[number];
 
-export const coresDestaque = ["azul", "verde", "roxo", "laranja"] as const;
+export const coresDestaque = ["azul", "verde", "laranja", "grafite"] as const;
 export type CorDestaque = (typeof coresDestaque)[number];
 
 /** Faixas aceitas para uma sugestão de ajuste e para o total já aplicado ao perfil (kcal e g de carboidrato). */

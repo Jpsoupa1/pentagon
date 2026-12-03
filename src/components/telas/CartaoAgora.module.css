@@ -1,10 +1,11 @@
-/* "Agora" da Home: vidro regular, o rótulo e a barra na cor da área do compromisso. */
+/* "Agora" da Home: célula sólida, o rótulo e a barra na cor da área do compromisso. */
 .cartao {
   display: grid;
   gap: 10px;
   padding: 18px;
   border-radius: var(--r-cartao);
-  color: var(--ink);
+  background: var(--cell);
+  color: var(--label);
   min-width: 0;
 }
 .topo {
@@ -15,21 +16,15 @@
 }
 .rotulo {
   font-size: var(--fs-small);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--area-text, var(--destaque-texto));
+  font-weight: 600;
+  color: var(--area-text, var(--tint-txt));
 }
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  background: var(--area-bg, var(--active));
-  color: var(--area-text, var(--ink));
-  font-size: var(--fs-label);
+  color: var(--label-2);
+  font-size: var(--fs-small);
   font-weight: 600;
 }
 .ponto {
@@ -40,7 +35,7 @@
 }
 .horario {
   font-size: var(--fs-small);
-  color: var(--muted);
+  color: var(--label-2);
 }
 .titulo {
   font-size: 22px;
@@ -50,7 +45,7 @@
 }
 .meta {
   font-size: var(--fs-small);
-  color: var(--text-2);
+  color: var(--label-2);
 }
 /* A tarefa do dia no bloco da Segurança: mais legível que a linha de horário. */
 .detalhe {
@@ -64,12 +59,7 @@
   gap: 8px;
   margin-top: 6px;
 }
-/* Dentro do vidro o botão usa a superfície clara, não outro vidro. */
 .acao {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-.acao:hover:not(:disabled) {
-  background: var(--vidro-ativo);
+  background: var(--fill);
+  color: var(--label);
 }

@@ -6,7 +6,6 @@ import { EditarOcorrenciaProvider } from "@/components/shell/EditarOcorrencia";
 import { FilaOffline } from "@/components/shell/FilaOffline";
 import { NovoItemProvider } from "@/components/shell/NovoItemProvider";
 import s from "@/components/shell/Shell.module.css";
-import { FundoVivo } from "@/components/ui/FundoVivo";
 import { recebeConteudoPessoal } from "@/server/permissao";
 import { temDonosDefinidos } from "@/server/plano/migracao";
 import { exigirUsuario } from "@/server/sessao";
@@ -29,7 +28,6 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <NovoItemProvider disciplinas={opcoesDisciplina}>
       <EditarOcorrenciaProvider disciplinas={opcoesDisciplina} fuso={ajustes.fuso}>
         <Casca>
-          <FundoVivo />
           <BarraLateral contadores={contadores} dono={dono} podeMeta={podeMeta} />
           <main className={s.principal} id="conteudo">
             <div className={s.conteudo}>{children}</div>

@@ -1,0 +1,22 @@
+/*
+  Parte de cima da Home: pentágono, "A seguir" e (no notebook) as células de resumo.
+  No celular e no iPad vertical é uma coluna só; a partir de 900 px o pentágono ocupa a coluna maior.
+*/
+.cima {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 16px;
+}
+.cima > * {
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .cima {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .cima > :last-child {
+    grid-column: 1 / -1;
+  }
+}

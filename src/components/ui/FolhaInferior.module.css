@@ -1,5 +1,5 @@
 .folha {
-  padding: 0;
+  padding: 0 8px max(8px, var(--safe-bottom));
   border: 0;
   background: transparent;
   color: inherit;
@@ -11,52 +11,54 @@
   inset: 0;
 }
 .folha::backdrop {
-  background: var(--veu);
+  background: var(--scrim);
 }
 .folha[open] {
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
-/* Vidro espesso: o sheet e o modal são a camada mais alta. */
+/*
+  O material é o .glass--sheet (vidro espesso com a borda de luz, ver vidro.css). Ele não rola:
+  a rolagem vai em .rolagem, porque a borda e o reflexo são pseudo-elementos absolutos.
+*/
 .conteudo {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-height: calc(100dvh - var(--safe-top) - 24px);
+  border-radius: 34px;
+  padding-top: 8px;
+  animation: subir var(--t-sheet) cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.rolagem {
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--vidro-espesso-bg);
-  border: 1px solid var(--vidro-espesso-borda);
-  border-bottom: 0;
-  border-radius: var(--r-cartao) var(--r-cartao) 0 0;
-  box-shadow: var(--vidro-espesso-sombra);
-  -webkit-backdrop-filter: var(--vidro-espesso-blur);
-  backdrop-filter: var(--vidro-espesso-blur);
-  padding: 8px 20px calc(20px + var(--safe-bottom));
-  animation: subir var(--t-sheet) cubic-bezier(0.32, 0.72, 0, 1);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .conteudo {
-    background: var(--vidro-solido);
-  }
+  padding: 0 20px 20px;
 }
 .alca {
-  width: 40px;
+  flex: none;
+  width: 36px;
   height: 5px;
   border-radius: var(--r-pill);
-  background: var(--line-strong);
+  background: var(--label-3);
   margin: 0 auto 8px;
 }
 .cabeca {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 0 20px;
   margin-bottom: 12px;
 }
 .titulo {
   font-size: var(--fs-titulo);
   font-weight: 700;
 }
+/* Dentro do vidro: --fill, nunca outro vidro. */
 .fechar {
   display: grid;
   place-items: center;
@@ -64,8 +66,8 @@
   height: var(--touch);
   border: 0;
   border-radius: 50%;
-  background: var(--active);
-  color: var(--text-2);
+  background: var(--fill);
+  color: var(--label-2);
   transition: transform var(--t-toque) var(--mola);
 }
 .fechar:active {
@@ -95,10 +97,7 @@
   }
   .conteudo {
     max-width: 540px;
-    border: 1px solid var(--vidro-espesso-borda);
-    border-radius: var(--r-cartao);
-    padding: 20px 24px 24px;
-    margin: 24px;
+    padding-top: 20px;
     animation-name: entrar;
   }
   .alca {
@@ -110,6 +109,9 @@
 @media (prefers-reduced-motion: reduce) {
   .conteudo {
     animation: aparecer var(--t-toque) linear !important;
+  }
+  .fechar {
+    transition: none;
   }
   .fechar:active {
     transform: none;

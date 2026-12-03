@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
-import { CabecalhoPagina } from "@/components/ui/Pagina";
-import { Vidro } from "@/components/ui/Vidro";
+import { Celula, RodapeSecao } from "@/components/ui/Lista";
 import type { FichaApi } from "@/lib/meta-api";
 import { DIAS } from "@/lib/tempo";
+import { CabecalhoDaMeta } from "./CabecalhoDaMeta";
 import { formatarVolume, horaCurta } from "./treino-regras";
 import { som } from "./treino-som";
 import { manterTelaAcesa } from "./treino-tela-acesa";
 import { TreinoChips } from "./TreinoChips";
-import { TreinoConcluir } from "./TreinoConcluir";
+import { BotaoConcluir, TreinoConcluir } from "./TreinoConcluir";
 import { TreinoDepois } from "./TreinoDepois";
 import { TreinoExercicio } from "./TreinoExercicio";
 import { TreinoHistorico } from "./TreinoHistorico";
@@ -46,6 +46,9 @@ export function TreinoTela({
   const sessao = useTreinoSessao(ficha, descanso);
   const [concluirAberto, setConcluirAberto] = useState(false);
   const [historicoDe, setHistoricoDe] = useState<string | null>(null);
+  const telaRef = useRef<HTMLDivElement>(null);
+  // Número da série que iniciou o descanso em andamento: o "Pular" devolve o foco ao check dela.
+  const serieDoDescanso = useRef<number | null>(null);
 
   // A tela não apaga enquanto o treino está aberto; o descanso não depende disso.
   useEffect(() => manterTelaAcesa({ wakeLock: navigator.wakeLock, documento: document }), []);
@@ -54,16 +57,36 @@ export function TreinoTela({
   const ehHoje = treino.letra === letraDoDia;
   const sobre = `${DIAS[treino.dia_semana]}${ehHoje ? " · hoje" : ""} · ${horaCurta(treino.horario_inicio)} às ${horaCurta(treino.horario_fim)}`;
 
+  // Sem o check (o exercício mudou), o foco vai ao primeiro campo da lista, nunca ao body.
+  function pular() {
+    descanso.pular();
+    const tela = telaRef.current;
+    const numero = serieDoDescanso.current;
+    const check =
+      numero && tela?.querySelector<HTMLElement>(`[aria-label="Concluir série ${numero}"]`);
+    (check || tela?.querySelector<HTMLElement>("input:not(:disabled)"))?.focus();
+  }
+
   return (
-    <div className={s.tela} data-area="meta" data-destaque="verde">
-      <CabecalhoPagina titulo={`${treino.letra} · ${treino.nome}`} sobre={sobre} />
-      <TreinoChips treinos={treinos} atual={treino.letra} doDia={letraDoDia} />
+    <div ref={telaRef} className={s.tela} data-area="meta" data-destaque="verde">
+      <CabecalhoDaMeta
+        titulo={`${treino.letra} · ${treino.nome}`}
+        sobre={sobre}
+        botoesExtras={
+          <BotaoConcluir
+            concluido={sessao.fim !== null}
+            desabilitado={sessao.concluindo || sessao.salvando}
+            aoClicar={() => setConcluirAberto(true)}
+          />
+        }
+      />
+      <TreinoChips treinos={treinos} atual={treino.letra} />
 
       {sessao.fim && (
-        <Vidro className={s.concluido} role="status">
+        <Celula className={s.concluido} role="status">
           <span>Treino concluído. Bom trabalho.</span>
           <span className={s.concluidoResumo}>{resumoEmTexto(sessao.fim)}</span>
-        </Vidro>
+        </Celula>
       )}
 
       {!atual ? (
@@ -80,7 +103,10 @@ export function TreinoTela({
             aoEditar={(numero, campo, valor) => sessao.editar(atual.id, numero, campo, valor)}
             aoFocar={() => void sessao.garantirSessao()}
             aoSair={(numero) => void sessao.salvarEdicao(atual, numero)}
-            aoAlternar={(numero) => void sessao.alternar(atual, numero)}
+            aoAlternar={(numero) => {
+              serieDoDescanso.current = numero;
+              void sessao.alternar(atual, numero);
+            }}
             aoEscolherVariante={(v) => sessao.escolherVariante(atual, v)}
             aoAbrirHistorico={() => setHistoricoDe(atual.id)}
           />
@@ -92,21 +118,14 @@ export function TreinoTela({
               variantes={sessao.variantes}
               aoEscolher={sessao.escolherExercicio}
             />
-            <p className={s.regra}>
+            <RodapeSecao>
               Termine a 1 ou 2 reps da falha. Bateu o topo em todas as séries: suba 2 a 5%.
-            </p>
+            </RodapeSecao>
           </div>
         </div>
       )}
 
-      <TreinoRodape
-        descanso={descanso.estado}
-        descansoPadraoS={atual?.descanso_s ?? 0}
-        concluido={sessao.fim !== null}
-        concluindo={sessao.concluindo || sessao.salvando}
-        aoPular={descanso.pular}
-        aoConcluir={() => setConcluirAberto(true)}
-      />
+      <TreinoRodape descanso={descanso.estado} aoPular={pular} />
 
       <TreinoHistorico
         exercicio={exercicios.find((e) => e.id === historicoDe) ?? null}

@@ -1,49 +1,127 @@
 /*
-  Materiais de vidro e movimento, como classes utilitárias globais.
-  Uso: className="vidro-regular" (ou fino, espesso). Combine com .toque (mola ao apertar),
-  .eleva (sobe 3 px no hover) e .entrada (desliza 24 px com fade).
-  Regra: no máximo um nível de vidro sobre o fundo. Dentro de um vidro use --surface, não outro vidro.
-  Anime só transform e opacity.
+  Vidro do Pentagon Glass e movimento, como classes utilitárias globais.
+
+  Onde o vidro PODE ir (.glass, .glass--sheet, .glass--on-dark, .glass-tinted):
+    barra de abas, botão do assistente, botão do Pentagon, doca, grupo de botões do topo,
+    controle segmentado, barra lateral, acessório do timer, sheets e menus.
+  Onde NÃO pode: cartão e linha de conteúdo (célula sólida: --cell, raio 24, sem sombra e sem borda),
+    vidro dentro de vidro, sombra colorida, filter em elemento animado (o WebKit rasteriza todo quadro).
+  Elemento rolável não leva .glass: a borda de luz e o reflexo são pseudo-elementos absolutos e
+  rolariam junto. A rolagem vai num filho interno (ver .doca, o vidro, e .docaRolagem, o nav que rola, em Shell.module.css).
+  Anime só transform e opacity. Redução de transparência: o vidro vira sólido. Redução de movimento:
+  só fade (sem escala, deslize nem mola).
+
+  Uso: className="glass" (ou via classesVidro em ui/Vidro.tsx). Raio e tamanho vêm de quem usa:
+  o brilho de borda e o reflexo herdam o border-radius. Combine com .toque (mola ao apertar) e
+  .entrada (fade com deslize de 16 px).
 */
 
-.vidro-fino,
-.vidro-regular,
-.vidro-espesso {
-  border: 1px solid var(--vidro-borda);
-  background: var(--vidro-bg);
-  box-shadow: var(--vidro-sombra);
-  -webkit-backdrop-filter: var(--vidro-blur);
-  backdrop-filter: var(--vidro-blur);
+/* Especificidade zero na posição: fixed e sticky de quem usa o vidro continuam valendo. */
+:where(.glass, .glass--sheet, .glass-tinted) {
+  position: relative;
 }
-.vidro-fino {
-  --vidro-bg: var(--vidro-fino-bg);
-  --vidro-borda: var(--vidro-fino-borda);
-  --vidro-blur: var(--vidro-fino-blur);
-  --vidro-sombra: var(--vidro-fino-sombra, none);
+.glass,
+.glass--sheet {
+  isolation: isolate;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(190%);
+  box-shadow: var(--glass-shadow);
 }
-.vidro-regular {
-  --vidro-bg: var(--vidro-regular-bg);
-  --vidro-borda: var(--vidro-regular-borda);
-  --vidro-blur: var(--vidro-regular-blur);
-  --vidro-sombra: var(--vidro-regular-sombra);
+/* Sheets e menus: vidro mais espesso, a célula a 72% e desfoque de 30 px. */
+.glass--sheet {
+  background: color-mix(in srgb, var(--cell) 72%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
 }
-.vidro-espesso {
-  --vidro-bg: var(--vidro-espesso-bg);
-  --vidro-borda: var(--vidro-espesso-borda);
-  --vidro-blur: var(--vidro-espesso-blur);
-  --vidro-sombra: var(--vidro-espesso-sombra);
+.glass::before,
+.glass--sheet::before {
+  /* Borda de luz: é o que dá o ar espelhado. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--glass-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.glass::after,
+.glass--sheet::after {
+  /* Reflexo do topo. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  z-index: -1;
+  pointer-events: none;
+}
+/* Vidro sobre o cartão escuro do pentágono (--hero). */
+.glass--on-dark {
+  --glass: rgba(255, 255, 255, 0.1);
+  --glass-rim: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.7),
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(255, 255, 255, 0.3)
+  );
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 50%);
+  --glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+/* Botão principal: vidro colorido, sem desfoque. A sombra é cinza, nunca da cor do destaque. */
+.glass-tinted {
+  isolation: isolate;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 0.5px rgba(0, 0, 0, 0.1),
+    0 6px 16px rgba(0, 0, 0, 0.14);
+}
+.glass-tinted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 55%);
+  z-index: -1;
+  pointer-events: none;
 }
 
-/* Navegador sem blur de fundo: branco a 85% (ou o equivalente escuro). */
+/* Navegador sem blur de fundo: a célula quase opaca. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .vidro-fino,
-  .vidro-regular,
-  .vidro-espesso {
-    background: var(--vidro-solido);
+  .glass,
+  .glass--sheet {
+    background: color-mix(in srgb, var(--cell) 92%, transparent);
+  }
+}
+/* Redução de transparência: vidro sólido, sem desfoque. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass--sheet {
+    background: var(--cell);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
-/* Toque: encolhe para 0,97 e volta com mola. */
+/*
+  Classes antigas do vidro (PR #33). Cartão de conteúdo não é vidro: quem ainda usa vira célula
+  sólida, sem borda e sem sombra. Saem junto com o restyle de Home e Meta.
+*/
+.vidro-fino,
+.vidro-regular,
+.vidro-espesso {
+  background: var(--cell);
+}
+
+/* Toque: encolhe e volta com mola. */
 .toque {
   transition: transform var(--t-toque) var(--mola);
 }
@@ -53,9 +131,7 @@
 
 /* Hover: sobe 3 px (só com mouse). */
 .eleva {
-  transition:
-    transform var(--t-toque) var(--mola),
-    box-shadow var(--t-toque);
+  transition: transform var(--t-toque) var(--mola);
 }
 @media (hover: hover) {
   .eleva:hover {
@@ -63,11 +139,11 @@
   }
 }
 
-/* Entrada de tela e de bloco: desliza 24 px com fade. */
+/* Entrada de tela e de bloco: fade com deslize de 16 px. */
 @keyframes entrada {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(16px);
   }
 }
 @keyframes fade {
@@ -79,7 +155,7 @@
   animation: entrada var(--t-entrada) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
-/* Movimento reduzido: sem escala, sem deslize, só fade. */
+/* Movimento reduzido: sem escala, sem deslize, sem mola, só fade. */
 @media (prefers-reduced-motion: reduce) {
   .toque,
   .eleva {
@@ -98,13 +174,14 @@
 /* ---------- Tipografia */
 .tx-grande {
   font-size: var(--fs-grande);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.1;
 }
 .tx-titulo {
   font-size: var(--fs-titulo);
   font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .tx-cabeca {
@@ -116,16 +193,15 @@
 }
 .tx-legenda {
   font-size: var(--fs-small);
-  color: var(--muted);
+  color: var(--label-2);
 }
-/* Rótulo de seção: 13 px, 600, espaçado, caixa alta. */
+/* Rodapé e rótulo de seção: 13 px em --label-2, sem caixa alta. */
 .tx-secao {
   font-size: var(--fs-small);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--label-2);
 }
 .num {
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }

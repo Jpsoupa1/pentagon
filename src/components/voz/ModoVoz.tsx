@@ -21,7 +21,6 @@ import {
 } from "@/lib/assistente";
 import { AREA_POR_ID } from "@/lib/areas";
 import { Icone } from "@/components/shell/icones";
-import { FundoVivo } from "@/components/ui/FundoVivo";
 import { useReconhecimento, vozDisponivel } from "./reconhecimento";
 import { tileDaAcao } from "./tile";
 import s from "./ModoVoz.module.css";
@@ -61,8 +60,7 @@ const nada = () => () => {};
 function Folha({ children }: { children: ReactNode }) {
   return (
     <div className={s.tela}>
-      <FundoVivo />
-      <section className={`${s.folha} vidro-espesso`} aria-label="Assistente Pentagon">
+      <section className={`${s.folha} glass--sheet`} aria-label="Assistente Pentagon">
         <span className={s.alca} aria-hidden />
         <header className={s.cabeca}>
           <span className="tx-secao">Assistente Pentagon</span>

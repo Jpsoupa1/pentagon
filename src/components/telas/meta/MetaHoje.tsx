@@ -7,7 +7,8 @@ import { AGUA_PASSO_ML, estadoInicial } from "@/lib/meta/estado-do-dia";
 import { metaDoDia, totaisDoDia } from "@/lib/meta/totais";
 import type { HojeApi } from "@/lib/meta-api";
 import { hojeLocal } from "@/lib/tempo";
-import { Vidro } from "../../ui/Vidro";
+import { Botao } from "../../ui/Botao";
+import { CabecalhoSecao, Celula, ListaAgrupada } from "../../ui/Lista";
 import { AguaDoDia } from "./AguaDoDia";
 import { AjustePendente } from "./AjustePendente";
 import { AvisoAcademia } from "./AvisoAcademia";
@@ -48,16 +49,16 @@ export function MetaHoje({ hoje }: { hoje: HojeApi }) {
       )}
       {hoje.aviso_academia && <AvisoAcademia texto={hoje.aviso_academia} />}
       {erro && (
-        <Vidro as="div" className={s.aviso} role="alert">
+        <Celula className={s.aviso} role="alert">
           <div className={s.avisoTexto}>
             <p className={s.erro}>Não foi possível salvar: {erro} A alteração foi desfeita.</p>
             <div className={s.avisoAcoes}>
-              <button type="button" className={h.desfazer} onClick={limparErro}>
+              <Botao pequeno variante="secundario" onClick={limparErro}>
                 Fechar aviso
-              </button>
+              </Botao>
             </div>
           </div>
-        </Vidro>
+        </Celula>
       )}
 
       <div className={s.colunas}>
@@ -75,29 +76,35 @@ export function MetaHoje({ hoje }: { hoje: HojeApi }) {
             treinoDoDia={hoje.treino_do_dia}
             treinos={hoje.treinos}
           />
-          <div className={h.duas}>
-            <AguaDoDia
-              aguaMl={estado.aguaMl}
-              metaMl={hoje.perfil.agua_ml}
-              historico={estado.aguaHistorico}
-              aoSomar={() => executar({ tipo: "agua_somar", ml: AGUA_PASSO_ML })}
-              aoCorrigir={(ml) => executar({ tipo: "agua_corrigir", ml })}
-              aoDesfazer={() => executar({ tipo: "agua_desfazer" })}
-            />
-            <SuplementosDoDia
-              creatina={estado.creatina}
-              whey={estado.whey}
-              creatinaG={hoje.perfil.creatina_g}
-              aoAlternar={(qual, valor) => executar({ tipo: "suplemento", qual, valor })}
-            />
-          </div>
-          <PesoDoDia
-            pesoKg={estado.pesoKg}
-            aoSalvar={async (kg) => {
-              // O peso atual do cabeçalho sai do servidor: atualiza depois de gravar.
-              if (await executar({ tipo: "peso", kg })) router.refresh();
-            }}
-          />
+          <section>
+            <CabecalhoSecao titulo="Água e suplementos" />
+            <div className={h.agua}>
+              <AguaDoDia
+                aguaMl={estado.aguaMl}
+                metaMl={hoje.perfil.agua_ml}
+                historico={estado.aguaHistorico}
+                aoSomar={() => executar({ tipo: "agua_somar", ml: AGUA_PASSO_ML })}
+                aoCorrigir={(ml) => executar({ tipo: "agua_corrigir", ml })}
+                aoDesfazer={() => executar({ tipo: "agua_desfazer" })}
+              />
+              <div className={h.recuo} />
+              <ListaAgrupada>
+                <SuplementosDoDia
+                  creatina={estado.creatina}
+                  whey={estado.whey}
+                  creatinaG={hoje.perfil.creatina_g}
+                  aoAlternar={(qual, valor) => executar({ tipo: "suplemento", qual, valor })}
+                />
+                <PesoDoDia
+                  pesoKg={estado.pesoKg}
+                  aoSalvar={async (kg) => {
+                    // O peso atual do cabeçalho sai do servidor: atualiza depois de gravar.
+                    if (await executar({ tipo: "peso", kg })) router.refresh();
+                  }}
+                />
+              </ListaAgrupada>
+            </div>
+          </section>
         </div>
       </div>
     </div>

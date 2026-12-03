@@ -65,8 +65,31 @@ describe("geometriaDoGrafico", () => {
 
   it("rotula os meses do período", () => {
     const g = geometriaDoGrafico(inicial, perfil, "2026-12-02");
-    expect(g.meses.map((m) => m.rotulo)).toEqual(["dez", "jan", "fev"]);
-    expect(g.meses[0].x).toBe(GRAFICO.esquerda);
+    expect(g.eixo.map((m) => m.rotulo)).toEqual(["dez", "jan", "fev"]);
+    expect(g.eixo[0].x).toBe(GRAFICO.esquerda);
+  });
+
+  it("a visão de semanas mostra só as últimas 12 semanas, com o eixo a cada duas semanas", () => {
+    const antiga = oficial("a", "2026-12-01", 64.5);
+    const recente = oficial("b", "2027-03-02", 66);
+    const g = geometriaDoGrafico([antiga, recente], perfil, "2027-03-03", "semanas");
+    expect(g.pontos.map((p) => p.id)).toEqual(["b"]);
+    expect(g.pontos[0].x).toBeGreaterThan(GRAFICO.esquerda);
+    expect(g.pontos[0].x).toBeLessThanOrEqual(GRAFICO.direita);
+    expect(g.eixo.length).toBeGreaterThanOrEqual(6);
+    expect(g.eixo.every((e) => /^\d{1,2} [a-z]{3}$/.test(e.rotulo))).toBe(true);
+    expect(g.eixo.at(-1)?.x).toBe(GRAFICO.direita);
+  });
+
+  it("a visão de semanas sem pesagens na janela ainda desenha as metas", () => {
+    const g = geometriaDoGrafico(
+      [oficial("a", "2026-12-01", 64.5)],
+      perfil,
+      "2027-03-03",
+      "semanas",
+    );
+    expect(g.pontos).toEqual([]);
+    expect(g.metas).toHaveLength(2);
   });
 
   it("a trajetória planejada começa no peso inicial, passa pela Meta 1 e termina na borda direita", () => {

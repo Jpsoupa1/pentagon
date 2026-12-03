@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { lerDecimal, PESO_MAX_KG, PESO_MIN_KG, pesoDentroDaFaixa } from "@/lib/meta/entrada";
 import { formatarKg } from "@/lib/meta/formato";
-import { Vidro } from "../../ui/Vidro";
+import { Campo } from "../../ui/Campo";
+import { Linha } from "../../ui/Lista";
 import s from "./Hoje.module.css";
 
 /**
- * Peso de hoje, opcional. Salva ao sair do campo ou com Enter; campo em branco apaga o peso do dia.
- * Não é pesagem oficial: só a pesagem da aba Progresso (ou da voz, na terça) entra na regra semanal.
- * `key` troca com o valor salvo, então uma recusa da API devolve o campo ao que valia.
+ * Peso de hoje, opcional, como linha de formulário com o campo à direita. Salva ao sair do campo ou
+ * com Enter; campo em branco apaga o peso do dia. Não é pesagem oficial: só a pesagem da aba
+ * Progresso (ou da voz, na terça) entra na regra semanal. Vai dentro da lista da célula de água.
+ * O texto acompanha o valor salvo (sem `key`, para o campo não remontar): uma recusa da API, que
+ * desfaz o valor, devolve o campo ao que valia.
  */
 export function PesoDoDia({
   pesoKg,
@@ -18,7 +21,15 @@ export function PesoDoDia({
   pesoKg: number | null;
   aoSalvar: (kg: number | null) => void;
 }) {
+  const id = useId();
   const [invalido, setInvalido] = useState(false);
+  const [texto, setTexto] = useState(pesoKg === null ? "" : formatarKg(pesoKg));
+  const [pesoVisto, setPesoVisto] = useState(pesoKg);
+  if (pesoVisto !== pesoKg) {
+    setPesoVisto(pesoKg);
+    setTexto(pesoKg === null ? "" : formatarKg(pesoKg));
+    setInvalido(false);
+  }
 
   function salvar(texto: string) {
     const leitura = lerDecimal(texto);
@@ -35,31 +46,33 @@ export function PesoDoDia({
   }
 
   return (
-    <div>
-      <Vidro className={s.peso}>
-        <label htmlFor="peso-de-hoje" className={s.pesoRotulo}>
-          Peso de hoje <span>(opcional)</span>
-        </label>
-        <input
-          key={pesoKg ?? "vazio"}
-          id="peso-de-hoje"
-          className={`${s.campo} ${s.pesoCampo}`}
-          inputMode="decimal"
-          placeholder="kg"
-          defaultValue={pesoKg === null ? "" : formatarKg(pesoKg)}
-          aria-invalid={invalido}
-          aria-describedby={invalido ? "peso-de-hoje-erro" : undefined}
-          onBlur={(e) => salvar(e.currentTarget.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.currentTarget.blur();
-          }}
-        />
-      </Vidro>
+    <>
+      <Linha
+        titulo={<span id={`${id}-rotulo`}>Peso de hoje</span>}
+        fim={
+          <span className={s.pesoFim}>
+            <Campo
+              linha
+              inputMode="decimal"
+              placeholder="kg"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              aria-labelledby={`${id}-rotulo`}
+              aria-invalid={invalido}
+              aria-describedby={invalido ? `${id}-erro` : undefined}
+              onBlur={(e) => salvar(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+            />
+          </span>
+        }
+      />
       {invalido && (
-        <p id="peso-de-hoje-erro" role="alert" className={s.pesoErro}>
+        <li id={`${id}-erro`} role="alert" className={s.erroLinha}>
           Use um peso de {PESO_MIN_KG} a {PESO_MAX_KG} kg, como 64,5.
-        </p>
+        </li>
       )}
-    </div>
+    </>
   );
 }

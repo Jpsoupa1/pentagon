@@ -128,6 +128,26 @@ function Resumo({ fim, aoFechar }: { fim: Fim; aoFechar: () => void }) {
   );
 }
 
+/**
+ * "Concluir" do grupo de vidro do topo: vidro colorido (glass-tinted) na cor da área. Depois de
+ * concluir vira "Ver resumo". Vai dentro do `botoes` do CabecalhoPagina.
+ */
+export function BotaoConcluir({
+  concluido,
+  desabilitado,
+  aoClicar,
+}: {
+  concluido: boolean;
+  desabilitado: boolean;
+  aoClicar: () => void;
+}) {
+  return (
+    <Botao className={s.concluir} disabled={desabilitado} onClick={aoClicar}>
+      {concluido ? "Ver resumo" : "Concluir"}
+    </Botao>
+  );
+}
+
 /** Sheet do Concluir: pergunta se há séries abertas e, depois, mostra o resumo do treino. */
 export function TreinoConcluir({
   aberta,

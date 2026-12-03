@@ -1,4 +1,6 @@
-/* ---------- Botão: pílula, mola ao tocar, primário 48 px na cor de destaque */
+/* ---------- Botão: cápsula, mola ao tocar.
+   Principal: .glass-tinted (vidro colorido, ver vidro.css). Secundário: --fill. De texto: só --tint-txt.
+   Ícone: círculo de vidro de 44 px (flutuante) ou sem fundo (iconePlano, dentro do grupo de vidro). */
 .botao {
   display: inline-flex;
   align-items: center;
@@ -7,15 +9,12 @@
   min-height: var(--touch);
   padding: 0 22px;
   border-radius: var(--r-pill);
-  border: 1px solid transparent;
+  border: 0;
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    transform var(--t-toque) var(--mola),
-    background-color 0.15s,
-    box-shadow 0.15s;
+  transition: transform var(--t-toque) var(--mola);
 }
 .botao:active {
   transform: scale(var(--escala-toque));
@@ -26,44 +25,40 @@
 }
 .primario {
   min-height: var(--botao-primario);
-  background: var(--destaque-forte);
-  color: #ffffff;
-  box-shadow: 0 8px 20px var(--destaque-sombra);
-}
-.primario:hover:not(:disabled) {
-  filter: brightness(1.08);
+  font-size: 17px;
 }
 .secundario {
-  background: var(--vidro-regular-bg);
-  border-color: var(--vidro-regular-borda);
-  box-shadow: var(--vidro-regular-sombra);
-  -webkit-backdrop-filter: var(--vidro-regular-blur);
-  backdrop-filter: var(--vidro-regular-blur);
-  color: var(--ink);
+  background: var(--fill);
+  color: var(--label);
 }
-.secundario:hover:not(:disabled) {
-  background: var(--vidro-ativo);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .secundario {
-    background: var(--vidro-solido);
-  }
+.texto {
+  padding: 0 8px;
+  background: transparent;
+  color: var(--tint-txt);
+  font-weight: 400;
+  font-size: 17px;
 }
 .fantasma {
   background: transparent;
-  color: var(--text-2);
+  color: var(--label-2);
 }
-.fantasma:hover:not(:disabled) {
-  background: var(--active);
-}
-/* Sobre cartão escuro (--realce). */
+/* Sobre cartão escuro (--hero). */
 .claro {
   background: rgb(255 255 255 / 0.14);
   color: var(--on-realce);
-  border-color: rgb(255 255 255 / 0.2);
 }
-.claro:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.22);
+.icone,
+.iconePlano {
+  width: var(--touch);
+  padding: 0;
+  color: var(--label);
+}
+.iconePlano {
+  background: transparent;
+}
+.icone svg,
+.iconePlano svg {
+  flex: none;
 }
 .pequeno {
   position: relative;
@@ -71,8 +66,8 @@
   padding: 0 14px;
   font-size: var(--fs-small);
 }
-/* Área de toque de 44 px sem mudar o tamanho que se vê. */
-.pequeno::after {
+/* Área de toque de 44 px sem mudar o tamanho que se vê (o ::after é do reflexo do vidro). */
+.pequeno::before {
   content: "";
   position: absolute;
   inset: -6px 0;
@@ -81,23 +76,30 @@
   width: 100%;
 }
 
+@media (hover: hover) {
+  .secundario:hover:not(:disabled),
+  .fantasma:hover:not(:disabled),
+  .iconePlano:hover:not(:disabled) {
+    background: var(--sel);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .botao {
+    transition: none;
+  }
   .botao:active {
     transform: none;
   }
 }
 
-/* ---------- Chip de área */
+/* ---------- Chip de área: ponto na cor da área e texto, sem caixa pastel nem caixa alta */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  background: var(--area-bg);
-  color: var(--area-text);
-  font-size: var(--fs-label);
+  min-height: 20px;
+  color: var(--area-text, var(--label-2));
+  font-size: var(--fs-small);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -109,8 +111,9 @@
   background: var(--area);
 }
 
-/* ---------- Cartão (o vidro vem das classes globais vidro-*) */
+/* ---------- Cartão: célula sólida (sem vidro, sem sombra, sem borda) */
 .cartao {
+  background: var(--cell);
   border-radius: var(--r-cartao);
   padding: 20px;
   min-width: 0;
@@ -123,13 +126,13 @@
   margin-bottom: 14px;
 }
 .cartaoTitulo {
-  font-size: var(--fs-card);
+  font-size: var(--fs-titulo);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 .cartaoAcao {
   font-size: var(--fs-small);
-  color: var(--text-2);
+  color: var(--tint-txt);
 }
 /* Link de texto com área de toque de 44 px, sem mexer no layout. */
 .cartaoAcao a {
@@ -141,13 +144,11 @@
   inset: -14px -8px;
 }
 
-/* ---------- Rótulo de seção: 13 px, 600, 0,06em, caixa alta */
+/* ---------- Rótulo de seção: 13 px, 600, em --label-2, sem caixa alta */
 .rotulo {
   font-size: var(--fs-small);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--label-2);
 }
 
 /* ---------- Linha de agenda (sem divisória: o respiro separa) */
@@ -192,7 +193,7 @@
   color: var(--muted);
 }
 
-/* ---------- Caixa de seleção */
+/* ---------- Caixa de seleção: círculo de 26 px, marcado na cor da área (ou do destaque) */
 .caixa {
   display: flex;
   align-items: center;
@@ -203,74 +204,69 @@
 .caixa input {
   appearance: none;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   margin: 0;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 7px;
-  background: var(--surface);
+  border: 1.5px solid var(--label-3);
+  border-radius: 50%;
+  background: transparent;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s;
 }
 .caixa input::after {
   content: "";
-  width: 10px;
+  width: 11px;
   height: 6px;
   border-left: 2px solid #ffffff;
   border-bottom: 2px solid #ffffff;
   transform: rotate(-45deg) translate(1px, -1px);
   opacity: 0;
+  transition: opacity var(--t-toque) linear;
 }
 .caixa input:checked {
-  background: var(--destaque-forte);
-  border-color: var(--destaque-forte);
+  background: var(--area, var(--tint-fill));
+  border-color: var(--area, var(--tint-fill));
 }
 .caixa input:checked::after {
   opacity: 1;
 }
+.caixa input:focus-visible {
+  outline: 2px solid var(--tint-txt);
+  outline-offset: 2px;
+}
 .caixa input:checked + .caixaTexto {
-  color: var(--muted);
+  color: var(--label-2);
   text-decoration: line-through;
 }
 .caixaTexto {
   min-width: 0;
 }
 
-/* ---------- Contagem regressiva */
+/* ---------- Contagem regressiva: número em --font-num, sem caixa; o tom vem da cor do texto */
 .contagem {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-label);
-  font-weight: 600;
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  font-weight: 600;
   white-space: nowrap;
 }
 .urgente {
-  background: var(--ink);
-  color: var(--on-ink);
+  color: var(--provas-txt);
 }
 .proximo {
-  background: var(--provas-bg);
-  color: var(--provas-text);
+  color: var(--lembretes-txt);
 }
 .distante,
 .passou {
-  background: var(--active);
-  color: var(--text-2);
+  color: var(--label-2);
 }
 
 /* ---------- Barra de progresso: o preenchimento desliza (transform), não cresce (width) */
 .barra {
   height: 6px;
   border-radius: var(--r-pill);
-  background: var(--trilho);
+  background: var(--fill);
   overflow: hidden;
 }
 .barra > span {
@@ -278,7 +274,7 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: var(--area, var(--destaque));
+  background: var(--area, var(--tint));
   transform: translateX(var(--falta, -100%));
   transition: transform var(--t-anel) cubic-bezier(0.2, 0.8, 0.2, 1);
   animation: barra-entra var(--t-anel) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -306,55 +302,64 @@
   }
 }
 
-/* ---------- Controle segmentado: pílula de vidro, a opção ativa é uma pílula clara */
+/* ---------- Controle segmentado: cápsula de 44 px e seletor (--thumb) que desliza com mola.
+   O vidro vem da classe .glass (ver vidro.css); a variante secundária é só --fill, sem vidro.
+   Os segmentos têm a mesma largura: o seletor mede (100% - 8 px) / n e anda i larguras. */
 .segmentado {
-  display: inline-flex;
-  padding: 4px;
-  gap: 2px;
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: var(--touch);
   border-radius: var(--r-pill);
-  background: var(--vidro-regular-bg);
-  border: 1px solid var(--vidro-regular-borda);
-  box-shadow: var(--vidro-regular-sombra);
-  -webkit-backdrop-filter: var(--vidro-regular-blur);
-  backdrop-filter: var(--vidro-regular-blur);
   max-width: 100%;
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .segmentado {
-    background: var(--vidro-solido);
-  }
+.segmentadoSecundario {
+  background: var(--fill);
+}
+.seletor {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: var(--r-pill);
+  background: var(--thumb);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.04),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--t-toque) var(--mola);
+  pointer-events: none;
+}
+.seletorOculto {
+  opacity: 0;
 }
 .segmento {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 0 18px;
+  min-height: var(--touch);
+  padding: 0 16px;
   border: 0;
   border-radius: var(--r-pill);
   background: transparent;
-  color: var(--ink-2);
+  color: var(--label); /* --label-2 sobre --fill ficava em 4,0 a 4,4:1 */
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    transform var(--t-toque) var(--mola),
-    background-color 0.2s;
-}
-.segmento:active {
-  transform: scale(var(--escala-toque));
 }
 .segmento[aria-checked="true"],
 .segmento[aria-current="page"] {
-  background: var(--vidro-ativo);
-  color: var(--ink);
+  color: var(--label);
   font-weight: 600;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
 }
 @media (prefers-reduced-motion: reduce) {
-  .segmento:active {
-    transform: none;
+  .seletor {
+    transition: none;
   }
 }
 
@@ -364,7 +369,8 @@
   justify-items: start;
   gap: 12px;
   padding: 8px 0;
-  color: var(--text-2);
+  color: var(--label-2);
+  font-size: var(--fs-body);
 }
 .vazioCentro {
   justify-items: center;
@@ -372,43 +378,99 @@
   padding: 28px 12px;
 }
 
-/* ---------- Interruptor: trilho 52 x 32, bolinha de 28 que desliza com mola */
+/* ---------- Interruptor 51 x 31: input checkbox real (role switch) sobre um trilho.
+   O input cobre 43 px de altura (área de toque) e fica transparente; o desenho é o trilho. */
 .interruptor {
   position: relative;
   flex: none;
-  width: 52px;
-  height: 32px;
-  padding: 0;
-  border: 0;
+  width: 51px;
+  height: 31px;
+}
+.interruptor input {
+  position: absolute;
+  inset: -6.5px 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.interruptor input:disabled {
+  cursor: not-allowed;
+}
+.trilho {
+  position: absolute;
+  inset: 0;
   border-radius: var(--r-pill);
-  background: var(--trilho);
-  transition: background-color 0.2s;
+  background: var(--switch-off);
+  pointer-events: none;
 }
-.interruptor[aria-checked="true"] {
-  background: var(--meta);
-}
-.interruptor i {
+.trilho::after {
+  content: "";
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 28px;
-  height: 28px;
+  width: 27px;
+  height: 27px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 1px 1px rgba(0, 0, 0, 0.16);
   transition: transform var(--t-toque) var(--mola);
 }
-.interruptor[aria-checked="true"] i {
+.interruptor input:checked + .trilho {
+  background: var(--meta);
+}
+.interruptor input:checked + .trilho::after {
   transform: translateX(20px);
 }
-/* Área de toque de 44 px sem aumentar o desenho. */
-.interruptor::before {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
+.interruptor input:focus-visible + .trilho {
+  outline: 2px solid var(--tint-txt);
+  outline-offset: 2px;
+}
+.interruptor input:disabled + .trilho {
+  opacity: 0.5;
 }
 @media (prefers-reduced-motion: reduce) {
-  .interruptor i {
+  .trilho::after {
     transition: none;
   }
+}
+
+/* ---------- Campos: fundo --fill, raio 12, 44 px, 17 px.
+   Em linha de formulário (campoLinha) fica sem fundo, alinhado à direita em --label-2. */
+.campoTexto {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  color: var(--label);
+  font-size: 17px;
+}
+.campoTexto::placeholder {
+  color: var(--label-2);
+}
+textarea.campoTexto {
+  padding: 10px 14px;
+  resize: vertical;
+}
+.campoLinha {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 17px;
+  text-align: right;
+}
+.campoTexto:focus-visible,
+.campoLinha:focus-visible {
+  outline: 2px solid var(--tint-txt);
+  outline-offset: 0;
 }

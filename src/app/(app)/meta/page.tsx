@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CabecalhoDaMeta } from "@/components/telas/meta/CabecalhoDaMeta";
 import { MetaHoje } from "@/components/telas/meta/MetaHoje";
-import { PilulaDePeso } from "@/components/telas/meta/PilulaDePeso";
+import { formatarKg } from "@/lib/meta/formato";
 import { semanaDaMeta } from "@/lib/meta/tempo";
 import { DIAS } from "@/lib/tempo";
 import { exigirMetaNaPagina } from "@/server/meta/pagina";
@@ -16,18 +16,15 @@ export default async function PaginaMetaHoje() {
   await exigirMetaNaPagina(usuario.id);
   const hoje = await obterHoje(usuario.id);
   const semana = semanaDaMeta(hoje.data);
+  const partes = [
+    DIAS[hoje.dia_semana],
+    semana > 0 ? `Semana ${semana}` : null,
+    hoje.peso_atual ? `${formatarKg(hoje.peso_atual.peso_kg)} kg` : null,
+  ];
+  const sobretitulo = partes.filter(Boolean).join(" · ");
   return (
     <>
-      <CabecalhoDaMeta
-        sobre={semana > 0 ? `${DIAS[hoje.dia_semana]} · Semana ${semana}` : DIAS[hoje.dia_semana]}
-        titulo="Meta"
-        direita={
-          <PilulaDePeso
-            pesoKg={hoje.peso_atual?.peso_kg ?? null}
-            alvoKg={hoje.meta_ativa.alvo_kg}
-          />
-        }
-      />
+      <CabecalhoDaMeta sobre={sobretitulo} titulo="Meta" />
       <MetaHoje key={hoje.data} hoje={hoje} />
     </>
   );

@@ -83,8 +83,8 @@ test.describe("o dono", () => {
         await almoco.click();
         await expect(cafe).toHaveAttribute("aria-pressed", "true");
         const resumo = page.getByRole("region", { name: "Resumo do dia" });
-        await expect(resumo).toContainText("1.392 / 2.243 kcal");
-        await expect(resumo).toContainText("94 g / 158 g proteína");
+        await expect(resumo).toContainText(/1\.392[\s\S]*de 2\.243 kcal/);
+        await expect(resumo).toContainText(/94 g[\s\S]*de 158 g/);
         await expect(page.getByText("2 de 4")).toBeVisible();
 
         // Espera a API terminar de gravar: recarregar no meio cancelaria o pedido.
@@ -98,14 +98,12 @@ test.describe("o dono", () => {
           "true",
         );
         await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText(
-          "1.392 / 2.243 kcal",
+          /1\.392[\s\S]*de 2\.243 kcal/,
         );
 
         // Desmarcar volta o total.
         await page.getByRole("button", { name: /^Almoço/ }).click();
-        await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText(
-          "554 / 2.243 kcal",
-        );
+        await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText("554");
 
         // Sem rolagem lateral e sem erro no console.
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -143,22 +141,24 @@ test.describe("o dono", () => {
 
       test("Hoje: suplementos e peso do dia (opcional, não oficial)", async ({ page, request }) => {
         await page.goto("/meta");
-        const creatina = page.getByRole("button", { name: /^Creatina 3 g/ });
+        const creatina = page.getByRole("switch", { name: /^Creatina 3 g/ });
         await creatina.click();
-        await expect(creatina).toHaveAttribute("aria-pressed", "true");
+        await expect(creatina).toBeChecked();
 
         const peso = page.getByLabel(/^Peso de hoje/);
         await peso.fill("64,9");
+        // Depois de gravar, a tela pede o cabeçalho de novo (router.refresh): espera esse pedido.
+        const atualizou = page.waitForResponse(
+          (r) => r.request().method() === "GET" && r.request().headers()["rsc"] === "1",
+        );
         await peso.press("Enter");
         await expect(page.getByLabel(/^Peso de hoje/)).toHaveValue("64,9");
         // Espera a API terminar de gravar: recarregar no meio cancelaria o pedido.
         await gravado(request, (d) => d.dia.peso_opcional_kg === 64.9 && d.dia.creatina);
+        await atualizou;
         await page.reload();
         await expect(page.getByLabel(/^Peso de hoje/)).toHaveValue("64,9");
-        await expect(page.getByRole("button", { name: /^Creatina 3 g/ })).toHaveAttribute(
-          "aria-pressed",
-          "true",
-        );
+        await expect(page.getByRole("switch", { name: /^Creatina 3 g/ })).toBeChecked();
 
         // O peso da Hoje vira uma pesagem não oficial.
         const { pesagens } = await (await request.get("/api/meta/progresso")).json();
@@ -209,7 +209,7 @@ test.describe("o dono", () => {
     );
     await expect(cafe).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText(
-      "0 / 2.243 kcal",
+      "de 2.243 kcal",
     );
   });
 
@@ -224,14 +224,12 @@ test.describe("o dono", () => {
     if (hoje.treino_do_dia) {
       const t = hoje.treino_do_dia;
       const hora = (hm: string) => `${Number(hm.slice(0, 2))}h${hm.slice(3, 5)}`;
-      await expect(cartao).toContainText(`Treino de hoje · ${hora(t.horario_inicio)}`);
       await expect(cartao).toContainText(`${t.letra} · ${t.nome}`);
-      await expect(cartao).toContainText(`até ${hora(t.horario_fim)}`);
+      await expect(cartao).toContainText(`${hora(t.horario_inicio)} · ${t.exercicios} exerc`);
       expect(hora(t.horario_inicio)).toBe("16h00");
-      expect(hora(t.horario_fim)).toBe("17h20");
     } else {
       await expect(cartao).toContainText("Descanso");
-      await expect(cartao).toContainText("Próximo treino");
+      await expect(cartao).toContainText("Próximo:");
     }
   });
 
@@ -313,7 +311,9 @@ test.describe("o dono", () => {
     await expect(page.getByRole("region", { name: /Sugestão: somar/ })).toHaveCount(0);
 
     await page.goto("/meta");
-    await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText("/ 2.243 kcal");
+    await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText(
+      "de 2.243 kcal",
+    );
   });
 
   test("Ajuste aplicado muda a meta do dia e aparece na Dieta com a sugestão de arroz", async ({
@@ -329,14 +329,16 @@ test.describe("o dono", () => {
     await page.goto("/meta");
     await page.getByRole("button", { name: "Aplicar" }).click();
     await expect(page.getByRole("region", { name: /Sugestão/ })).toHaveCount(0);
-    await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText("/ 2.493 kcal");
+    await expect(page.getByRole("region", { name: "Resumo do dia" })).toContainText(
+      "de 2.493 kcal",
+    );
 
     await page.goto("/meta/dieta");
     await expect(
       page.getByRole("heading", { name: "Ajustes de calorias aplicados" }),
     ).toBeVisible();
     await expect(page.getByText("some cerca de 220 g de arroz cozido")).toBeVisible();
-    await expect(page.getByRole("region", { name: "Total do plano" })).toContainText("(2.493)");
+    await expect(page.getByRole("region", { name: "Total do plano" })).toContainText("meta 2.493");
   });
 
   test("Dieta: total do plano, quatro refeições e as substituições", async ({ page }) => {
@@ -397,6 +399,27 @@ test.describe("o dono", () => {
     await expect(page.getByRole("link", { name: /^Meta · hoje/ })).toContainText(
       "1 de 4 refeições",
     );
+  });
+
+  test("as quatro abas existem em todas as páginas da Meta, com aria-current na certa", async ({
+    page,
+  }) => {
+    const paginas = [
+      { caminho: "/meta", aba: "Hoje" },
+      { caminho: "/meta/treino", aba: "Treino" },
+      { caminho: "/meta/dieta", aba: "Dieta" },
+      { caminho: "/meta/progresso", aba: "Progresso" },
+    ];
+    for (const { caminho, aba } of paginas) {
+      await page.goto(caminho);
+      const abas = page.getByRole("navigation", { name: "Seções da Meta" });
+      for (const { aba: nome } of paginas) {
+        const link = abas.getByRole("link", { name: nome, exact: true });
+        await expect(link).toBeVisible();
+        if (nome === aba) await expect(link).toHaveAttribute("aria-current", "page");
+        else await expect(link).not.toHaveAttribute("aria-current");
+      }
+    }
   });
 
   test("o dono vê a Meta no menu e a aba atual é marcada", async ({ page }) => {

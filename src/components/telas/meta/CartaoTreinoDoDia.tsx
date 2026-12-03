@@ -1,15 +1,32 @@
-import Link from "next/link";
 import { formatarHora } from "@/lib/meta/formato";
 import { proximoTreino } from "@/lib/meta/treinos";
 import type { TreinoApi } from "@/lib/meta-api";
 import { DIAS, diaDaSemana } from "@/lib/tempo";
 import { Icone } from "../../shell/icones";
-import { Chevron } from "./Chevron";
+import { CabecalhoSecao, Linha, ListaAgrupada } from "../../ui/Lista";
 import s from "./Hoje.module.css";
+
+/** Lua do descanso: o conjunto de ícones do app ainda não tem uma. */
+function Lua() {
+  return (
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+    </svg>
+  );
+}
 
 /**
  * Treino de hoje (letra, nome, horário e quantos exercícios) ou o descanso, com o próximo treino.
- * Os horários vêm da ficha: se ela mudar de horário, o cartão acompanha.
+ * Os horários vêm da ficha: se ela mudar de horário, a célula acompanha.
  */
 export function CartaoTreinoDoDia({
   data,
@@ -23,23 +40,28 @@ export function CartaoTreinoDoDia({
   if (treinoDoDia) {
     const n = treinoDoDia.exercicios;
     return (
-      <Link href="/meta/treino" className={`vidro-regular toque eleva ${s.treino}`}>
-        <span className={s.treinoIcone}>
-          <Icone nome="halter" tamanho={26} strokeWidth={2.2} />
-        </span>
-        <span className={s.treinoTexto}>
-          <span className={s.treinoRotulo}>
-            Treino de hoje · {formatarHora(treinoDoDia.horario_inicio)}
-          </span>
-          <span className={s.treinoNome}>
-            {treinoDoDia.letra} · {treinoDoDia.nome}
-          </span>
-          <span className={s.treinoApoio}>
-            {n} {n === 1 ? "exercício" : "exercícios"} · até {formatarHora(treinoDoDia.horario_fim)}
-          </span>
-        </span>
-        <Chevron className={s.seta} />
-      </Link>
+      <section>
+        <CabecalhoSecao titulo="Treino" />
+        <ListaAgrupada>
+          <Linha
+            className={s.linhaTreino}
+            href="/meta/treino"
+            icone={
+              <span className={s.iconeTreino}>
+                <Icone nome="halter" tamanho={26} strokeWidth={2.2} />
+              </span>
+            }
+            titulo={
+              <>
+                <span className="sr-only">Treino de hoje: </span>
+                {treinoDoDia.letra} · {treinoDoDia.nome}
+              </>
+            }
+            subtitulo={`${formatarHora(treinoDoDia.horario_inicio)} · ${n} ${n === 1 ? "exercício" : "exercícios"}`}
+            chevron
+          />
+        </ListaAgrupada>
+      </section>
     );
   }
 
@@ -53,21 +75,26 @@ export function CartaoTreinoDoDia({
       : DIAS[diaDaSemana(proximo.data)].toLowerCase()
     : null;
   return (
-    <Link href="/meta/treino" className={`vidro-regular toque eleva ${s.treino} ${s.descanso}`}>
-      <span className={s.treinoIcone}>
-        <Icone nome="timer" tamanho={26} strokeWidth={2.2} />
-      </span>
-      <span className={s.treinoTexto}>
-        <span className={s.treinoRotulo}>Hoje</span>
-        <span className={s.treinoNome}>Descanso</span>
-        {proximo && quando && (
-          <span className={s.treinoApoio}>
-            Próximo treino: {proximo.treino.letra} · {proximo.treino.nome}, {quando} às{" "}
-            {formatarHora(proximo.treino.horario_inicio)}
-          </span>
-        )}
-      </span>
-      <Chevron className={s.seta} />
-    </Link>
+    <section>
+      <CabecalhoSecao titulo="Treino" />
+      <ListaAgrupada>
+        <Linha
+          className={s.linhaTreino}
+          href="/meta/treino"
+          icone={
+            <span className={s.iconeDescanso}>
+              <Lua />
+            </span>
+          }
+          titulo="Descanso hoje"
+          subtitulo={
+            proximo && quando
+              ? `Próximo: ${proximo.treino.letra} · ${proximo.treino.nome}, ${quando} ${formatarHora(proximo.treino.horario_inicio)}`
+              : undefined
+          }
+          chevron
+        />
+      </ListaAgrupada>
+    </section>
   );
 }

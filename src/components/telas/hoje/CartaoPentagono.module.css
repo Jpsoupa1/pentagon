@@ -1,0 +1,142 @@
+/*
+  Cartão do pentágono: --hero nos dois temas, luz branca a 7% no centro, texto branco.
+  As cores dos pontos são a variante escura das áreas (as de tokens.css no tema escuro), fixas porque
+  o cartão é escuro nos dois temas. O vidro aqui é só o botão .glass--on-dark.
+*/
+.cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 20px 16px;
+  border-radius: 30px;
+  background:
+    radial-gradient(80% 70% at 50% 55%, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 70%),
+    var(--hero);
+  color: #fff;
+  cursor: pointer;
+}
+.topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.titulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: #a1a1a6;
+}
+.numero {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.detalhes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+.grafico {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  overflow: visible;
+}
+
+.grade {
+  fill: none;
+}
+.grade1 {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+.grade2 {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+.grade3 {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+.eixoLinha {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+}
+.forma {
+  fill: rgba(255, 255, 255, 0.13);
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ponto,
+.pontoInativo {
+  stroke: var(--hero);
+  stroke-width: 2;
+}
+.ponto[data-eixo="aulas"] {
+  fill: #0a84ff;
+}
+.ponto[data-eixo="estagio"] {
+  fill: #40c8e0;
+}
+.ponto[data-eixo="meta"] {
+  fill: #30d158;
+}
+.ponto[data-eixo="estudos"] {
+  fill: #bf5af2;
+}
+.ponto[data-eixo="provas"] {
+  fill: #ff453a;
+}
+/* Eixo inativo: ponto vazado cinza e rótulo mais apagado. Sem opacity (a 50% o contraste caía a 2,7:1):
+   a cor própria dá 4,5:1 ou mais sobre o fundo do cartão (tokens.test.ts confere). */
+.pontoInativo {
+  fill: none;
+  stroke: #6c6c70;
+}
+.rotulos {
+  font-size: 13px;
+  font-weight: 600;
+  fill: #a1a1a6;
+}
+.rotuloInativo {
+  fill: #85858a;
+}
+
+.resumo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: #a1a1a6;
+}
+
+/* Ao abrir, a forma cresce do centro (0,6 até 1, com fade) com mola. */
+.entrada {
+  transform-origin: 150px 145px;
+  animation: crescer 0.6s var(--mola) both;
+}
+@keyframes crescer {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada {
+    animation: none;
+  }
+}

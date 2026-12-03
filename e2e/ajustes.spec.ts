@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // A aparência muda no <html> na hora (sem recarregar) e fica gravada nos ajustes.
-test("Ajustes: tema, cor de destaque e movimento trocam sem recarregar e ficam salvos", async ({
+test("Ajustes: tema, cor de destaque e meta de estudo trocam sem recarregar e ficam salvos", async ({
   page,
 }) => {
   await page.goto("/ajustes");
@@ -21,21 +21,22 @@ test("Ajustes: tema, cor de destaque e movimento trocam sem recarregar e ficam s
   await expect(html).toHaveAttribute("data-tema", "escuro");
 
   resposta = salvou();
-  await page.getByRole("radio", { name: "Roxo" }).click();
+  await page.getByRole("radio", { name: "Grafite" }).click();
   expect((await resposta).ok()).toBe(true);
-  await expect(html).toHaveAttribute("data-destaque", "roxo");
+  await expect(html).toHaveAttribute("data-destaque", "grafite");
 
   resposta = salvou();
-  await page.getByRole("switch", { name: "Movimento do fundo" }).click();
+  const meta = page.getByRole("spinbutton", { name: /Meta de estudo diária/ });
+  await meta.fill("90");
+  await meta.blur();
   expect((await resposta).ok()).toBe(true);
-  await expect(html).toHaveAttribute("data-movimento", "off");
   expect(recarregou).toBe(false);
 
   // Gravado: ao abrir de novo, o servidor já entrega o <html> assim.
   await page.reload();
   await expect(html).toHaveAttribute("data-tema", "escuro");
-  await expect(html).toHaveAttribute("data-destaque", "roxo");
-  await expect(html).toHaveAttribute("data-movimento", "off");
+  await expect(html).toHaveAttribute("data-destaque", "grafite");
+  await expect(meta).toHaveValue("90");
 
   // Devolve o padrão para não vazar para os outros testes.
   for (const [nome, tipo] of [
@@ -47,10 +48,11 @@ test("Ajustes: tema, cor de destaque e movimento trocam sem recarregar e ficam s
     await r;
   }
   const r = salvou();
-  await page.getByRole("switch", { name: "Movimento do fundo" }).click();
+  await meta.fill("120");
+  await meta.blur();
   await r;
   await expect(html).toHaveAttribute("data-tema", "auto");
-  await expect(html).toHaveAttribute("data-movimento", "on");
+  await expect(html).toHaveAttribute("data-destaque", "azul");
 });
 
 test("Ajustes: preferência recusada pelo servidor volta ao valor anterior", async ({ page }) => {

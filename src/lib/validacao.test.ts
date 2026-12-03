@@ -81,3 +81,28 @@ describe("blocos do plano em Ajustes", () => {
     expect(ajustesSchema.safeParse({ avisoBlocosMin: 1441 }).success).toBe(false);
   });
 });
+
+describe("aparência e meta de estudo em Ajustes", () => {
+  it("aceita as quatro cores de destaque e os limites da meta de estudo", () => {
+    for (const corDestaque of ["azul", "verde", "laranja", "grafite"]) {
+      expect(ajustesSchema.safeParse({ corDestaque }).success).toBe(true);
+    }
+    for (const metaEstudoMin of [15, 90, 120, 600]) {
+      expect(ajustesSchema.safeParse({ metaEstudoMin }).success).toBe(true);
+    }
+  });
+
+  it("recusa cor fora do conjunto (roxo saiu) e meta fora de 15 a 600", () => {
+    for (const corDestaque of ["roxo", "rosa", "", null]) {
+      expect(ajustesSchema.safeParse({ corDestaque }).success).toBe(false);
+    }
+    for (const metaEstudoMin of [5, 14, 601, 900, -1, 90.5, "90", null]) {
+      expect(ajustesSchema.safeParse({ metaEstudoMin }).success).toBe(false);
+    }
+  });
+
+  it("não aceita mais o movimento do fundo", () => {
+    const lido = ajustesSchema.safeParse({ movimentoFundo: false });
+    expect(lido.success && "movimentoFundo" in lido.data).toBe(false);
+  });
+});

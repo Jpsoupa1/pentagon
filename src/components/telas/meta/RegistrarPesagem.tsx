@@ -9,7 +9,8 @@ import type { CriarPesagemApi, PesagemApi } from "@/lib/meta-api";
 import { diaDaSemana } from "@/lib/tempo";
 import { Botao } from "../../ui/Botao";
 import { FolhaInferior } from "../../ui/FolhaInferior";
-import { Vidro } from "../../ui/Vidro";
+import { Campo } from "../../ui/Campo";
+import { CabecalhoSecao, ListaAgrupada, RodapeSecao } from "../../ui/Lista";
 import s from "./Progresso.module.css";
 
 const TERCA = 2;
@@ -82,54 +83,50 @@ export function RegistrarPesagem({ hoje }: { hoje: string }) {
   }
 
   return (
-    <Vidro as="section" className={s.cartao} aria-labelledby="registrar-pesagem">
-      <h2 id="registrar-pesagem" className={s.titulo}>
-        Registrar pesagem
-      </h2>
-      <form className={s.formPesagem} onSubmit={salvar} noValidate>
-        <div className={s.linhaForm}>
-          <div className={s.campoGrupo}>
-            <label htmlFor="pesagem-kg" className={s.campoRotulo}>
-              Peso em kg
-            </label>
-            <input
+    <section aria-label="Registrar pesagem">
+      <CabecalhoSecao titulo="Registrar pesagem" />
+      <form onSubmit={salvar} noValidate>
+        <ListaAgrupada>
+          <li className={s.linhaCampo}>
+            <label htmlFor="pesagem-kg">Peso em kg</label>
+            <Campo
+              linha
               id="pesagem-kg"
-              className={s.campo}
               inputMode="decimal"
               placeholder="00,0 kg"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               aria-invalid={erro !== null}
             />
-          </div>
-          <div className={s.campoGrupo}>
-            <label htmlFor="pesagem-data" className={s.campoRotulo}>
-              Data
-            </label>
-            <input
+          </li>
+          <li className={s.linhaCampo}>
+            <label htmlFor="pesagem-data">Data</label>
+            <Campo
+              linha
               id="pesagem-data"
               type="date"
-              className={s.campo}
               value={data}
               max={hoje}
               onChange={(e) => setData(e.target.value)}
             />
-          </div>
-          <Botao type="submit" disabled={ocupado}>
+          </li>
+        </ListaAgrupada>
+        <div className={s.acaoForm}>
+          <Botao type="submit" largo disabled={ocupado}>
             Salvar
           </Botao>
         </div>
-        <p className={s.apoio}>
+        <RodapeSecao>
           A pesagem oficial é na terça, em jejum. Em outro dia, o app pergunta se ela vale como
           oficial.
-        </p>
+        </RodapeSecao>
         {erro && (
-          <p role="alert" className={s.erro}>
+          <p role="alert" className={s.erroRodape}>
             {erro}
           </p>
         )}
         {status && (
-          <p role="status" className={s.status}>
+          <p role="status" className={s.statusRodape}>
             {status}
           </p>
         )}
@@ -187,6 +184,6 @@ export function RegistrarPesagem({ hoje }: { hoje: string }) {
           </div>
         )}
       </FolhaInferior>
-    </Vidro>
+    </section>
   );
 }

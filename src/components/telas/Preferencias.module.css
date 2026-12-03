@@ -1,4 +1,4 @@
-/* Ajustes de aparência, notificações e assistente: linhas de vidro com ícone, rótulo e controle. */
+/* Ajustes de aparência, estudos, notificações e assistente: linhas com ícone, rótulo e controle. */
 .pilha {
   display: grid;
   gap: 16px;
@@ -81,11 +81,25 @@
 }
 .cor[aria-checked="true"] i {
   box-shadow:
-    0 0 0 2px var(--vidro-ativo),
+    0 0 0 2px var(--bg),
     0 0 0 4px var(--amostra);
 }
 .cor:active i {
   transform: scale(var(--escala-toque));
+}
+/* 16 px ou mais: o Safari do iPhone dá zoom em campo menor que isso. */
+.campoMeta {
+  flex: none;
+  width: 84px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, var(--fs-body));
+  text-align: right;
 }
 .estado {
   padding: 0 6px;

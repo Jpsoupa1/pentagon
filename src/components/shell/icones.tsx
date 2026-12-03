@@ -1,7 +1,8 @@
 import type { SVGProps } from "react";
 
 const caminhos = {
-  hoje: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  // Pentágono: o ícone da aba Hoje. Ativo, a navegação o preenche (data-preenchivel).
+  hoje: <path d="M12 3.2 20.4 9.3 17.2 19.2H6.8L3.6 9.3z" />,
   agenda: (
     <>
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
@@ -87,7 +88,7 @@ const caminhos = {
   ),
   halter: (
     <>
-      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+      <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
     </>
   ),
   gota: <path d="M12 3.5c3.2 3.9 6 6.9 6 10.4a6 6 0 0 1-12 0c0-3.5 2.8-6.5 6-10.4z" />,

@@ -177,8 +177,12 @@ export const ajustesSchema = z
     areasNoFeed: z.array(areaSchema),
     limiteCards: z.number().int().min(1, "No mínimo 1 card").max(500, "No máximo 500 cards"),
     tema: z.enum(temas),
-    movimentoFundo: z.boolean(),
     corDestaque: z.enum(coresDestaque),
+    metaEstudoMin: z
+      .number()
+      .int()
+      .min(15, "No mínimo 15 minutos")
+      .max(600, "No máximo 600 minutos"),
     notifMeta: z.boolean(),
     notifProvas3d: z.boolean(),
     silencioAula: z.boolean(),

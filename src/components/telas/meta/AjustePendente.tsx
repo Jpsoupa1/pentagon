@@ -10,7 +10,7 @@ import { metaDoDia } from "@/lib/meta/totais";
 import type { AjusteApi, PerfilApi } from "@/lib/meta-api";
 import { Icone } from "../../shell/icones";
 import { Botao } from "../../ui/Botao";
-import { Vidro } from "../../ui/Vidro";
+import { Celula } from "../../ui/Lista";
 import s from "./Progresso.module.css";
 
 /**
@@ -41,9 +41,9 @@ export function AjustePendente({ ajuste, perfil }: { ajuste: AjusteApi; perfil: 
   }
 
   return (
-    <Vidro as="section" className={s.ajuste} aria-labelledby={`ajuste-${ajuste.id}`}>
-      <span className={`${s.ajusteIcone} ${somar ? s.somar : s.tirar}`}>
-        <Icone nome={somar ? "mais" : "menos"} tamanho={18} strokeWidth={2.4} />
+    <Celula className={s.ajuste} aria-labelledby={`ajuste-${ajuste.id}`}>
+      <span className={s.ajusteIcone} aria-hidden>
+        <Icone nome={somar ? "mais" : "menos"} tamanho={22} strokeWidth={2.4} />
       </span>
       <div className={s.ajusteCorpo}>
         <h2 id={`ajuste-${ajuste.id}`} className={s.ajusteTitulo}>
@@ -60,12 +60,7 @@ export function AjustePendente({ ajuste, perfil }: { ajuste: AjusteApi; perfil: 
           <Botao pequeno onClick={() => decidir("aplicar")} disabled={ocupado}>
             Aplicar
           </Botao>
-          <Botao
-            pequeno
-            variante="secundario"
-            onClick={() => decidir("dispensar")}
-            disabled={ocupado}
-          >
+          <Botao pequeno variante="texto" onClick={() => decidir("dispensar")} disabled={ocupado}>
             Dispensar
           </Botao>
         </div>
@@ -75,6 +70,6 @@ export function AjustePendente({ ajuste, perfil }: { ajuste: AjusteApi; perfil: 
           </p>
         )}
       </div>
-    </Vidro>
+    </Celula>
   );
 }

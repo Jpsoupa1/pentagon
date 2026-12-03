@@ -8,8 +8,6 @@ import { PesagensRecentes } from "@/components/telas/meta/PesagensRecentes";
 import { RegistrarPesagem } from "@/components/telas/meta/RegistrarPesagem";
 import { RegrasDoAjuste } from "@/components/telas/meta/RegrasDoAjuste";
 import s from "@/components/telas/meta/Meta.module.css";
-import p from "@/components/telas/meta/Progresso.module.css";
-import { Vidro } from "@/components/ui/Vidro";
 import { perfilDaApi, pesagemDaApi } from "@/lib/meta/adaptadores";
 import { formatarData, formatarKg } from "@/lib/meta/formato";
 import { descricaoDoGrafico, geometriaDoGrafico, textoDaTendencia } from "@/lib/meta/grafico";
@@ -55,25 +53,17 @@ export default async function PaginaMetaProgresso() {
 
         <div className={s.colunas}>
           <div className={s.pilha}>
-            <Vidro as="section" className={p.cartao} aria-labelledby="evolucao">
-              <div className={p.cabecaCartao}>
-                <h2 id="evolucao" className={p.titulo}>
-                  Evolução
-                </h2>
-                <span className={p.apoio}>ritmo alvo {formatarKg(ritmoAlvo)} kg/sem</span>
-              </div>
-              <GraficoDePeso
-                geometria={geometriaDoGrafico(lib, regras, hoje)}
-                titulo="Gráfico de peso"
-                descricao={descricaoDoGrafico(lib, regras)}
-              />
-              <p className={p.apoio}>{tendencia}</p>
-              <p className={p.apoio}>
-                Pontilhado cinza: trajetória planejada. Ponto azul com miolo branco: pesagem
-                oficial. Ponto pequeno: peso do dia. Meta 2 planejada entre{" "}
-                {formatarData(faixa.de, true)} e {formatarData(faixa.ate, true)}.
-              </p>
-            </Vidro>
+            <GraficoDePeso
+              geometrias={{
+                meses: geometriaDoGrafico(lib, regras, hoje, "meses"),
+                semanas: geometriaDoGrafico(lib, regras, hoje, "semanas"),
+              }}
+              titulo="Gráfico de peso"
+              descricao={descricaoDoGrafico(lib, regras)}
+              apoio={`ritmo alvo ${formatarKg(ritmoAlvo)} kg/sem`}
+              tendencia={tendencia}
+              nota={`Meta 2 planejada entre ${formatarData(faixa.de, true)} e ${formatarData(faixa.ate, true)}.`}
+            />
             <PesagensRecentes pesagens={pesagens} />
           </div>
           <div className={s.pilha}>

@@ -28,64 +28,66 @@ export function Doca({ dono, podeMeta, contadores }: Props) {
   // A cascata de entrada começa no logo (0) e segue de cima para baixo.
   const ordem = (i: number) => ({ "--i": i }) as CSSProperties;
   return (
-    <nav
-      className={classesVidro("regular", { extra: s.doca })}
-      aria-label="Menu recolhido"
-      inert={!ligada}
-    >
-      <button
-        type="button"
-        className={`${s.docaBotao} ${s.docaLogo}`}
-        data-imersao-logo="doca"
-        aria-label="Mostrar o menu"
-        aria-expanded={false}
-        aria-controls="vao-menu"
-        style={ordem(0)}
-        onClick={desligar}
-      >
-        <LogoSelo decorativo />
-        <span className={s.dica} aria-hidden>
-          Mostrar o menu
-        </span>
-      </button>
-      <span className={s.docaSeparador} aria-hidden />
-      {itens.map((item, i) => {
-        const n = item.contador ? contadores[item.contador] : 0;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            prefetch={item.emBreve ? false : undefined}
-            className={s.docaBotao}
-            style={ordem(i + 1)}
-            aria-current={ativo(pathname, item.href) ? "page" : undefined}
-          >
-            <Icone nome={item.icone} tamanho={20} />
-            {n > 0 && (
-              <span className={s.docaContador} aria-hidden>
-                {n}
+    <div className={classesVidro("regular", { extra: s.doca })}>
+      <nav className={s.docaRolagem} aria-label="Menu recolhido" inert={!ligada}>
+        <button
+          type="button"
+          className={`${s.docaBotao} ${s.docaLogo}`}
+          data-imersao-logo="doca"
+          aria-label="Mostrar o menu"
+          aria-expanded={false}
+          aria-controls="vao-menu"
+          style={ordem(0)}
+          onClick={desligar}
+        >
+          <LogoSelo decorativo />
+          <span className={s.dica} aria-hidden>
+            Mostrar o menu
+          </span>
+        </button>
+        <span className={s.docaSeparador} aria-hidden />
+        {itens.map((item, i) => {
+          const n = item.contador ? contadores[item.contador] : 0;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={item.emBreve ? false : undefined}
+              className={s.docaBotao}
+              style={ordem(i + 1)}
+              aria-current={ativo(pathname, item.href) ? "page" : undefined}
+            >
+              <Icone
+                nome={item.icone}
+                tamanho={20}
+                {...(item.icone === "hoje" ? { "data-preenchivel": "" } : {})}
+              />
+              {n > 0 && (
+                <span className={s.docaContador} aria-hidden>
+                  {n}
+                </span>
+              )}
+              {/* O nome vem do texto (não de aria-label) para não duplicar rótulos no DOM. */}
+              <span className="sr-only">{n > 0 ? `${item.rotulo}, ${n}` : item.rotulo}</span>
+              <span className={s.dica} aria-hidden>
+                {item.rotulo}
               </span>
-            )}
-            {/* O nome vem do texto (não de aria-label) para não duplicar rótulos no DOM. */}
-            <span className="sr-only">{n > 0 ? `${item.rotulo}, ${n}` : item.rotulo}</span>
-            <span className={s.dica} aria-hidden>
-              {item.rotulo}
-            </span>
-          </Link>
-        );
-      })}
-      <span className={s.docaSeparador} aria-hidden />
-      <Link
-        href={HREF_ASSISTENTE}
-        className={s.docaBotao}
-        style={ordem(itens.length + 1)}
-        aria-label="Assistente de voz"
-      >
-        <Icone nome="microfone" tamanho={20} />
-        <span className={s.dica} aria-hidden>
-          Assistente de voz
-        </span>
-      </Link>
-    </nav>
+            </Link>
+          );
+        })}
+        <span className={s.docaSeparador} aria-hidden />
+        <Link
+          href={HREF_ASSISTENTE}
+          className={s.docaBotao}
+          style={ordem(itens.length + 1)}
+          aria-label="Assistente de voz"
+        >
+          <Icone nome="microfone" tamanho={20} />
+          <span className={s.dica} aria-hidden>
+            Assistente de voz
+          </span>
+        </Link>
+      </nav>
+    </div>
   );
 }

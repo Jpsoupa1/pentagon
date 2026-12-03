@@ -17,6 +17,7 @@ import { AGUA_MAXIMA_ML, HISTORICO_DE_AGUA } from "@/lib/meta/estado-do-dia";
 import { metaAtiva } from "@/lib/meta/peso";
 import { addDias, diaDaSemana, hojeLocal } from "@/lib/tempo";
 import { db, naTransacao } from "../db";
+import { resumoDoErroParaLog } from "../log-erro";
 import {
   metaAjustes,
   metaDia,
@@ -203,12 +204,7 @@ export async function resumoDaMetaParaHome(
     return await obterHoje(userId, undefined, agora);
   } catch (erro) {
     if (!(erro instanceof NaoEncontrado)) {
-      // Só `name` e `message`: o erro do Drizzle carrega os parâmetros da consulta (peso, kcal).
-      console.error(
-        "Meta na Home falhou",
-        erro instanceof Error ? erro.name : "Erro",
-        erro instanceof Error ? erro.message : "",
-      );
+      console.error("Meta na Home falhou", ...resumoDoErroParaLog(erro));
     }
     return null;
   }

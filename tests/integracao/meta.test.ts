@@ -1222,11 +1222,10 @@ describe("ajustes da conta (settings)", () => {
   it("grava tema, destaque e notificações novas e recusa valores fora do conjunto", async () => {
     expect(ajustesSchema.safeParse({ tema: "roxo" }).success).toBe(false);
     expect(ajustesSchema.safeParse({ corDestaque: "rosa" }).success).toBe(false);
-    expect(ajustesSchema.safeParse({ movimentoFundo: "sim" }).success).toBe(false);
+    expect(ajustesSchema.safeParse({ corDestaque: "roxo" }).success).toBe(false);
     const entrada = ajustesSchema.parse({
       tema: "escuro",
-      movimentoFundo: false,
-      corDestaque: "roxo",
+      corDestaque: "grafite",
       notifMeta: false,
       notifProvas3d: false,
       silencioAula: true,
@@ -1235,21 +1234,19 @@ describe("ajustes da conta (settings)", () => {
     });
     expect(await atualizarAjustes(a, entrada)).toMatchObject({
       tema: "escuro",
-      movimentoFundo: false,
-      corDestaque: "roxo",
+      corDestaque: "grafite",
       silencioAula: true,
     });
     await atualizarAjustes(a, ajustesSchema.parse({ tema: "auto", corDestaque: "azul" }));
     expect(await obterAjustes(a)).toMatchObject({
       tema: "auto",
       corDestaque: "azul",
-      movimentoFundo: false,
     });
     // Os padrões de quem nunca mexeu.
     expect(await obterAjustes(fora)).toMatchObject({
       tema: "auto",
-      movimentoFundo: true,
       corDestaque: "azul",
+      metaEstudoMin: 120,
       notifMeta: true,
       notifProvas3d: true,
       silencioAula: false,

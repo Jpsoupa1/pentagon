@@ -48,7 +48,7 @@ export default async function Ajustes() {
           inicial={{
             tema: aparenciaDe(ajustes).tema,
             corDestaque: aparenciaDe(ajustes).destaque,
-            movimentoFundo: ajustes.movimentoFundo,
+            metaEstudoMin: ajustes.metaEstudoMin,
             notifMeta: ajustes.notifMeta,
             notifProvas3d: ajustes.notifProvas3d,
             silencioAula: ajustes.silencioAula,

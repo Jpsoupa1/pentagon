@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
 import { BloqueioDeZoom } from "@/components/shell/BloqueioDeZoom";
+import { CorDaBarra } from "@/components/shell/CorDaBarra";
 import { VIEWPORT } from "@/lib/viewport";
 import { aparenciaDoUsuario } from "@/server/aparencia";
 
@@ -26,17 +27,17 @@ export const viewport = VIEWPORT;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Os atributos vêm do servidor para a página já chegar com o tema certo, sem piscar.
-  const { tema, destaque, movimento } = await aparenciaDoUsuario();
+  const { tema, destaque } = await aparenciaDoUsuario();
   return (
     <html
       lang="pt-BR"
       className={`${inter.variable} ${GeistMono.variable}`}
       data-tema={tema}
       data-destaque={destaque}
-      data-movimento={movimento}
     >
       <body>
         <BloqueioDeZoom />
+        <CorDaBarra tema={tema} />
         <SerwistProvider
           swUrl="/serwist/sw.js"
           disable={process.env.NODE_ENV === "development"}
