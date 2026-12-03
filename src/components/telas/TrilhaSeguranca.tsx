@@ -34,8 +34,9 @@ export function TrilhaSeguranca({
       <Celula data-area="estudos">
         <div className={p.pilha} style={{ gap: 14 }}>
           <div className={s.fase}>
+            <span className={s.rotulo}>{estado.pausa ? "Semana leve" : "Fase atual"}</span>
             <span className={s.rotulo}>
-              {estado.pausa ? "Semana leve" : "Fase atual"} · {estado.numero}/{estado.total}
+              Fase {estado.numero}/{estado.total}
             </span>
             <span className={s.nome}>
               <span className={s.ponto} style={{ background: estado.cor }} aria-hidden />
