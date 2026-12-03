@@ -1,0 +1,24 @@
+/* Linha da lista agrupada com check à esquerda; o fio de 0,5 px começa depois do check. */
+.item {
+  position: relative;
+  padding: 4px var(--margem);
+}
+.item + .item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--margem) + 38px);
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.rotulo {
+  display: block;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.texto {
+  display: block;
+}

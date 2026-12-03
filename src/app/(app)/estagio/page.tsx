@@ -34,7 +34,8 @@ export default async function Estagio() {
   });
   // O que está acontecendo agora, se o expediente de hoje está cadastrado.
   const atual = turnos.find(
-    (o) => !o.diaInteiro && o.inicio.getTime() <= agora.getTime() && agora.getTime() < o.fim.getTime(),
+    (o) =>
+      !o.diaInteiro && o.inicio.getTime() <= agora.getTime() && agora.getTime() < o.fim.getTime(),
   );
 
   return (
