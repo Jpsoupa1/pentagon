@@ -7,6 +7,8 @@ import { hojeLocal } from "@/lib/tempo";
 import { Botao } from "../ui/Botao";
 import { CaixaSelecao } from "../ui/CaixaSelecao";
 import { FolhaInferior } from "../ui/FolhaInferior";
+import { ListaAgrupada } from "../ui/Lista";
+import c from "./Checklist.module.css";
 import f from "../shell/Form.module.css";
 import s from "../ui/Pagina.module.css";
 
@@ -276,10 +278,11 @@ export function Checklist({
   return (
     <div className={s.pilha}>
       {itens.length ? (
-        <ul className={s.lista}>
+        <ListaAgrupada>
           {itens.map((i) => (
-            <li key={i.id}>
+            <li key={i.id} className={c.linha}>
               <CaixaSelecao
+                area="provas"
                 defaultChecked={i.feito}
                 onChange={(e) =>
                   iniciar(async () => {
@@ -292,9 +295,9 @@ export function Checklist({
               </CaixaSelecao>
             </li>
           ))}
-        </ul>
+        </ListaAgrupada>
       ) : (
-        <p className={s.meta}>Nenhum item de preparação ainda.</p>
+        <p className={c.vazio}>Nenhum item de preparação ainda.</p>
       )}
       <form onSubmit={adicionar} className={f.linhaBotao}>
         <label className={f.campo}>
