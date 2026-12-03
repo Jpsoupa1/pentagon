@@ -615,6 +615,54 @@ test.describe("etapa 3: rotina pessoal", () => {
     expect(new Date(c.quando).getTime()).toBeGreaterThan(Date.now());
     await request.delete(`/api/lembretes/${id}`);
   });
+
+  test("lembretes ficam no grupo do horário e a tela avisa do iPhone", async ({
+    page,
+    request,
+  }, info) => {
+    const texto = `Grupo da tarde (${info.project.name} ${Date.now()})`;
+    const r = await request.post("/api/lembretes", {
+      data: { texto, data: "2099-01-05", hora: "17:59", repetir: "nunca" },
+    });
+    const { id } = await r.json();
+    await page.goto("/lembretes");
+    const tarde = page.getByRole("region", { name: "Tarde", exact: true });
+    await expect(tarde.getByText(texto)).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Manhã", exact: true }).getByText(texto),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText("No iPhone, as notificações só chegam com o Pentagon na Tela de Início"),
+    ).toBeVisible();
+    await request.delete(`/api/lembretes/${id}`);
+  });
+
+  test("Provas: o controle Próximas, Feitas e Notas troca a lista", async ({ page, request }) => {
+    const p = await request.post("/api/avaliacoes", {
+      data: {
+        tipo: "prova",
+        titulo: "Prova com nota do e2e",
+        data: "2099-01-05",
+        hora: "19:10",
+        nota: 7,
+      },
+    });
+    const { id } = await p.json();
+    await page.goto("/provas");
+    const abas = page.getByRole("navigation", { name: "Provas" });
+    await expect(abas.getByRole("link", { name: "Próximas" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await abas.getByRole("link", { name: "Notas" }).click();
+    await expect(page).toHaveURL(/aba=notas/);
+    await expect(
+      page
+        .getByRole("region", { name: "Com nota", exact: true })
+        .getByText("Prova com nota do e2e"),
+    ).toBeVisible();
+    await request.delete(`/api/avaliacoes/${id}`);
+  });
 });
 
 // O dono não abre mais /estudos nem /trilhas (vão para /plano, veja e2e/menu.spec.ts). As telas
