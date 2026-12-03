@@ -5,22 +5,25 @@ import { ListaSessoes } from "@/components/telas/ListaSessoes";
 import { RevisaoEspacada } from "@/components/telas/RevisaoEspacada";
 import { RevisaoSexta } from "@/components/telas/RevisaoSexta";
 import { SessaoHoje } from "@/components/telas/SessaoHoje";
+import { SemanaDeEstudos } from "@/components/telas/estudos/SemanaDeEstudos";
 import { TrilhaSeguranca } from "@/components/telas/TrilhaSeguranca";
 import r from "@/components/telas/Revisao.module.css";
 import { BarraProgresso } from "@/components/ui/BarraProgresso";
-import { BotaoLink } from "@/components/ui/Botao";
-import { Cartao, CartaoCabeca, Rotulo } from "@/components/ui/Cartao";
+import { Rotulo } from "@/components/ui/Cartao";
 import { Contagem } from "@/components/ui/Contagem";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { LinhaAgenda } from "@/components/ui/LinhaAgenda";
+import { CabecalhoSecao, Celula, Linha, ListaAgrupada, RodapeSecao } from "@/components/ui/Lista";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
 import { alvoDeEdicao } from "@/lib/alvo";
 import { chaveTurno, domingoDe, horariosComPadrao } from "@/lib/estudos";
+import { barrasDaSemana } from "@/lib/estudos-semana";
 import {
   dataCurta,
   dataLonga,
   DIAS_CURTOS,
   diaDaSemana,
+  duracaoTexto,
   hmParaMin,
   hojeLocal,
   horaLocal,
@@ -115,12 +118,25 @@ export default async function Estudos() {
     return (
       <>
         <CabecalhoPagina titulo="Estudos" />
-        <Cartao>
+        <Celula>
           <EstadoVazio centro>Nenhuma trilha de estudos cadastrada.</EstadoVazio>
-        </Cartao>
+        </Celula>
       </>
     );
   }
+
+  // Minutos de estudo por dia: sessões da trilha e blocos do plano, os mesmos do pentágono.
+  const minutosPorDia: Record<number, number> = {};
+  for (const o of agendaDaSemana) {
+    if (o.areaId !== "estudos" || o.diaInteiro || (o.origem !== "sessao" && o.origem !== "bloco")) {
+      continue;
+    }
+    const dia = partesLocais(o.inicio, fuso).diaSemana;
+    minutosPorDia[dia] =
+      (minutosPorDia[dia] ?? 0) + Math.round((o.fim.getTime() - o.inicio.getTime()) / 60_000);
+  }
+  const barras = barrasDaSemana(minutosPorDia);
+  const totalDaSemana = barras.reduce((soma, b) => soma + b.minutos, 0);
 
   const horarioDe = (x: { data: string; turno: string }) =>
     horarios[chaveTurno(diaDaSemana(x.data), x.turno)];
@@ -207,15 +223,9 @@ export default async function Estudos() {
                 : null
             }
           />
-          <Cartao aria-labelledby="sessoes-semana">
-            <CartaoCabeca
-              titulo={<span id="sessoes-semana">Sessões da semana</span>}
-              acao={
-                <span className="mono">
-                  {ligadas.filter((x) => x.status === "feita").length}/{ligadas.length}
-                </span>
-              }
-            />
+          <SemanaDeEstudos barras={barras} total={duracaoTexto(totalDaSemana)} />
+          <section aria-labelledby="sessoes-semana">
+            <CabecalhoSecao titulo={<span id="sessoes-semana">Sessões da semana</span>} />
             {ligadas.length ? (
               <ListaSessoes
                 sessoes={ligadas.map((x) => ({
@@ -226,90 +236,97 @@ export default async function Estudos() {
                 }))}
               />
             ) : (
-              <EstadoVazio>
-                {comecaEm ? `A trilha começa ${comecaEm}.` : "Nenhuma sessão nesta semana."}
-              </EstadoVazio>
+              <Celula>
+                <EstadoVazio>
+                  {comecaEm ? `A trilha começa ${comecaEm}.` : "Nenhuma sessão nesta semana."}
+                </EstadoVazio>
+              </Celula>
             )}
-            {proprios.length > 0 && (
-              <>
-                <h3 className={layout.meta} style={{ margin: "16px 0 4px", fontWeight: 600 }}>
-                  Seus estudos fora da trilha
-                </h3>
-                <ul className={layout.lista}>{proprios.map(linha)}</ul>
-              </>
+            {ligadas.length > 0 && (
+              <RodapeSecao>
+                {ligadas.filter((x) => x.status === "feita").length} de {ligadas.length} sessões
+                feitas.
+              </RodapeSecao>
             )}
-          </Cartao>
-          <Cartao aria-labelledby="caderno">
-            <CartaoCabeca
-              titulo={<span id="caderno">{domingo ? "Revisão espaçada" : "Caderno de erros"}</span>}
-              acao={<span className="mono">{caderno.abertos}</span>}
-            />
-            {domingo ? (
-              <RevisaoEspacada
-                erros={paraRevisar.map((e) => ({
-                  id: e.id,
-                  rotulo: `${dataCurta(e.data)} · revisar em ${dataCurta(e.revisarEm)}`,
-                  tema: e.tema,
-                  errei: e.errei,
-                  correto: e.correto,
-                }))}
+          </section>
+          {proprios.length > 0 && (
+            <section aria-labelledby="fora-da-trilha">
+              <CabecalhoSecao
+                titulo={<span id="fora-da-trilha">Seus estudos fora da trilha</span>}
               />
-            ) : (
-              <p className={r.vazio}>
-                {caderno.abertos
-                  ? `${caderno.abertos} ${caderno.abertos === 1 ? "erro" : "erros"} no caderno. A próxima revisão é no domingo, ${dataCurta(domingoDe(caderno.proxima! > hoje ? caderno.proxima! : hoje))}.`
-                  : "Nenhum erro no caderno. Anote os exercícios errados na prática da tarde e na revisão de sexta."}
-              </p>
-            )}
-            <div style={{ marginTop: 12 }}>
-              <AnotarErro padrao={padraoErro} variante="secundario" />
-            </div>
-          </Cartao>
+              <Celula data-area="estudos">
+                <ul className={layout.lista}>{proprios.map(linha)}</ul>
+              </Celula>
+            </section>
+          )}
+          <section aria-labelledby="caderno">
+            <CabecalhoSecao
+              titulo={<span id="caderno">{domingo ? "Revisão espaçada" : "Caderno de erros"}</span>}
+            />
+            <Celula data-area="estudos">
+              {domingo ? (
+                <RevisaoEspacada
+                  erros={paraRevisar.map((e) => ({
+                    id: e.id,
+                    rotulo: `${dataCurta(e.data)} · revisar em ${dataCurta(e.revisarEm)}`,
+                    tema: e.tema,
+                    errei: e.errei,
+                    correto: e.correto,
+                  }))}
+                />
+              ) : (
+                <p className={r.vazio}>
+                  {caderno.abertos
+                    ? `${caderno.abertos} ${caderno.abertos === 1 ? "erro" : "erros"} no caderno. A próxima revisão é no domingo, ${dataCurta(domingoDe(caderno.proxima! > hoje ? caderno.proxima! : hoje))}.`
+                    : "Nenhum erro no caderno. Anote os exercícios errados na prática da tarde e na revisão de sexta."}
+                </p>
+              )}
+              <div style={{ marginTop: 12 }}>
+                <AnotarErro padrao={padraoErro} variante="secundario" />
+              </div>
+            </Celula>
+          </section>
         </div>
         <div className={layout.pilha}>
           {revisaoDaSemana && (
-            <Cartao aria-labelledby="revisao-sexta">
-              <CartaoCabeca
-                titulo={<span id="revisao-sexta">Revisão de sexta</span>}
-                acao={
-                  <span className="mono">
+            <section aria-labelledby="revisao-sexta">
+              <CabecalhoSecao titulo={<span id="revisao-sexta">Revisão de sexta</span>} />
+              <Celula data-area="estudos">
+                <div className={layout.pilha} style={{ gap: 12 }}>
+                  <p className={r.vazio}>
                     {revisao?.nota !== null && revisao?.nota !== undefined
-                      ? `${revisao.nota}/10`
-                      : dataCurta(revisaoDaSemana.data)}
-                  </span>
-                }
-              />
-              <div className={layout.pilha} style={{ gap: 12 }}>
-                <p className={r.vazio}>
-                  {revisao?.pontosFracos
-                    ? `Pontos fracos: ${revisao.pontosFracos}`
-                    : "Folha em branco, bateria da semana, correção, nota e pontos fracos."}
-                </p>
-                <div>{roteiro("secundario")}</div>
-                {notas.length > 0 && (
-                  <>
-                    <Rotulo>Notas das últimas semanas</Rotulo>
-                    <ul className={r.notas} aria-label="Notas das revisões de sexta">
-                      {notas.map((n) => (
-                        <li key={n.weekId}>
-                          <span className={r.notaLinha}>
-                            <span>
-                              Semana {n.semana} · {n.tema}
-                              {n.parte ? ` (${n.parte})` : ""}
+                      ? `Nota ${revisao.nota}/10. `
+                      : `${dataCurta(revisaoDaSemana.data)}. `}
+                    {revisao?.pontosFracos
+                      ? `Pontos fracos: ${revisao.pontosFracos}`
+                      : "Folha em branco, bateria da semana, correção, nota e pontos fracos."}
+                  </p>
+                  <div>{roteiro("secundario")}</div>
+                  {notas.length > 0 && (
+                    <>
+                      <Rotulo>Notas das últimas semanas</Rotulo>
+                      <ul className={r.notas} aria-label="Notas das revisões de sexta">
+                        {notas.map((n) => (
+                          <li key={n.weekId}>
+                            <span className={r.notaLinha}>
+                              <span>
+                                Semana {n.semana} · {n.tema}
+                                {n.parte ? ` (${n.parte})` : ""}
+                              </span>
+                              <span className="mono">{n.nota}/10</span>
                             </span>
-                            <span className="mono">{n.nota}/10</span>
-                          </span>
-                          <BarraProgresso
-                            valor={(n.nota ?? 0) / 10}
-                            rotulo={`Nota da semana ${n.semana}`}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
-            </Cartao>
+                            <BarraProgresso
+                              valor={(n.nota ?? 0) / 10}
+                              rotulo={`Nota da semana ${n.semana}`}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              </Celula>
+            </section>
           )}
           {seguranca && (
             <TrilhaSeguranca
@@ -320,57 +337,52 @@ export default async function Estudos() {
               sessoes={sessoesSeguranca.map(linha)}
             />
           )}
-          <Cartao aria-labelledby="progresso">
-            <CartaoCabeca
+          <section aria-labelledby="progresso">
+            <CabecalhoSecao
               titulo={<span id="progresso">Progresso por fase</span>}
-              acao={
-                <span className="mono">
-                  {feitas}/{total}
-                </span>
-              }
+              acao={{ rotulo: "Roadmap", href: `/trilhas/${trilha.slug}/roadmap` }}
             />
-            <BotaoLink href={`/trilhas/${trilha.slug}/roadmap`} pequeno style={{ marginBottom: 8 }}>
-              Ver o roadmap da trilha
-            </BotaoLink>
-            <ul className={layout.lista} data-area="estudos">
-              {trilha.fases.map((f) => {
-                const p = fases.find((x) => x.fase === f.id) ?? { total: 0, feitas: 0 };
-                return (
-                  <li key={f.id} style={{ display: "grid", gap: 6, padding: "10px 0" }}>
-                    <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                      <span style={{ fontWeight: f.id === semanaAtual?.fase ? 650 : 500 }}>
-                        {f.id === 0 ? f.nome : `Fase ${f.id}: ${f.nome}`}
+            <Celula data-area="estudos">
+              <ul className={layout.lista}>
+                {trilha.fases.map((f) => {
+                  const p = fases.find((x) => x.fase === f.id) ?? { total: 0, feitas: 0 };
+                  return (
+                    <li key={f.id} style={{ display: "grid", gap: 6, padding: "10px 0" }}>
+                      <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                        <span style={{ fontWeight: f.id === semanaAtual?.fase ? 650 : 500 }}>
+                          {f.id === 0 ? f.nome : `Fase ${f.id}: ${f.nome}`}
+                        </span>
+                        <span className={`${layout.meta} mono`}>
+                          {p.feitas}/{p.total}
+                        </span>
                       </span>
-                      <span className={`${layout.meta} mono`}>
-                        {p.feitas}/{p.total}
-                      </span>
-                    </span>
-                    <BarraProgresso
-                      valor={p.total ? p.feitas / p.total : 0}
-                      rotulo={`Progresso: ${f.nome}`}
-                    />
-                    {f.prova && <Rotulo>Fecha com {f.prova}</Rotulo>}
-                  </li>
-                );
-              })}
-            </ul>
-          </Cartao>
-          <Cartao aria-labelledby="certificacoes">
-            <CartaoCabeca titulo={<span id="certificacoes">Certificações e marcos</span>} />
-            <ul className={layout.lista}>
+                      <BarraProgresso
+                        valor={p.total ? p.feitas / p.total : 0}
+                        rotulo={`Progresso: ${f.nome}`}
+                      />
+                      {f.prova && <Rotulo>Fecha com {f.prova}</Rotulo>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Celula>
+            <RodapeSecao>
+              {feitas} de {total} sessões feitas na trilha.
+            </RodapeSecao>
+          </section>
+          <section aria-labelledby="certificacoes">
+            <CabecalhoSecao titulo={<span id="certificacoes">Certificações e marcos</span>} />
+            <ListaAgrupada>
               {trilha.marcos.map((m) => (
-                <li key={m.data} className={layout.itemLink}>
-                  <span className={layout.itemTexto}>
-                    <span className={layout.itemTitulo}>{m.titulo}</span>
-                    <span className={`${layout.meta} mono`}>
-                      {dataCurta(m.data)} {m.data.slice(0, 4)}
-                    </span>
-                  </span>
-                  <Contagem alvo={paraUtc(m.data, "00:00", fuso)} agora={agora} fuso={fuso} />
-                </li>
+                <Linha
+                  key={m.data}
+                  titulo={m.titulo}
+                  subtitulo={`${dataCurta(m.data)} ${m.data.slice(0, 4)}`}
+                  fim={<Contagem alvo={paraUtc(m.data, "00:00", fuso)} agora={agora} fuso={fuso} />}
+                />
               ))}
-            </ul>
-          </Cartao>
+            </ListaAgrupada>
+          </section>
         </div>
       </div>
     </>

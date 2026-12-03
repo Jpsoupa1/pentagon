@@ -1,0 +1,34 @@
+.celula {
+  display: grid;
+  gap: 8px;
+}
+.rotulo {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--estagio-txt);
+}
+.titulo {
+  font-size: var(--fs-card);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.descricao {
+  font-size: var(--fs-body);
+  color: var(--label-2);
+}
+.etiquetas {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.etiqueta {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}

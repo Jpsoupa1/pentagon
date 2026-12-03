@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { CaixaSelecao } from "../ui/CaixaSelecao";
-import s from "../ui/Pagina.module.css";
+import { ListaAgrupada } from "../ui/Lista";
+import s from "./ListaSessoes.module.css";
 
 export type SessaoCliente = { id: string; rotulo: string; texto: string; feita: boolean };
 
-/** Sessões da trilha com caixa de seleção; marcar sincroniza com os outros aparelhos. */
+/** Sessões da trilha em lista agrupada com check circular; marcar sincroniza com os outros aparelhos. */
 export function ListaSessoes({ sessoes }: { sessoes: SessaoCliente[] }) {
   const router = useRouter();
   const [, iniciar] = useTransition();
@@ -18,10 +19,11 @@ export function ListaSessoes({ sessoes }: { sessoes: SessaoCliente[] }) {
       atual.map((x) => (x.id === id ? { ...x, feita } : x)),
   );
   return (
-    <ul className={s.lista}>
+    <ListaAgrupada>
       {lista.map((x) => (
-        <li key={x.id}>
+        <li key={x.id} className={s.item}>
           <CaixaSelecao
+            area="estudos"
             checked={x.feita}
             onChange={(e) => {
               const feita = e.target.checked;
@@ -32,13 +34,10 @@ export function ListaSessoes({ sessoes }: { sessoes: SessaoCliente[] }) {
               });
             }}
           >
-            <span className="mono" style={{ color: "var(--text-2)", fontSize: 13 }}>
-              {x.rotulo}
-            </span>{" "}
-            {x.texto}
+            <span className={s.rotulo}>{x.rotulo}</span> <span className={s.texto}>{x.texto}</span>
           </CaixaSelecao>
         </li>
       ))}
-    </ul>
+    </ListaAgrupada>
   );
 }
