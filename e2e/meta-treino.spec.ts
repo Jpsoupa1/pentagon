@@ -438,7 +438,7 @@ test("o histórico abre em sheet com a linha de evolução e a última vez apare
 }) => {
   await page.goto("/meta/treino?treino=B");
   await expect(page.getByText("60 × 6").first()).toBeVisible();
-  await expect(page.locator("p", { hasText: "Sugestão:" })).toContainText(
+  await expect(conteudo(page).locator("p", { hasText: "Sugestão:" })).toContainText(
     "mantenha 60 kg e busque 8 reps",
   );
   await expect(carga(page)).toHaveValue("60");
