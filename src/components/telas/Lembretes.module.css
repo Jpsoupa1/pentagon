@@ -28,7 +28,10 @@
 /* Campo de horário da Meta: sem a caixa de formulário, só o número. */
 .horaCampo {
   flex: none;
-  width: 72px;
+  /* Cresce com o horário: a fonte de números cai em system-ui, e a largura dela muda de sistema
+     para sistema (no Linux do CI o "06:30" não cabia em 72 px). */
+  field-sizing: content;
+  min-width: 72px;
   min-height: var(--touch);
   padding: 0;
   border: 0;
