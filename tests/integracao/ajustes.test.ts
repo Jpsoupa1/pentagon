@@ -102,9 +102,10 @@ describe("ajustes: cada usuário só lê e muda o seu", () => {
 // Depois da migration 0020: a coluna movimento_fundo não existe mais no banco.
 describe("ajustes: depois do DROP de movimento_fundo", () => {
   it("a coluna não existe mais no banco", async () => {
-    await expect(db().execute(sql`SELECT movimento_fundo FROM settings LIMIT 1`)).rejects.toThrow(
-      /movimento_fundo/,
-    );
+    // 42703 = coluna inexistente: qualquer outro erro (que repita a query na mensagem) não passa.
+    await expect(
+      db().execute(sql`SELECT movimento_fundo FROM settings LIMIT 1`),
+    ).rejects.toMatchObject({ cause: expect.objectContaining({ code: "42703" }) });
     const colunas = await db().execute(
       sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'settings' AND column_name = 'movimento_fundo'`,
     );
