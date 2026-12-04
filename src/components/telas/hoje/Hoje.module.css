@@ -20,3 +20,9 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Total ao lado do título da seção "Sessões pendentes". */
+.contagemTitulo {
+  color: var(--label-2);
+  font-weight: 400;
+}

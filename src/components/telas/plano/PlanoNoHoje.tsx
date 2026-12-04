@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Botao, BotaoLink } from "@/components/ui/Botao";
-import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
+import { CabecalhoSecao, Celula } from "@/components/ui/Lista";
 import { enviar } from "@/lib/cliente/api";
 import { AnotarErro } from "../AnotarErro";
 import { RevisaoEspacada } from "../RevisaoEspacada";
@@ -48,48 +48,52 @@ export function PlanoNoHoje({ plano }: { plano: Plano }) {
   return (
     <>
       {plano.perguntarFolga && (
-        <Cartao aria-labelledby="folga-titulo">
-          <CartaoCabeca titulo={<span id="folga-titulo">Hoje tem folga no estágio?</span>} />
-          <div role="group" aria-labelledby="folga-titulo" className={s.respostas}>
-            {RESPOSTAS_DA_FOLGA.map((r) => (
-              <Botao
-                key={r.minutos}
-                variante={plano.folga === r.minutos ? "primario" : "secundario"}
-                aria-pressed={plano.folga === r.minutos}
-                disabled={ocupado}
-                onClick={() => escrever("/api/plano/folga", { minutos: r.minutos })}
-              >
-                {r.rotulo}
-              </Botao>
-            ))}
-          </div>
-        </Cartao>
+        <section aria-labelledby="folga-titulo">
+          <CabecalhoSecao titulo={<span id="folga-titulo">Hoje tem folga no estágio?</span>} />
+          <Celula>
+            <div role="group" aria-labelledby="folga-titulo" className={s.respostas}>
+              {RESPOSTAS_DA_FOLGA.map((r) => (
+                <Botao
+                  key={r.minutos}
+                  variante={plano.folga === r.minutos ? "primario" : "secundario"}
+                  aria-pressed={plano.folga === r.minutos}
+                  disabled={ocupado}
+                  onClick={() => escrever("/api/plano/folga", { minutos: r.minutos })}
+                >
+                  {r.rotulo}
+                </Botao>
+              ))}
+            </div>
+          </Celula>
+        </section>
       )}
-      <Cartao aria-labelledby="blocos-titulo">
-        <CartaoCabeca titulo={<span id="blocos-titulo">Blocos de hoje</span>} />
-        {aviso && (
-          <p role="alert" className={s.aviso}>
-            {aviso}
-          </p>
-        )}
-        {plano.blocos.length ? (
-          <ul className={s.lista}>
-            {plano.blocos.map((b) => (
-              <LinhaDoBloco
-                // Muda quando o servidor devolve outro estado e recomeça os campos do bloco.
-                key={`${b.bloco}:${b.feito}:${b.minutosFeitos}:${b.minutos}`}
-                bloco={b}
-                hoje={plano.hoje}
-                opcoes={plano.opcoesDeTroca}
-                ocupado={ocupado}
-                escrever={escrever}
-              />
-            ))}
-          </ul>
-        ) : (
-          <EstadoVazio>Nenhum bloco de estudo hoje.</EstadoVazio>
-        )}
-      </Cartao>
+      <section aria-labelledby="blocos-titulo">
+        <CabecalhoSecao titulo={<span id="blocos-titulo">Blocos de hoje</span>} />
+        <Celula>
+          {aviso && (
+            <p role="alert" className={s.aviso}>
+              {aviso}
+            </p>
+          )}
+          {plano.blocos.length ? (
+            <ul className={s.lista}>
+              {plano.blocos.map((b) => (
+                <LinhaDoBloco
+                  // Muda quando o servidor devolve outro estado e recomeça os campos do bloco.
+                  key={`${b.bloco}:${b.feito}:${b.minutosFeitos}:${b.minutos}`}
+                  bloco={b}
+                  hoje={plano.hoje}
+                  opcoes={plano.opcoesDeTroca}
+                  ocupado={ocupado}
+                  escrever={escrever}
+                />
+              ))}
+            </ul>
+          ) : (
+            <EstadoVazio>Nenhum bloco de estudo hoje.</EstadoVazio>
+          )}
+        </Celula>
+      </section>
       {plano.cardsECerebro && <CartaoCardsECerebro material={plano.cardsECerebro} />}
     </>
   );
@@ -99,35 +103,37 @@ export function PlanoNoHoje({ plano }: { plano: Plano }) {
 function CartaoCardsECerebro({ material }: { material: NonNullable<Plano["cardsECerebro"]> }) {
   const { cards, erros } = material;
   return (
-    <Cartao aria-labelledby="cards-e-cerebro-titulo">
-      <CartaoCabeca titulo={<span id="cards-e-cerebro-titulo">Cards e Cerebro</span>} />
-      <ul className={s.lista}>
-        <li className={s.bloco}>
-          <p className={s.titulo}>
-            <strong>Revisão de cards do dia:</strong>{" "}
-            {cards.faltam === 0
-              ? "tudo revisado por hoje."
-              : `${cards.faltam} ${cards.faltam === 1 ? "card falta" : "cards faltam"} revisar.`}
-          </p>
-          {cards.faltam > 0 && (
-            <div className={s.acoes}>
-              <BotaoLink href="/cards/dia" variante="fantasma" pequeno>
-                Começar os cards
-              </BotaoLink>
-            </div>
-          )}
-        </li>
-        <li className={s.bloco}>
-          <p className={s.titulo}>
-            <strong>Erros para revisar ({erros.length})</strong>
-          </p>
-          {erros.length > 0 && <RevisaoEspacada erros={erros} />}
-        </li>
-        <li className={s.bloco}>
-          <p className={s.titulo}>Passar as notas no Cerebro</p>
-        </li>
-      </ul>
-    </Cartao>
+    <section aria-labelledby="cards-e-cerebro-titulo">
+      <CabecalhoSecao titulo={<span id="cards-e-cerebro-titulo">Cards e Cerebro</span>} />
+      <Celula>
+        <ul className={s.lista}>
+          <li className={s.bloco}>
+            <p className={s.titulo}>
+              <strong>Revisão de cards do dia:</strong>{" "}
+              {cards.faltam === 0
+                ? "tudo revisado por hoje."
+                : `${cards.faltam} ${cards.faltam === 1 ? "card falta" : "cards faltam"} revisar.`}
+            </p>
+            {cards.faltam > 0 && (
+              <div className={s.acoes}>
+                <BotaoLink href="/cards/dia" variante="fantasma" pequeno>
+                  Começar os cards
+                </BotaoLink>
+              </div>
+            )}
+          </li>
+          <li className={s.bloco}>
+            <p className={s.titulo}>
+              <strong>Erros para revisar ({erros.length})</strong>
+            </p>
+            {erros.length > 0 && <RevisaoEspacada erros={erros} />}
+          </li>
+          <li className={s.bloco}>
+            <p className={s.titulo}>Passar as notas no Cerebro</p>
+          </li>
+        </ul>
+      </Celula>
+    </section>
   );
 }
 

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { ESTADO_AMIGO } from "./sessao";
 import { semDesfoqueNoWebKit } from "./webkit";
 
 // Pentagon Glass: vidro só na camada de navegação, tokens por tema e destaque, movimento e
@@ -13,12 +14,14 @@ const CELULAR = { width: 390, height: 844 };
 
 // `pendente`: tela que ainda usa <Vidro> ou vidro-* em conteúdo. O Assistente (/voz)
 // só sai do vidro na T-025, com o PR #31 dentro; as outras telas já estão no visual novo.
+// `foraDoPlano`: para a conta do dono o /estudos redireciona para /plano (que ainda usa Cartao);
+// a checagem de Cartao entra com a conta fora do OWNER_EMAILS, que vê a tela de Estudos de verdade.
 // `comCartao`: tela que ainda monta parte do conteúdo com `Cartao` (célula sólida do plano 1).
 const TELAS = [
-  { nome: "Hoje", caminho: "/", pendente: false, comCartao: true },
+  { nome: "Hoje", caminho: "/", pendente: false, comCartao: false },
   { nome: "Agenda", caminho: "/agenda", pendente: false, comCartao: false },
   { nome: "Provas", caminho: "/provas", pendente: false, comCartao: false },
-  { nome: "Estudos", caminho: "/estudos", pendente: false, comCartao: true },
+  { nome: "Estudos", caminho: "/estudos", pendente: false, comCartao: false, foraDoPlano: true },
   { nome: "Estágio", caminho: "/estagio", pendente: false, comCartao: false },
   { nome: "Lembretes", caminho: "/lembretes", pendente: false, comCartao: false },
   { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
@@ -119,16 +122,22 @@ for (const tela of TELAS) {
     expect(achados).toEqual({ antigos: 0, fundoVivo: 0 });
   });
 
-  test(`Vidro: ${tela.nome} sem Cartao antigo em conteúdo`, async ({ page }) => {
+  test(`Vidro: ${tela.nome} sem Cartao antigo em conteúdo`, async ({ browser, page: padrao }) => {
     test.fixme(tela.pendente, "O Assistente sai do vidro na T-025");
     test.fixme(
       tela.comCartao,
       "Ainda monta parte do conteúdo com Cartao; ver o relatório da T-024",
     );
+    const contexto = tela.foraDoPlano
+      ? await browser.newContext({ storageState: ESTADO_AMIGO, locale: "pt-BR" })
+      : null;
+    const page = contexto ? await contexto.newPage() : padrao;
     await page.setViewportSize(CELULAR);
     await page.goto(tela.caminho);
+    if (contexto) await expect(page).toHaveURL(/\/estudos$/);
     await esperarTela(page, tela);
     expect((await cartoesAntigos(page)).achados).toEqual([]);
+    await contexto?.close();
   });
 }
 
