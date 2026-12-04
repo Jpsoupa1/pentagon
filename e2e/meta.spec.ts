@@ -388,7 +388,9 @@ test.describe("o dono", () => {
           name: `Treino ${hoje.treino_do_dia.letra} · ${hoje.treino_do_dia.nome}`,
         }),
       ).toBeVisible();
-      await expect(linha).toContainText("16:00 – 17:20");
+      // Horário da ficha importada (plano de exemplo), não o da Academia antiga.
+      const { inicio, fim } = PLANO_EXEMPLO.horario_treino;
+      await expect(linha).toContainText(`${inicio} – ${fim}`);
     } else {
       await expect(linha).toContainText("Descanso, sem treino hoje");
     }
