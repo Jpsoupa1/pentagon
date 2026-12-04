@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { Botao } from "../ui/Botao";
-import f from "../shell/Form.module.css";
-import s from "../ui/Pagina.module.css";
+import { Campo } from "../ui/Campo";
+import a from "./ajustes/Ajustes.module.css";
 
 /** Endereço webcal:// do feed, com copiar, gerar novo e revogar, e o passo a passo do iPhone. */
 export function FeedCalendario({ token, host }: { token: string | null; host: string }) {
@@ -39,19 +39,19 @@ export function FeedCalendario({ token, host }: { token: string | null; host: st
   }
 
   return (
-    <div className={s.pilha}>
+    <div className={a.pilha}>
       {endereco ? (
         <>
-          <label className={f.campo}>
-            <span className={f.rotulo}>Endereço do calendário</span>
-            <input
+          <label className={a.campo}>
+            <span className={a.rotulo}>Endereço do calendário</span>
+            <Campo
               readOnly
               value={endereco}
-              className={`${f.entrada} mono`}
+              className={a.entrada}
               onFocus={(e) => e.target.select()}
             />
           </label>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <div className={a.acoes}>
             <Botao onClick={copiar}>Copiar endereço</Botao>
             <Botao variante="secundario" onClick={gerar} disabled={ocupado}>
               Gerar novo endereço
@@ -69,32 +69,13 @@ export function FeedCalendario({ token, host }: { token: string | null; host: st
         </div>
       )}
       {msg && (
-        <p role="status" className={s.meta}>
+        <p role="status" className={a.nota}>
           {msg}
         </p>
       )}
-      <details>
-        <summary
-          style={{
-            cursor: "pointer",
-            fontWeight: 600,
-            minHeight: 44,
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          Como assinar no iPhone
-        </summary>
-        <ol
-          style={{
-            margin: "8px 0 0",
-            paddingLeft: 20,
-            display: "grid",
-            gap: 6,
-            color: "var(--text-2)",
-            fontSize: 14,
-          }}
-        >
+      <details className={a.detalhes}>
+        <summary>Como assinar no iPhone</summary>
+        <ol className={a.passos}>
           <li>Toque em Copiar endereço.</li>
           <li>
             Abra Ajustes → Apps → Calendário → Contas de Calendário → Adicionar Conta → Outra →

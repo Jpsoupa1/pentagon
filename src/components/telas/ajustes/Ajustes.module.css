@@ -1,0 +1,134 @@
+/* Ajustes: estilo do app Ajustes do iOS. Única tela com quadrado colorido atrás do ícone. */
+
+.secao {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+.titulo {
+  padding: 0 var(--margem);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--label-2);
+}
+
+/* Quadrado de 29 px, raio 7, ícone branco. Dentro do slot de 30 px de Linha. */
+.quadrado {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  background: var(--cor, var(--tint-fill));
+  color: #ffffff;
+}
+
+/* ---------- Célula de perfil */
+.perfil {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label);
+  font-size: 22px;
+  font-weight: 600;
+}
+.perfilTextos {
+  display: grid;
+  min-width: 0;
+}
+.perfilNome {
+  font-size: 20px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.perfilDescricao {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Formulários dentro de uma célula */
+.pilha {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.form {
+  display: grid;
+  gap: 16px;
+}
+.campo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.rotulo {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--label-2);
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+}
+.nota {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.erro {
+  font-size: var(--fs-small);
+  color: var(--danger);
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* iOS dá largura própria aos campos de data e hora. */
+.entrada {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+}
+.grupo > legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.detalhes summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.passos {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  color: var(--label-2);
+  font-size: var(--fs-small);
+}

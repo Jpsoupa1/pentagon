@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { Botao } from "../ui/Botao";
-import f from "../shell/Form.module.css";
+import { Campo } from "../ui/Campo";
+import a from "./ajustes/Ajustes.module.css";
 
 export function FormAjustes({
   inicial,
@@ -46,54 +47,54 @@ export function FormAjustes({
   }
 
   return (
-    <form className={f.form} onSubmit={salvar}>
-      <div className={f.linha}>
-        <label className={f.campo}>
-          <span className={f.rotulo}>Início do semestre</span>
-          <input
+    <form className={a.form} onSubmit={salvar}>
+      <div className={a.grade}>
+        <label className={a.campo}>
+          <span className={a.rotulo}>Início do semestre</span>
+          <Campo
             type="date"
             name="inicio"
             defaultValue={inicial.periodoInicio ?? ""}
-            className={f.entrada}
+            className={a.entrada}
           />
         </label>
-        <label className={f.campo}>
-          <span className={f.rotulo}>Fim do semestre</span>
-          <input
+        <label className={a.campo}>
+          <span className={a.rotulo}>Fim do semestre</span>
+          <Campo
             type="date"
             name="fim"
             defaultValue={inicial.periodoFim ?? ""}
-            className={f.entrada}
+            className={a.entrada}
           />
         </label>
       </div>
-      <p style={{ fontSize: 13, color: "var(--text-2)" }}>
+      <p className={a.nota}>
         As aulas só aparecem entre o início e o fim do semestre. Sem datas, elas repetem sem fim.
       </p>
-      <label className={f.campo}>
-        <span className={f.rotulo}>Avisar quantos minutos antes das sessões de estudo</span>
-        <input
+      <label className={a.campo}>
+        <span className={a.rotulo}>Avisar quantos minutos antes das sessões de estudo</span>
+        <Campo
           type="number"
           name="aviso"
           min={0}
           max={1440}
           defaultValue={inicial.avisoMin}
-          className={`${f.entrada} mono`}
+          className={a.entrada}
         />
       </label>
-      <label className={f.campo}>
-        <span className={f.rotulo}>Cards por dia na sessão de flashcards</span>
-        <input
+      <label className={a.campo}>
+        <span className={a.rotulo}>Cards por dia na sessão de flashcards</span>
+        <Campo
           type="number"
           name="limiteCards"
           min={1}
           max={500}
           defaultValue={inicial.limiteCards}
-          className={`${f.entrada} mono`}
+          className={a.entrada}
         />
       </label>
       {msg && (
-        <p className={msg.ok ? undefined : f.erroGeral} role="status">
+        <p className={msg.ok ? undefined : a.erro} role="status">
           {msg.texto}
         </p>
       )}
