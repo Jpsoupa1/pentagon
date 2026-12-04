@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { PLANO_EXEMPLO } from "../tests/plano-exemplo";
 import { ESTADO_AMIGO, exigirBancoLocal } from "./sessao";
 
 // Meta Hoje, Dieta e Progresso, e o card da Meta na Home. O dia é o de hoje em São Paulo, escolhido
@@ -226,7 +227,8 @@ test.describe("o dono", () => {
       const hora = (hm: string) => `${Number(hm.slice(0, 2))}h${hm.slice(3, 5)}`;
       await expect(cartao).toContainText(`${t.letra} · ${t.nome}`);
       await expect(cartao).toContainText(`${hora(t.horario_inicio)} · ${t.exercicios} exerc`);
-      expect(hora(t.horario_inicio)).toBe("16h00");
+      // O horário é o da ficha importada (plano de exemplo), não o da Academia antiga.
+      expect(t.horario_inicio.slice(0, 5)).toBe(PLANO_EXEMPLO.horario_treino.inicio);
     } else {
       await expect(cartao).toContainText("Descanso");
       await expect(cartao).toContainText("Próximo:");
