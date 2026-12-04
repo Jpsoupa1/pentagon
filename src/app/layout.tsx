@@ -1,11 +1,11 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { GeistMono } from "geist/font/mono";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
 import { BloqueioDeZoom } from "@/components/shell/BloqueioDeZoom";
 import { CorDaBarra } from "@/components/shell/CorDaBarra";
-import { VIEWPORT } from "@/lib/viewport";
+import { viewportDoTema } from "@/lib/viewport";
 import { aparenciaDoUsuario } from "@/server/aparencia";
 
 // Inter variável cobre os pesos 400 a 800 do design; a Geist Mono fica só para trechos de código.
@@ -23,7 +23,12 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport = VIEWPORT;
+// Mesmo caminho do <html> (aparenciaDoUsuario é cache por requisição): o HTML já sai com o theme-color
+// do tema escolhido. O layout já lia a sessão, então nenhuma página deixa de ser estática por isso.
+export async function generateViewport(): Promise<Viewport> {
+  const { tema } = await aparenciaDoUsuario();
+  return viewportDoTema(tema);
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Os atributos vêm do servidor para a página já chegar com o tema certo, sem piscar.
