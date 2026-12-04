@@ -121,14 +121,18 @@ describe("ajustes: a coluna movimento_fundo ainda existe no banco", () => {
     expect(await coluna(idB)).toEqual([{ movimento_fundo: true }]);
   });
 
-  it("o outro usuário não lê nem muda o settings do dono", async () => {
+  it("o PATCH de B não toca a linha de A, nem na coluna fora do esquema", async () => {
     await obterAjustes(idA);
+    await obterAjustes(idB);
     await patch(idA, { corDestaque: "laranja", metaEstudoMin: 75 });
-    await patch(idB, { corDestaque: "grafite", metaEstudoMin: 30 });
+    await db().execute(sql`UPDATE settings SET movimento_fundo = false WHERE user_id = ${idA}`);
+    expect((await patch(idB, { corDestaque: "grafite", metaEstudoMin: 30 })).status).toBe(200);
     const a = await obterAjustes(idA);
-    expect([a.userId, a.corDestaque, a.metaEstudoMin]).toEqual([idA, "laranja", 75]);
+    expect([a.corDestaque, a.metaEstudoMin]).toEqual(["laranja", 75]);
+    expect(await coluna(idA)).toEqual([{ movimento_fundo: false }]);
     const b = await obterAjustes(idB);
-    expect(b.userId).toBe(idB);
+    expect([b.corDestaque, b.metaEstudoMin]).toEqual(["grafite", 30]);
+    expect(await coluna(idB)).toEqual([{ movimento_fundo: true }]);
   });
 });
 

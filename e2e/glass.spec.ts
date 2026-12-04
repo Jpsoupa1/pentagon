@@ -21,7 +21,7 @@ const TELAS = [
   { nome: "Estudos", caminho: "/estudos", pendente: false, comCartao: true },
   { nome: "Estágio", caminho: "/estagio", pendente: false, comCartao: false },
   { nome: "Lembretes", caminho: "/lembretes", pendente: false, comCartao: false },
-  { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: true },
+  { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
   { nome: "Meta", caminho: "/meta", pendente: false, comCartao: false },
   { nome: "Assistente", caminho: "/voz", pendente: true, comCartao: false },
 ];
