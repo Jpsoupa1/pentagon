@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Icone } from "@/components/shell/icones";
 import { Botao } from "@/components/ui/Botao";
 import { FolhaInferior } from "@/components/ui/FolhaInferior";
-import f from "@/components/shell/Form.module.css";
+import a from "./ajustes/Ajustes.module.css";
 import { contarPendentes, esvaziarFila, limparDadosLocais } from "@/lib/cliente/fila";
 
 /**
@@ -32,7 +32,7 @@ export function BotaoSair({ sair }: { sair: () => Promise<void> }) {
         <Icone nome="sair" tamanho={18} /> Sair
       </Botao>
       <FolhaInferior aberta={pendentes > 0} aoFechar={() => setPendentes(0)} titulo="Sair da conta">
-        <div className={f.form}>
+        <div className={a.form}>
           <p>
             {pendentes === 1
               ? "1 alteração ainda não foi enviada. Sair agora apaga essa alteração."

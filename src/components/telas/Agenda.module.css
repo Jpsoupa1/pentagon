@@ -1,356 +1,142 @@
+/* Agenda: faixa da semana, lista do dia e aulas da semana, tudo em células sólidas sobre --bg. */
 .agenda {
   display: grid;
   gap: 16px;
   min-width: 0;
 }
-.barra {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+.secao {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
-.nav {
-  display: inline-flex;
-  align-items: center;
+
+/* ---------- Faixa da semana (estilo Calendário) */
+.faixa {
+  display: grid;
   gap: 4px;
+  min-width: 0;
+  /* O deslize horizontal é da faixa; a rolagem vertical da página segue livre. */
+  touch-action: pan-y;
 }
-.navBotao,
-.navHoje {
+.navegacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.seta,
+.hojeLink {
   display: grid;
   place-items: center;
   min-width: var(--touch);
   min-height: var(--touch);
-  padding: 0 12px;
   border-radius: var(--r-pill);
-  background: var(--cell);
-  color: var(--ink);
+  color: var(--tint-txt);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 18px;
 }
-.navHoje {
-  font-size: var(--fs-small);
-}
-.filtro {
-  margin-left: auto;
-}
-.filtro select {
-  min-height: var(--touch);
-  padding: 0 14px;
-  border-radius: var(--r-pill);
-  background: var(--cell);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-weight: 600;
-}
-.vazio {
-  padding: 4px 4px 0;
-}
-.linkBotao {
-  min-height: var(--touch);
+.hojeLink {
   padding: 0 16px;
-  border-radius: var(--r-pill);
-  background: var(--cell);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* ---------- Semana */
-.semana {
-  --col-hora: 52px;
-  background: var(--cell);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  min-width: 0;
-}
-.cabecaSemana,
-.faixaInteira,
-.grade {
-  display: grid;
-  grid-template-columns: var(--col-hora) repeat(7, minmax(0, 1fr));
-}
-.cabecaSemana {
-  border-bottom: 1px solid var(--line-soft);
-}
-.cabecaDia {
-  display: grid;
-  justify-items: center;
-  padding: 10px 0 8px;
-}
-.diaNome {
-  font-size: var(--fs-label);
-  color: var(--muted);
-  font-weight: 500;
-}
-.diaNum {
   font-size: 17px;
-  font-weight: 500;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-}
-[data-hoje] .diaNum {
-  background: var(--destaque-forte);
-  color: #ffffff;
-  box-shadow: 0 6px 14px var(--destaque-sombra);
-}
-.faixaInteira {
-  min-height: 34px;
-  border-bottom: 1px solid var(--line);
-}
-.faixaRotulo {
-  display: grid;
-  place-items: center;
-  font-size: var(--fs-tiny);
-  color: var(--muted);
-}
-.faixaDia {
-  display: grid;
-  gap: 3px;
-  align-content: start;
-  padding: 4px 2px;
-  border-left: 1px solid var(--line-soft);
-  min-width: 0;
-}
-.pilula {
-  display: block;
-  padding: 3px 6px;
-  border-radius: 6px;
-  background: linear-gradient(var(--area-bg), var(--area-bg)), var(--vidro-solido);
-  color: var(--area-text);
-  font-size: var(--fs-tiny);
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-decoration: none;
 }
-.grade {
-  position: relative;
-  margin: 8px 0 12px;
-}
-.horas {
-  position: relative;
-}
-.horas span {
-  position: absolute;
-  right: 8px;
-  transform: translateY(-50%);
-  font-size: var(--fs-tiny);
-  color: var(--muted);
-}
-.horas span:first-child {
-  transform: none;
-}
-.coluna {
-  position: relative;
-  border-left: 1px solid var(--line-soft);
-  min-width: 0;
-}
-.linhaHora {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--line-soft);
-}
-.bloco {
-  position: absolute;
-  display: grid;
-  align-content: start;
-  gap: 1px;
-  padding: 5px 6px;
-  border-radius: var(--r-tile);
-  background: linear-gradient(var(--area-bg), var(--area-bg)), var(--vidro-solido);
-  color: var(--area-text);
-  overflow: hidden;
-  font-size: var(--fs-label);
-  line-height: 1.25;
-}
-.blocoTitulo {
-  font-weight: 650;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.blocoHora {
-  font-size: 10.5px;
-}
-.blocoDetalhe {
-  font-size: 10.5px;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.agora {
-  position: absolute;
-  left: -4px;
-  right: 0;
-  height: 2px;
-  background: var(--now-line);
-  z-index: 2;
-}
-.agora::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: -4px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--now-line);
-}
-
-@media (max-width: 767px) {
-  .semana {
-    --col-hora: 40px;
-  }
-  .bloco {
-    padding: 4px 3px;
-    font-size: 10.5px;
-  }
-  .blocoHora,
-  .blocoDetalhe {
-    display: none;
-  }
-}
-
-/* ---------- Dia */
-.diaVisao {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-.faixaDias {
+.dias {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  padding: 6px;
-  background: var(--cell);
-  border-radius: var(--r-lg);
 }
 .botaoDia {
   display: grid;
   justify-items: center;
   gap: 2px;
-  min-height: 64px;
-  padding: 6px 0;
+  min-height: 68px;
+  padding: 4px 0;
   border: 0;
-  border-radius: var(--r-md);
   background: transparent;
-  color: var(--text-2);
-  transition: transform var(--t-toque) var(--mola);
-}
-.botaoDia:active {
-  transform: scale(var(--escala-toque));
-}
-.botaoDia[aria-selected="true"] {
-  background: var(--destaque-forte);
-  color: #ffffff;
-  box-shadow: 0 6px 14px var(--destaque-sombra);
-}
-.botaoDia[aria-selected="true"] .diaNome,
-.botaoDia[aria-selected="true"] .diaNum {
-  color: #ffffff;
-}
-.botaoDia[aria-selected="true"] [data-area] {
-  background: #ffffff;
-}
-.botaoDia[data-hoje] .diaNum {
-  background: transparent;
-  box-shadow: none;
-}
-.pontos {
-  display: flex;
-  gap: 3px;
-  height: 6px;
-}
-.pontos span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--area);
-}
-.tempo {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-.tempoItem {
-  display: grid;
-  grid-template-columns: 50px 1fr;
-  gap: 12px;
-  align-items: start;
-}
-.tempoItem[data-passado] {
-  /* Esmaece sem baixar o contraste do texto (opacidade tiraria o 4,5:1). */
-  filter: saturate(0.6);
-}
-.tempoHora {
-  padding-top: 12px;
-  font-size: var(--fs-small);
-  color: var(--text-2);
-}
-.tempoCartao {
-  display: grid;
-  gap: 2px;
-  padding: 14px;
-  border-radius: var(--r-bloco);
-  background: linear-gradient(var(--area-bg), var(--area-bg)), var(--vidro-solido);
-  color: var(--area-text);
-  text-decoration: none;
-  min-width: 0;
-}
-.tempoCartao strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-.tempoCartao span {
-  font-size: var(--fs-small);
-}
-.tempoCartao .tempoDetalhe {
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-button.bloco,
-button.tempoCartao {
-  font-family: inherit;
-  text-align: left;
-  border: 0;
+  color: var(--label);
   cursor: pointer;
 }
-button.bloco:hover,
-button.tempoCartao:hover {
-  filter: brightness(0.97);
+.diaLetra {
+  font-size: var(--fs-small);
+  color: var(--label-2);
 }
-button.tempoCartao {
-  width: 100%;
+.diaNumero {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+}
+/* Hoje sem seleção: número em --tint-txt, sem círculo. */
+.botaoDia[data-hoje] .diaNumero {
+  color: var(--tint-txt);
+  font-weight: 600;
+}
+/* Selecionado: círculo cheio com o número branco (--tint-fill e --on-tint passam de 4,5:1). */
+.botaoDia[aria-current] .diaNumero {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font-weight: 600;
 }
 
-/* Estudo marcado para acontecer durante o estágio: selo discreto, sem cara de alerta. */
-.selo {
+/* ---------- Filtro por área (controle secundário) */
+.filtro {
   justify-self: start;
-  padding: 0 6px;
-  border: 1px solid currentColor;
-  border-radius: var(--r-pill);
-  font-size: 10.5px;
-  line-height: 1.5;
-  white-space: nowrap;
 }
-.tempoCartao .selo {
-  font-size: var(--fs-label);
+.filtro select {
+  min-height: var(--touch);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--label);
+  font-size: var(--fs-small);
+  font-weight: 600;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .botaoDia:active {
-    transition: none;
-    transform: none;
-  }
+/* ---------- Lista do dia: o LinhaAgenda da Home dentro de uma célula agrupada */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--margem);
+  overflow: hidden;
+  border-radius: var(--r-cartao);
+  background: var(--cell);
+}
+/* O fio de 0,5 px entre as linhas, como nas listas agrupadas. */
+.lista > li + li {
+  border-top: 0.5px solid var(--sep);
+}
+/* Horário em --font-num, na primeira coluna da linha. */
+.lista > li > span:first-child,
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.agora {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--area-text);
+}
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Aulas da semana: dia em --label-2, matéria em Body */
+.aulas {
+  padding: 0;
+}
+.aula {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px var(--margem);
+  font-size: 17px;
+}
+.aulas > li > .aulaDia {
+  font-family: inherit;
+  color: var(--label-2);
 }

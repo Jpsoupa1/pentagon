@@ -715,8 +715,6 @@ export const settings = pgTable(
       .notNull()
       .default(sql`ARRAY['aulas','provas','estudos','estagio','pessoal']::area_id[]`),
     tema: text("tema").notNull().default("auto"),
-    /** Sem uso desde o Pentagon Glass; a coluna sai do banco no plano 2 (migrations rodam antes do código novo). */
-    movimentoFundo: boolean("movimento_fundo").notNull().default(true),
     corDestaque: text("cor_destaque").notNull().default("azul"),
     /** Minutos de estudo que fecham o eixo Estudos do pentágono no dia. */
     metaEstudoMin: smallint("meta_estudo_min").notNull().default(120),

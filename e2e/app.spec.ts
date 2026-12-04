@@ -25,6 +25,30 @@ const PAGINAS = [
   "/ajustes",
 ];
 
+/** A lista do dia escolhido na Agenda: cada linha com a área do ponto e o texto. */
+const linhasDoDia = (page: Page) =>
+  page.getByRole("region", { name: "Lista do dia" }).locator("li");
+
+/** Visita a semana pelo primeiro dia e lê a lista de cada um dos sete dias, tocando na faixa. */
+async function itensDaSemana(page: Page, segunda: string) {
+  await page.goto(`/agenda?dia=${segunda}`);
+  const botoes = page.getByRole("group", { name: "Dias da semana" }).getByRole("button");
+  const itens: { area: string | null; texto: string }[] = [];
+  for (let i = 0; i < 7; i++) {
+    await botoes.nth(i).click();
+    await expect(botoes.nth(i)).toHaveAttribute("aria-current", "true");
+    itens.push(
+      ...(await linhasDoDia(page).evaluateAll((lis) =>
+        lis.map((li) => ({
+          area: li.querySelector("[data-area]")?.getAttribute("data-area") ?? null,
+          texto: li.textContent ?? "",
+        })),
+      )),
+    );
+  }
+  return itens;
+}
+
 async function semRolagemLateral(page: Page, largura: number) {
   const larguraDoc = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(larguraDoc).toBeLessThanOrEqual(largura);
@@ -139,12 +163,17 @@ test("cria compromisso semanal pelo Novo item e ele aparece na Agenda", async ({
   await expect(folha).toBeHidden();
   // Salvar dispara router.refresh() em Hoje; no WebKit ele pode atropelar a próxima navegação.
   await page.waitForLoadState("networkidle");
+  // Repete em dias úteis a partir de hoje: se hoje é fim de semana, o primeiro é na segunda.
+  let dia = hojeEmSaoPaulo();
+  while ([0, 6].includes(new Date(`${dia}T12:00:00Z`).getUTCDay())) {
+    dia = new Date(new Date(`${dia}T12:00:00Z`).getTime() + 86_400_000).toISOString().slice(0, 10);
+  }
   await expect(async () => {
-    await page.goto("/agenda");
+    await page.goto(`/agenda?dia=${dia}`);
   }).toPass({ timeout: 15_000 });
-  await expect(
-    page.locator('[data-area="pessoal"]').filter({ hasText: "Natação" }).first(),
-  ).toBeVisible();
+  const linha = linhasDoDia(page).filter({ hasText: "Natação" }).first();
+  await expect(linha).toBeVisible();
+  await expect(linha.locator('[data-area="pessoal"]')).toBeVisible();
 });
 
 test("valida a entrada na API", async ({ request }) => {
@@ -243,41 +272,30 @@ test("cria lembrete online", async ({ page }, info) => {
 test.describe("etapa 2: trilha, avisos e calendário", () => {
   test("sessões aparecem na Agenda com a cor de Estudos", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/agenda?semana=2026-10-19");
-    await expect(
-      page.locator('[data-area="estudos"]').filter({ hasText: "Aula:" }).first(),
-    ).toBeVisible();
-    await expect(
-      page.locator('[data-area="estudos"]').filter({ hasText: "14:00–15:30" }).first(),
-    ).toBeVisible();
+    const itens = await itensDaSemana(page, "2026-10-19");
+    const estudos = itens.filter((i) => i.area === "estudos");
+    expect(estudos.some((i) => i.texto.includes("Aula:"))).toBe(true);
+    expect(estudos.some((i) => i.texto.includes("14:00 – 15:30"))).toBe(true);
   });
 
   test("Agenda mostra manhã no estágio, prática à tarde e Ciber e SecOps de segunda a sexta", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/agenda?semana=2026-11-09");
-    const manha = page
-      .locator('[data-area="estudos"]')
-      .filter({ hasText: "Aula: Drain, cordon e atualização do sistema dos nós" });
-    await expect(manha).toBeVisible();
-    await expect(manha).toContainText("08:00–09:30");
-    await expect(manha.getByText("no estágio")).toBeVisible();
-    await expect(
-      page.locator('[data-area="estudos"]').filter({ hasText: "Prática do tema da manhã" }),
-    ).toHaveCount(4);
-    await expect(
-      page.locator('[data-area="estudos"]').filter({ hasText: "Reposição do que atrasou" }),
-    ).toContainText("14:00–15:30");
-    const ciber = page.locator('[data-area="estudos"]').filter({ hasText: "Ciber e SecOps" });
-    await expect(ciber).toHaveCount(5);
-    await expect(ciber.first()).toContainText("17:30–18:40");
-    await expect(
-      page.locator('[data-area="estudos"]').filter({ hasText: "Segurança e SecOps" }),
-    ).toHaveCount(0);
-    await expect(
-      page.locator('[data-area="estudos"]').filter({ hasText: "Revisão da semana: Cluster" }),
-    ).toContainText("08:00–09:30");
+    const itens = await itensDaSemana(page, "2026-11-09");
+    const estudos = itens.filter((i) => i.area === "estudos");
+    const com = (trecho: string) => estudos.filter((i) => i.texto.includes(trecho));
+    const manha = com("Aula: Drain, cordon e atualização do sistema dos nós");
+    expect(manha).toHaveLength(1);
+    expect(manha[0].texto).toContain("08:00 – 09:30");
+    expect(manha[0].texto).toContain("no estágio");
+    expect(com("Prática do tema da manhã")).toHaveLength(4);
+    expect(com("Reposição do que atrasou")[0].texto).toContain("14:00 – 15:30");
+    const ciber = com("Ciber e SecOps");
+    expect(ciber).toHaveLength(5);
+    expect(ciber[0].texto).toContain("17:30 – 18:40");
+    expect(com("Segurança e SecOps")).toHaveLength(0);
+    expect(com("Revisão da semana: Cluster")[0].texto).toContain("08:00 – 09:30");
   });
 
   test("Ajustes mostra os blocos de estudo do plano, com fim de semana desligado", async ({
@@ -317,15 +335,14 @@ test.describe("etapa 2: trilha, avisos e calendário", () => {
       page,
     }) => {
       await page.setViewportSize({ width: t.largura, height: t.altura });
-      await page.goto("/agenda?semana=2026-10-26");
-      await page.getByRole("radio", { name: "Dia" }).click();
-      const dias = page.getByRole("tablist", { name: "Dias da semana" });
-
-      await dias.getByRole("tab", { name: /Ter\s*27/ }).click();
-      const terca = page.locator("ol > li").filter({ visible: true });
-      const horarios = await terca.evaluateAll((itens) =>
-        itens.map((li) => li.querySelector("strong")?.textContent + " " + li.textContent),
+      await page.goto("/agenda?dia=2026-10-27");
+      const dias = page.getByRole("group", { name: "Dias da semana" });
+      await expect(dias.getByRole("button", { name: /Terça, 27 de outubro/ })).toHaveAttribute(
+        "aria-current",
+        "true",
       );
+      const terca = linhasDoDia(page);
+      const horarios = await terca.evaluateAll((itens) => itens.map((li) => li.textContent ?? ""));
       const ordem = ["14:00", "16:00", "17:30", "19:10"].map((h) =>
         horarios.findIndex((x) => x.includes(`${h} –`)),
       );
@@ -333,7 +350,7 @@ test.describe("etapa 2: trilha, avisos e calendário", () => {
         ordem.every((i, k) => i >= 0 && (k === 0 || i > ordem[k - 1])),
         horarios.join("\n"),
       ).toBe(true);
-      await expect(terca.nth(ordem[0])).toHaveAttribute("data-area", "estudos");
+      await expect(terca.nth(ordem[0]).locator('[data-area="estudos"]')).toBeVisible();
       await expect(terca.nth(ordem[1])).toContainText("Academia");
       await expect(terca.nth(ordem[2])).toContainText("Ciber e SecOps");
       await expect(terca.nth(ordem[2])).toContainText("17:30 – 18:40");
@@ -341,13 +358,13 @@ test.describe("etapa 2: trilha, avisos e calendário", () => {
       await expect(terca.nth(ordem[3])).toContainText("Análise e Projeto de Sistemas");
       await page.screenshot({ path: `test-results/telas/terca-${t.nome}.png`, fullPage: true });
 
-      await dias.getByRole("tab", { name: /Sáb\s*31/ }).click();
-      const sabado = page.locator("ol > li").filter({ visible: true });
+      await dias.getByRole("button", { name: /Sábado, 31 de outubro/ }).click();
+      const sabado = linhasDoDia(page);
       await expect(sabado.filter({ hasText: "Ciber e SecOps" })).toHaveCount(0);
       await expect(sabado.filter({ hasText: "Segurança e SecOps" })).toHaveCount(0);
       const tarde = await sabado.evaluateAll((itens) =>
         itens
-          .filter((li) => li.getAttribute("data-area") === "estudos")
+          .filter((li) => li.querySelector("[data-area]")?.getAttribute("data-area") === "estudos")
           .map((li) => li.querySelector("span")?.textContent ?? "")
           .filter((h) => h >= "12:00"),
       );
@@ -555,11 +572,8 @@ test.describe("etapa 3: rotina pessoal", () => {
 
   test("muda a academia só num dia pela Agenda", async ({ page, request }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/agenda?semana=2026-10-19");
-    await page
-      .getByRole("button", { name: /Academia/ })
-      .nth(2)
-      .click();
+    await page.goto("/agenda?dia=2026-10-21");
+    await page.getByRole("button", { name: /Academia/ }).click();
     const folha = page.getByRole("dialog", { name: "Academia" });
     await folha.getByRole("button", { name: "Mudar horário" }).click();
     await folha.getByLabel("Início").fill("06:00");
@@ -614,6 +628,54 @@ test.describe("etapa 3: rotina pessoal", () => {
     expect(c.concluido).toBe(false);
     expect(new Date(c.quando).getTime()).toBeGreaterThan(Date.now());
     await request.delete(`/api/lembretes/${id}`);
+  });
+
+  test("lembretes ficam no grupo do horário e a tela avisa do iPhone", async ({
+    page,
+    request,
+  }, info) => {
+    const texto = `Grupo da tarde (${info.project.name} ${Date.now()})`;
+    const r = await request.post("/api/lembretes", {
+      data: { texto, data: "2099-01-05", hora: "17:59", repetir: "nunca" },
+    });
+    const { id } = await r.json();
+    await page.goto("/lembretes");
+    const tarde = page.getByRole("region", { name: "Tarde", exact: true });
+    await expect(tarde.getByText(texto)).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Manhã", exact: true }).getByText(texto),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText("No iPhone, as notificações só chegam com o Pentagon na Tela de Início"),
+    ).toBeVisible();
+    await request.delete(`/api/lembretes/${id}`);
+  });
+
+  test("Provas: o controle Próximas, Feitas e Notas troca a lista", async ({ page, request }) => {
+    const p = await request.post("/api/avaliacoes", {
+      data: {
+        tipo: "prova",
+        titulo: "Prova com nota do e2e",
+        data: "2099-01-05",
+        hora: "19:10",
+        nota: 7,
+      },
+    });
+    const { id } = await p.json();
+    await page.goto("/provas");
+    const abas = page.getByRole("navigation", { name: "Provas" });
+    await expect(abas.getByRole("link", { name: "Próximas" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await abas.getByRole("link", { name: "Notas" }).click();
+    await expect(page).toHaveURL(/aba=notas/);
+    await expect(
+      page
+        .getByRole("region", { name: "Com nota", exact: true })
+        .getByText("Prova com nota do e2e"),
+    ).toBeVisible();
+    await request.delete(`/api/avaliacoes/${id}`);
   });
 });
 

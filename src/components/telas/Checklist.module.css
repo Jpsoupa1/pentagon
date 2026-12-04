@@ -1,0 +1,22 @@
+/* Preparação da prova: itens numa lista agrupada, um check circular por linha. */
+.linha {
+  position: relative;
+  padding: 0 var(--margem);
+}
+/* O fio de 0,5 px começa no texto: 16 de recuo, 26 do check e 12 de respiro. */
+.linha + .linha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 54px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.linha label {
+  min-height: 52px;
+}
+.vazio {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}

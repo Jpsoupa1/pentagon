@@ -6,6 +6,7 @@ import { enviar } from "@/lib/cliente/api";
 import { useRelogio } from "@/lib/cliente/hooks";
 import { duracaoTexto } from "@/lib/tempo";
 import { Botao } from "../ui/Botao";
+import { Celula } from "../ui/Lista";
 import s from "./SessaoHoje.module.css";
 
 export type SessaoHojeCliente = {
@@ -47,7 +48,7 @@ function assinar(avisar: () => void) {
 }
 
 /**
- * Cartão verde da sessão do dia: Começar marca o início (neste aparelho), Concluir grava no banco.
+ * Célula da sessão do dia: Começar marca o início (neste aparelho), Concluir grava no banco.
  * `extra` traz as ações próprias da sessão (roteiro da revisão de sexta, anotar erro na prática).
  */
 export function SessaoHoje({
@@ -71,13 +72,13 @@ export function SessaoHoje({
 
   if (!sessao) {
     return (
-      <section className={s.cartao} aria-labelledby="sessao-hoje">
+      <Celula className={s.celula} data-area="estudos" aria-labelledby="sessao-hoje">
         <span className={s.rotulo}>Sessão de hoje</span>
         <h2 id="sessao-hoje" className={s.titulo}>
           Sem sessão hoje.
         </h2>
         <p className={s.meta}>Aproveite para descansar ou adiantar a revisão.</p>
-      </section>
+      </Celula>
     );
   }
 
@@ -98,7 +99,7 @@ export function SessaoHoje({
   const decorrido = inicio ? Math.max(0, Math.floor((agora - inicio) / 60_000)) : 0;
 
   return (
-    <section className={s.cartao} aria-labelledby="sessao-hoje">
+    <Celula className={s.celula} data-area="estudos" aria-labelledby="sessao-hoje">
       <div className={s.topo}>
         <span className={s.rotulo}>{sessao.rotulo}</span>
         <span className={`${s.chip} mono`}>{duracaoTexto(sessao.minutos)}</span>
@@ -110,7 +111,7 @@ export function SessaoHoje({
       {sessao.feita ? (
         <div className={s.acoes}>
           <span className={s.feita}>Sessão feita</span>
-          <Botao variante="claro" pequeno onClick={() => marcar(false)} disabled={ocupado}>
+          <Botao variante="secundario" pequeno onClick={() => marcar(false)} disabled={ocupado}>
             Desfazer
           </Botao>
           {extra}
@@ -120,27 +121,22 @@ export function SessaoHoje({
           <span className={`${s.meta} mono`} role="timer">
             em andamento há {duracaoTexto(decorrido)}
           </span>
-          <Botao
-            variante="claro"
-            className={s.concluir}
-            onClick={() => marcar(true)}
-            disabled={ocupado}
-          >
+          <Botao className={s.acao} onClick={() => marcar(true)} disabled={ocupado}>
             Concluir
           </Botao>
           {extra}
         </div>
       ) : (
         <div className={s.acoes}>
-          <Botao variante="claro" className={s.concluir} onClick={comecar}>
+          <Botao className={s.acao} onClick={comecar}>
             Começar
           </Botao>
-          <Botao variante="claro" onClick={() => marcar(true)} disabled={ocupado}>
+          <Botao variante="secundario" onClick={() => marcar(true)} disabled={ocupado}>
             Já fiz
           </Botao>
           {extra}
         </div>
       )}
-    </section>
+    </Celula>
   );
 }

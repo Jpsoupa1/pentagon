@@ -1,0 +1,77 @@
+/* Linha de prova: bloco de data (dia da semana e número), título com detalhe e contagem ou nota à direita. */
+.linha {
+  position: relative;
+}
+/* O fio de 0,5 px começa no texto: 16 de recuo, 44 do bloco e 14 de respiro. */
+.linha + .linha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 74px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.corpo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px var(--margem);
+  color: var(--label);
+  text-decoration: none;
+}
+.corpo:active {
+  background: var(--sel);
+}
+.corpo[aria-current="page"] {
+  background: var(--sel);
+}
+/* Sobre a pílula --sel o dia da semana, o detalhe e a contagem (último filho) ficam abaixo de 4,5:1: na linha aberta vão para --label. */
+.corpo[aria-current="page"] .diaSemana,
+.corpo[aria-current="page"] .detalhe,
+.corpo[aria-current="page"] > span:last-child {
+  color: var(--label);
+}
+.data {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: 44px;
+  line-height: 1.1;
+}
+.diaSemana {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--provas-txt);
+}
+.dia {
+  font-family: var(--font-num);
+  font-size: 20px;
+  font-weight: 700;
+}
+.texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.titulo {
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detalhe {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nota {
+  flex: none;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 600;
+}

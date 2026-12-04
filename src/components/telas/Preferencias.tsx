@@ -4,10 +4,13 @@ import { useId, useState, type CSSProperties } from "react";
 import { enviar } from "@/lib/cliente/api";
 import type { Destaque, Tema } from "@/lib/aparencia";
 import { aplicarCorDaBarra } from "@/lib/cliente/cor-da-barra";
-import { Icone } from "../shell/icones";
-import { Cartao } from "../ui/Cartao";
+import type { NomeIcone } from "../shell/icones";
+import { Campo } from "../ui/Campo";
 import { ControleSegmentado } from "../ui/ControleSegmentado";
 import { Interruptor } from "../ui/Interruptor";
+import { Celula, Linha, ListaAgrupada } from "../ui/Lista";
+import { IconeAjuste } from "./ajustes/IconeAjuste";
+import { SecaoAjustes } from "./ajustes/SecaoAjustes";
 import s from "./Preferencias.module.css";
 
 export type PreferenciasIniciais = {
@@ -32,7 +35,7 @@ const CORES: { valor: Destaque; rotulo: string; amostra: string }[] = [
   { valor: "azul", rotulo: "Azul", amostra: "var(--aulas)" },
   { valor: "verde", rotulo: "Verde", amostra: "var(--meta)" },
   { valor: "laranja", rotulo: "Laranja", amostra: "var(--lembretes)" },
-  { valor: "grafite", rotulo: "Grafite", amostra: "var(--label, var(--ink))" },
+  { valor: "grafite", rotulo: "Grafite", amostra: "var(--label)" },
 ];
 
 const META_MIN = 15;
@@ -91,47 +94,34 @@ export function Preferencias({ inicial }: { inicial: PreferenciasIniciais }) {
     if (!(await mudar("metaEstudoMin", n))) setMetaTexto(String(valores.metaEstudoMin));
   }
 
-  const linha = (
-    chave: ChaveInterruptor,
-    rotulo: string,
-    icone: Parameters<typeof Icone>[0]["nome"],
-    cor: string,
-  ) => (
-    <div className={s.linha}>
-      <span className={s.icone} style={{ "--cor": cor } as CSSProperties} aria-hidden>
-        <Icone nome={icone} tamanho={18} />
-      </span>
-      <span className={s.rotulo} id={`pref-${chave}`}>
-        {rotulo}
-      </span>
-      <Interruptor
-        ligado={valores[chave]}
-        aoMudar={(v) => mudar(chave, v)}
-        aria-labelledby={`pref-${chave}`}
-      />
-    </div>
+  const linha = (chave: ChaveInterruptor, rotulo: string, icone: NomeIcone, cor: string) => (
+    <Linha
+      icone={<IconeAjuste nome={icone} cor={cor} />}
+      titulo={<span id={`pref-${chave}`}>{rotulo}</span>}
+      fim={
+        <Interruptor
+          ligado={valores[chave]}
+          aoMudar={(v) => mudar(chave, v)}
+          aria-labelledby={`pref-${chave}`}
+        />
+      }
+    />
   );
 
   return (
     <div className={s.pilha}>
-      <section className={s.grupo} aria-labelledby="pref-aparencia">
-        <h2 className={s.titulo} id="pref-aparencia">
-          Aparência
-        </h2>
-        <div className={s.segmentado}>
+      <SecaoAjustes id="pref-aparencia" titulo="Aparência">
+        <Celula className={s.aparencia}>
           <ControleSegmentado
             rotulo="Tema"
+            variante="secundario"
             valor={valores.tema}
             aoMudar={(t) => mudar("tema", t)}
             opcoes={TEMAS}
           />
-        </div>
-        <Cartao className={s.linhas}>
-          <div className={s.linha}>
-            <span className={s.icone} aria-hidden>
-              <Icone nome="agenda" tamanho={18} />
-            </span>
-            <span className={s.rotulo} id="pref-cor">
+          <div className={s.linhaCor}>
+            <IconeAjuste nome="agenda" cor="var(--aulas)" />
+            <span className={s.rotuloCor} id="pref-cor">
               Cor de destaque
             </span>
             <div className={s.cores} role="radiogroup" aria-labelledby="pref-cor">
@@ -151,69 +141,53 @@ export function Preferencias({ inicial }: { inicial: PreferenciasIniciais }) {
               ))}
             </div>
           </div>
-        </Cartao>
-      </section>
+        </Celula>
+      </SecaoAjustes>
 
-      <section className={s.grupo} aria-labelledby="pref-estudo">
-        <h2 className={s.titulo} id="pref-estudo">
-          Estudos
-        </h2>
-        <Cartao className={s.linhas}>
-          <div className={s.linha}>
-            <span
-              className={s.icone}
-              style={{ "--cor": "var(--estudos-forte)" } as CSSProperties}
-              aria-hidden
-            >
-              <Icone nome="timer" tamanho={18} />
-            </span>
-            <label className={s.rotulo} htmlFor={idMeta}>
-              Meta de estudo diária
-              <span className={s.ajuda}>
-                Em minutos, de {META_MIN} a {META_MAX}
-              </span>
-            </label>
-            <input
-              id={idMeta}
-              className={s.campoMeta}
-              type="number"
-              inputMode="numeric"
-              min={META_MIN}
-              max={META_MAX}
-              step={1}
-              value={metaTexto}
-              onChange={(e) => setMetaTexto(e.target.value)}
-              onBlur={salvarMeta}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-            />
-          </div>
-        </Cartao>
-      </section>
+      <SecaoAjustes id="pref-estudo" titulo="Estudos">
+        <ListaAgrupada>
+          <Linha
+            icone={<IconeAjuste nome="timer" cor="var(--estudos)" />}
+            titulo={<label htmlFor={idMeta}>Meta de estudo diária</label>}
+            subtitulo={`Em minutos, de ${META_MIN} a ${META_MAX}`}
+            fim={
+              <Campo
+                linha
+                id={idMeta}
+                className={s.campoMeta}
+                type="number"
+                inputMode="numeric"
+                min={META_MIN}
+                max={META_MAX}
+                step={1}
+                value={metaTexto}
+                onChange={(e) => setMetaTexto(e.target.value)}
+                onBlur={salvarMeta}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+              />
+            }
+          />
+        </ListaAgrupada>
+      </SecaoAjustes>
 
-      <section className={s.grupo} aria-labelledby="pref-notificacoes">
-        <h2 className={s.titulo} id="pref-notificacoes">
-          Notificações
-        </h2>
-        <Cartao className={s.linhas}>
+      <SecaoAjustes id="pref-notificacoes" titulo="Notificações">
+        <ListaAgrupada>
           {linha("notifMeta", "Refeições e treino", "lembretes", "var(--lembretes)")}
           {linha("notifProvas3d", "Provas 3 dias antes", "provas", "var(--provas)")}
-          {linha("silencioAula", "Silêncio durante a aula", "aulas", "var(--faint)")}
-        </Cartao>
-      </section>
+          {linha("silencioAula", "Silêncio durante a aula", "aulas", "var(--cinza-icone)")}
+        </ListaAgrupada>
+      </SecaoAjustes>
 
-      <section className={s.grupo} aria-labelledby="pref-assistente">
-        <h2 className={s.titulo} id="pref-assistente">
-          Assistente
-        </h2>
-        <Cartao className={s.linhas}>
+      <SecaoAjustes id="pref-assistente" titulo="Assistente">
+        <ListaAgrupada>
           {linha("assistenteAtalho", "Atalho na tela bloqueada", "microfone", "var(--aulas)")}
           {linha("assistenteMostrarFeito", "Mostrar o que foi feito", "check", "var(--meta)")}
-        </Cartao>
-      </section>
+        </ListaAgrupada>
+      </SecaoAjustes>
       {erro && (
-        <p className={`${s.estado} ${s.erro}`} role="alert">
+        <p className={s.erro} role="alert">
           {erro}
         </p>
       )}

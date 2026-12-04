@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { ESTADO_AMIGO } from "./sessao";
 import { semDesfoqueNoWebKit } from "./webkit";
 
 // Pentagon Glass: vidro só na camada de navegação, tokens por tema e destaque, movimento e
@@ -10,13 +12,71 @@ test.beforeEach(async ({ page, browserName }) => {
 
 const CELULAR = { width: 390, height: 844 };
 
-// `pendente`: tela que ainda usa <Vidro> ou vidro-* em conteúdo. Home e Meta já saíram do vidro
-// (ondas 3 e 4), então nenhuma está pendente.
+// `pendente`: tela que ainda usa <Vidro> ou vidro-* em conteúdo. O Assistente (/voz)
+// só sai do vidro na T-025, com o PR #31 dentro; as outras telas já estão no visual novo.
+// `foraDoPlano`: para a conta do dono o /estudos redireciona para /plano (que ainda usa Cartao);
+// a checagem de Cartao entra com a conta fora do OWNER_EMAILS, que vê a tela de Estudos de verdade.
+// `comCartao`: tela que ainda monta parte do conteúdo com `Cartao` (célula sólida do plano 1).
 const TELAS = [
-  { nome: "Hoje", caminho: "/", pendente: false },
-  { nome: "Agenda", caminho: "/agenda", pendente: false },
-  { nome: "Meta", caminho: "/meta", pendente: false },
+  { nome: "Hoje", caminho: "/", pendente: false, comCartao: false },
+  { nome: "Agenda", caminho: "/agenda", pendente: false, comCartao: false },
+  { nome: "Provas", caminho: "/provas", pendente: false, comCartao: false },
+  { nome: "Estudos", caminho: "/estudos", pendente: false, comCartao: false, foraDoPlano: true },
+  { nome: "Estágio", caminho: "/estagio", pendente: false, comCartao: false },
+  { nome: "Lembretes", caminho: "/lembretes", pendente: false, comCartao: false },
+  { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
+  { nome: "Meta", caminho: "/meta", pendente: false, comCartao: false },
+  { nome: "Assistente", caminho: "/voz", pendente: false, comCartao: false },
 ];
+
+/** O Assistente é rota própria, fora da navegação do app: espera o título em vez da barra. */
+async function esperarTela(page: Page, tela: (typeof TELAS)[number]) {
+  if (tela.caminho === "/voz") {
+    await expect(page.getByRole("main")).toBeVisible();
+    return;
+  }
+  await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
+}
+
+// Classes de ui.module.css: o Turbopack as publica como `<hash>_<nome>`, com o mesmo hash para o
+// arquivo todo. Dá para achar o hash do módulo e, com ele, o `Cartao` antigo (`cartao*`) no DOM.
+const CLASSES_DO_UI = [
+  ...new Set(
+    [...readFileSync("src/components/ui/ui.module.css", "utf8").matchAll(/^\.([A-Za-z]\w*)/gm)].map(
+      (m) => m[1],
+    ),
+  ),
+];
+const CLASSES_DE_CARTAO = CLASSES_DO_UI.filter((n) => n.toLowerCase().includes("cartao"));
+
+/** Elementos de conteúdo (dentro de main) com classe `cartao*` do ui.module.css. */
+async function cartoesAntigos(page: Page) {
+  return page.evaluate(
+    ([todas, cartoes]) => {
+      const seletores = [...document.styleSheets].flatMap((folha) =>
+        [...folha.cssRules].map((r) => (r as CSSStyleRule).selectorText ?? ""),
+      );
+      // O hash do módulo é o prefixo que aparece junto com (quase) todas as classes do ui.module.css.
+      const porPrefixo = new Map<string, Set<string>>();
+      for (const seletor of seletores) {
+        for (const [, prefixo, nome] of seletor.matchAll(/\.([\w-]+?)_([A-Za-z]\w*)/g)) {
+          if (todas.includes(nome))
+            porPrefixo.set(prefixo, (porPrefixo.get(prefixo) ?? new Set()).add(nome));
+        }
+      }
+      const prefixo = [...porPrefixo].find(
+        ([, nomes]) => cartoes.every((c) => nomes.has(c)) && nomes.size >= todas.length * 0.8,
+      )?.[0];
+      if (!prefixo) return { prefixo: null, achados: [] as string[] };
+      const classes = new Set(cartoes.map((c) => `${prefixo}_${c}`));
+      const achados = [...document.querySelectorAll("main *")]
+        .filter((el) => [...el.classList].some((c) => classes.has(c)))
+        .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+      return { prefixo, achados };
+    },
+    [CLASSES_DO_UI, CLASSES_DE_CARTAO] as const,
+  );
+}
 
 /** Quem pode ter backdrop-filter: navegação, topo, controle segmentado e sheet. */
 const PERMITIDO =
@@ -36,19 +96,19 @@ async function comDesfoqueForaDaNavegacao(page: Page) {
 
 for (const tela of TELAS) {
   test(`Vidro: ${tela.nome} só tem backdrop-filter na navegação`, async ({ page, browserName }) => {
-    test.fixme(tela.pendente, "Home e Meta saem do vidro na onda 3");
+    test.fixme(tela.pendente, "O Assistente sai do vidro na T-025");
     test.skip(browserName === "webkit", "o WebKit do teste zera o backdrop-filter");
     await page.setViewportSize(CELULAR);
     await page.goto(tela.caminho);
-    await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
+    await esperarTela(page, tela);
     expect(await comDesfoqueForaDaNavegacao(page)).toEqual([]);
   });
 
   test(`Vidro: ${tela.nome} sem fundo vivo nem classe vidro- em conteúdo`, async ({ page }) => {
-    test.fixme(tela.pendente, "Home e Meta saem do vidro na onda 3");
+    test.fixme(tela.pendente, "O Assistente sai do vidro na T-025");
     await page.setViewportSize(CELULAR);
     await page.goto(tela.caminho);
-    await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
+    await esperarTela(page, tela);
     const achados = await page.evaluate(() => {
       const classes = (el: Element) => (typeof el.className === "string" ? el.className : "");
       const antigos = [...document.querySelectorAll("main *")].filter((el) =>
@@ -61,7 +121,39 @@ for (const tela of TELAS) {
     });
     expect(achados).toEqual({ antigos: 0, fundoVivo: 0 });
   });
+
+  test(`Vidro: ${tela.nome} sem Cartao antigo em conteúdo`, async ({ browser, page: padrao }) => {
+    test.fixme(tela.pendente, "O Assistente sai do vidro na T-025");
+    test.fixme(
+      tela.comCartao,
+      "Ainda monta parte do conteúdo com Cartao; ver o relatório da T-024",
+    );
+    const contexto = tela.foraDoPlano
+      ? await browser.newContext({ storageState: ESTADO_AMIGO, locale: "pt-BR" })
+      : null;
+    try {
+      const page = contexto ? await contexto.newPage() : padrao;
+      await page.setViewportSize(CELULAR);
+      await page.goto(tela.caminho);
+      if (contexto) await expect(page).toHaveURL(/\/estudos$/);
+      await esperarTela(page, tela);
+      expect((await cartoesAntigos(page)).achados).toEqual([]);
+    } finally {
+      await contexto?.close();
+    }
+  });
 }
+
+test("Vidro: o detector de Cartao antigo acha o Cartao numa tela que ainda o usa", async ({
+  page,
+}) => {
+  // Sem este teste, uma mudança no nome das classes deixaria a checagem acima sempre verde.
+  await page.setViewportSize(CELULAR);
+  await page.goto("/areas");
+  const { prefixo, achados } = await cartoesAntigos(page);
+  expect(prefixo).not.toBeNull();
+  expect(achados.length).toBeGreaterThan(0);
+});
 
 test("Vidro: a barra de abas e o microfone usam o material novo", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "o WebKit do teste zera o backdrop-filter");
@@ -88,6 +180,12 @@ test.describe("Tokens", () => {
     page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--tint").trim(),
     );
+  // O navegador devolve a custom property como foi escrita (#000) ou já normalizada (#000000):
+  // compara as duas na forma de seis dígitos e minúsculas, sem aceitar nenhuma outra cor.
+  const hexCompleto = (cor: string) =>
+    /^#[0-9a-f]{3}$/i.test(cor)
+      ? `#${[...cor.slice(1)].map((c) => c + c).join("")}`.toLowerCase()
+      : cor.toLowerCase();
 
   test("Tokens: fundo e texto de cada tema são os do pedido", async ({ page }) => {
     await page.goto("/agenda");
@@ -130,7 +228,7 @@ test.describe("Tokens", () => {
         // O grafite aponta para --label: o valor lido é o próprio texto do tema.
         const alvo =
           valores[i] === "var(--label)" ? (tema === "claro" ? "#000" : "#fff") : valores[i];
-        expect(valor, `${destaque} no ${tema}`).toBe(alvo);
+        expect(hexCompleto(valor), `${destaque} no ${tema}`).toBe(hexCompleto(alvo));
       }
     }
   });

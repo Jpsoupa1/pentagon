@@ -1,0 +1,49 @@
+.topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titulo {
+  font-size: 17px;
+  font-weight: 600;
+}
+.total {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.barras {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.dia {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+/* Trilha de 6 px de largura; a parte preenchida cresce de baixo para cima. */
+.trilha {
+  display: flex;
+  align-items: flex-end;
+  width: 6px;
+  height: 72px;
+  border-radius: 3px;
+  background: var(--fill);
+}
+.preenchida {
+  width: 100%;
+  height: calc(var(--altura) * 100%);
+  border-radius: 3px;
+  background: var(--estudos);
+}
+.letra {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--label-2);
+}

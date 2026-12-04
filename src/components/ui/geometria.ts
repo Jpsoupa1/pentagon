@@ -5,6 +5,3 @@ export function verticesPentagono(cx: number, cy: number, r: number): [number, n
     return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
   });
 }
-
-export const pontos = (v: [number, number][]) =>
-  v.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");

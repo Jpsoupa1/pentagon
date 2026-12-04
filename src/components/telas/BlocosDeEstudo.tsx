@@ -12,7 +12,8 @@ import {
   type BlocosPlanoAjustes,
 } from "@/lib/plano";
 import { Botao } from "../ui/Botao";
-import f from "../shell/Form.module.css";
+import { Campo } from "../ui/Campo";
+import a from "./ajustes/Ajustes.module.css";
 import s from "./BlocosDeEstudo.module.css";
 
 type Linha = { ligado: boolean; inicio: string; minutos: number };
@@ -100,9 +101,9 @@ export function BlocosDeEstudo({
   }
 
   return (
-    <form className={f.form} onSubmit={salvar}>
+    <form className={a.form} onSubmit={salvar}>
       <fieldset className={s.grupo}>
-        <legend className={f.rotulo}>Dias úteis</legend>
+        <legend className={a.rotulo}>Dias úteis</legend>
         <ul className={s.lista}>
           {blocosPlano.map((bloco) => {
             const x = tela.dias_uteis[bloco];
@@ -117,12 +118,12 @@ export function BlocosDeEstudo({
                 </span>
                 <label className={s.campo}>
                   <span className="sr-only">Início de {nome}</span>
-                  <input
+                  <Campo
                     type="time"
                     value={x.inicio}
                     required
                     onChange={(e) => mudar("dias_uteis", bloco, { inicio: e.target.value })}
-                    className={`${f.entrada} mono`}
+                    className={a.entrada}
                   />
                 </label>
                 {bloco === "manha" ? (
@@ -130,7 +131,7 @@ export function BlocosDeEstudo({
                 ) : (
                   <label className={s.campo}>
                     <span className="sr-only">Duração de {nome} em minutos</span>
-                    <input
+                    <Campo
                       type="number"
                       min={15}
                       max={480}
@@ -139,7 +140,7 @@ export function BlocosDeEstudo({
                       onChange={(e) =>
                         mudar("dias_uteis", bloco, { minutos: Number(e.target.value) })
                       }
-                      className={`${f.entrada} mono`}
+                      className={a.entrada}
                     />
                   </label>
                 )}
@@ -151,7 +152,7 @@ export function BlocosDeEstudo({
 
       {FIM_DE_SEMANA.map(({ tipo, nome: dia }) => (
         <fieldset key={tipo} className={s.grupo}>
-          <legend className={f.rotulo}>{dia}</legend>
+          <legend className={a.rotulo}>{dia}</legend>
           <ul className={s.lista}>
             {blocosPlano.map((bloco) => {
               const x = tela[tipo][bloco];
@@ -171,18 +172,18 @@ export function BlocosDeEstudo({
                   </label>
                   <label className={s.campo}>
                     <span className="sr-only">Início de {nome}</span>
-                    <input
+                    <Campo
                       type="time"
                       value={x.inicio}
                       disabled={!x.ligado}
                       required
                       onChange={(e) => mudar(tipo, bloco, { inicio: e.target.value })}
-                      className={`${f.entrada} mono`}
+                      className={a.entrada}
                     />
                   </label>
                   <label className={s.campo}>
                     <span className="sr-only">Duração de {nome} em minutos</span>
-                    <input
+                    <Campo
                       type="number"
                       min={15}
                       max={480}
@@ -190,7 +191,7 @@ export function BlocosDeEstudo({
                       disabled={!x.ligado}
                       required
                       onChange={(e) => mudar(tipo, bloco, { minutos: Number(e.target.value) })}
-                      className={`${f.entrada} mono`}
+                      className={a.entrada}
                     />
                   </label>
                 </li>
@@ -200,32 +201,32 @@ export function BlocosDeEstudo({
         </fieldset>
       ))}
 
-      <div className={f.linha}>
-        <label className={f.campo}>
-          <span className={f.rotulo}>Hora da pergunta da folga</span>
-          <input
+      <div className={a.grade}>
+        <label className={a.campo}>
+          <span className={a.rotulo}>Hora da pergunta da folga</span>
+          <Campo
             type="time"
             value={pergunta}
             required
             onChange={(e) => setPergunta(e.target.value)}
-            className={`${f.entrada} mono`}
+            className={a.entrada}
           />
         </label>
-        <label className={f.campo}>
-          <span className={f.rotulo}>Avisar quantos minutos antes dos blocos</span>
-          <input
+        <label className={a.campo}>
+          <span className={a.rotulo}>Avisar quantos minutos antes dos blocos</span>
+          <Campo
             type="number"
             min={0}
             max={1440}
             value={aviso}
             required
             onChange={(e) => setAviso(e.target.value)}
-            className={`${f.entrada} mono`}
+            className={a.entrada}
           />
         </label>
       </div>
       {msg && (
-        <p className={msg.ok ? undefined : f.erroGeral} role="status">
+        <p className={msg.ok ? undefined : a.erro} role="status">
           {msg.texto}
         </p>
       )}

@@ -1,11 +1,7 @@
+/* Célula de destaque da próxima prova: sólida, sem vidro; a cor da área só no número e na barra. */
 .destaque {
   display: grid;
-  gap: 14px;
-  padding: 20px;
-}
-.rotulo {
-  color: var(--area-text);
-  font-weight: 700;
+  gap: 12px;
 }
 .linha {
   display: flex;
@@ -13,48 +9,33 @@
   gap: 14px;
 }
 .numero {
+  font-family: var(--font-num);
   font-size: 64px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 0.9;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
+  color: var(--provas-txt);
 }
 .texto {
-  display: grid;
-  gap: 2px;
   min-width: 0;
   padding-bottom: 4px;
-}
-.legenda {
-  font-size: var(--fs-body);
-  color: var(--text-2);
-}
-.titulo {
-  font-size: var(--fs-titulo);
-  font-weight: 700;
+  font-size: 17px;
   overflow-wrap: anywhere;
 }
+.legenda {
+  color: var(--label-2);
+}
+.titulo {
+  font-weight: 600;
+}
 .quando {
-  font-size: 14px;
-  color: var(--text-2);
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.revisao {
+  display: grid;
+  gap: 6px;
 }
 .acao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--botao-primario);
-  border-radius: var(--r-pill);
-  background: var(--realce);
-  color: var(--on-realce);
-  font-size: 16px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: transform var(--t-toque) var(--mola);
-}
-.acao:active {
-  transform: scale(var(--escala-toque));
-}
-@media (prefers-reduced-motion: reduce) {
-  .acao:active {
-    transform: none;
-  }
+  justify-self: start;
 }

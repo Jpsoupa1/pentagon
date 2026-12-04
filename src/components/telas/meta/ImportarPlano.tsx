@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { Botao } from "../../ui/Botao";
-import f from "../../shell/Form.module.css";
+import a from "../ajustes/Ajustes.module.css";
+import ui from "../../ui/ui.module.css";
 import s from "./ImportarPlano.module.css";
 
 /** Mesmo limite do servidor (`LIMITES_DO_PLANO.tamanhoDoArquivo`): o arquivo grande demais nem sobe. */
@@ -90,7 +91,7 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
   }
 
   return (
-    <div className={f.form}>
+    <div className={a.form}>
       {modo === "trocar" && (
         <p className={s.apoio}>
           Troca o perfil, as refeições e os treinos pelo arquivo. Registros de refeições, treinos e
@@ -98,11 +99,11 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
           plano ficam guardados, só não aparecem mais na ficha.
         </p>
       )}
-      <label className={f.campo} htmlFor={idCampo}>
-        <span className={f.rotulo}>Plano em JSON</span>
+      <label className={a.campo} htmlFor={idCampo}>
+        <span className={a.rotulo}>Plano em JSON</span>
         <textarea
           id={idCampo}
-          className={`${f.entrada} ${s.json}`}
+          className={`${ui.campoTexto} ${s.json}`}
           value={texto}
           onChange={(e) => {
             setTexto(e.target.value);
@@ -115,8 +116,8 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
           autoComplete="off"
         />
       </label>
-      <label className={`${f.campo} ${s.arquivo}`}>
-        <span className={f.rotulo}>Ou escolha um arquivo .json</span>
+      <label className={`${a.campo} ${s.arquivo}`}>
+        <span className={a.rotulo}>Ou escolha um arquivo .json</span>
         <input
           type="file"
           accept="application/json,.json"
@@ -129,7 +130,7 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
 
       <div aria-live="polite" className={s.mensagens}>
         {erro && (
-          <p role="alert" className={f.erroGeral}>
+          <p role="alert" className={a.erro}>
             {erro}
           </p>
         )}

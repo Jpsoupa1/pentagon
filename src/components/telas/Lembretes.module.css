@@ -1,0 +1,82 @@
+/* Linhas de lembrete dentro de uma ListaAgrupada: horário, texto com repetição em Footnote, controle à direita. */
+.linha {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 4px var(--margem);
+}
+/* O fio de 0,5 px começa no texto: 16 de recuo, 52 da coluna e 14 de respiro. */
+.linha + .linha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 82px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.hora {
+  flex: none;
+  width: 72px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Campo de horário da Meta: sem a caixa de formulário, só o número. */
+.horaCampo {
+  flex: none;
+  /* Cresce com o horário: a fonte de números cai em system-ui, e a largura dela muda de sistema
+     para sistema (no Linux do CI o "06:30" não cabia em 72 px). */
+  field-sizing: content;
+  min-width: 72px;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* O ícone do seletor tomava o espaço e o Chromium cortava o horário em "06:"; tocar no campo abre o seletor do mesmo jeito. */
+.horaCampo::-webkit-calendar-picker-indicator {
+  display: none;
+}
+.horaCampo:focus-visible {
+  outline: 2px solid var(--tint-txt);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.texto {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.titulo {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.repeticao {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.atrasado {
+  color: var(--provas-txt);
+}
+.fim {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.erro {
+  padding: 10px var(--margem);
+  font-size: var(--fs-small);
+  color: var(--provas-txt);
+}

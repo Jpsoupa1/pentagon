@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sessaoDoDia } from "@/lib/cards";
 import { lerAcervoLocal } from "@/lib/cliente/cards";
 import { useOnline } from "@/lib/cliente/hooks";
 import { hojeLocal } from "@/lib/tempo";
 import { BotaoLink } from "../../ui/Botao";
-import { Cartao, CartaoCabeca } from "../../ui/Cartao";
+import { CabecalhoSecao, Celula } from "../../ui/Lista";
 import s from "./Cards.module.css";
 
 type Contagem = { faltam: number; total: number };
@@ -34,39 +33,41 @@ export function CartaoCardsHoje({ inicial }: { inicial: Contagem }) {
 
   const { faltam, total } = (!online && local) || inicial;
   return (
-    <Cartao aria-labelledby="cards-de-hoje" data-area="estudos">
-      <CartaoCabeca
+    <section aria-labelledby="cards-de-hoje">
+      <CabecalhoSecao
         titulo={<span id="cards-de-hoje">Cards de hoje</span>}
-        acao={<Link href="/cards">Ver cards</Link>}
+        acao={{ rotulo: "Ver cards", href: "/cards" }}
       />
-      {total ? (
-        <>
-          <p className={s.hojeLinha}>
-            <strong>{faltam}</strong>
-            <span className={s.hojeTexto}>
-              {faltam === 0
-                ? "tudo revisado por hoje"
-                : faltam === 1
-                  ? "card falta revisar"
-                  : "cards faltam revisar"}
-            </span>
-          </p>
+      <Celula data-area="estudos">
+        {total ? (
+          <>
+            <p className={s.hojeLinha}>
+              <strong>{faltam}</strong>
+              <span className={s.hojeTexto}>
+                {faltam === 0
+                  ? "tudo revisado por hoje"
+                  : faltam === 1
+                    ? "card falta revisar"
+                    : "cards faltam revisar"}
+              </span>
+            </p>
+            <div className={s.botoes}>
+              {faltam > 0 ? (
+                <BotaoLink href="/cards/dia" variante="primario">
+                  Começar
+                </BotaoLink>
+              ) : null}
+              <BotaoLink href="/cards/aleatorio">Tema aleatório</BotaoLink>
+            </div>
+          </>
+        ) : (
           <div className={s.botoes}>
-            {faltam > 0 ? (
-              <BotaoLink href="/cards/dia" variante="primario">
-                Começar
-              </BotaoLink>
-            ) : null}
-            <BotaoLink href="/cards/aleatorio">Tema aleatório</BotaoLink>
+            <BotaoLink href="/cards/importar" variante="primario">
+              Importar cards
+            </BotaoLink>
           </div>
-        </>
-      ) : (
-        <div className={s.botoes}>
-          <BotaoLink href="/cards/importar" variante="primario">
-            Importar cards
-          </BotaoLink>
-        </div>
-      )}
-    </Cartao>
+        )}
+      </Celula>
+    </section>
   );
 }

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { NovoLembrete } from "@/components/telas/Acoes";
-import { LembretesMeta } from "@/components/telas/LembretesMeta";
-import { ListaLembretes } from "@/components/telas/ListaLembretes";
-import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
+import { LinhasLembretes, type LembreteCliente } from "@/components/telas/LinhasLembretes";
+import { LinhasLembretesMeta } from "@/components/telas/LembretesMeta";
+import { CabecalhoSecao, ListaAgrupada, RodapeSecao } from "@/components/ui/Lista";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
+import { PERIODOS, periodoDoHorario, periodoDoInstante } from "@/lib/lembretes-periodo";
 import { dataCurta, hojeLocal, horaLocal, partesLocais } from "@/lib/tempo";
 import { exigirUsuario } from "@/server/sessao";
 import { obterAjustes } from "@/server/servicos/ajustes";
@@ -15,9 +16,9 @@ export const metadata: Metadata = { title: "Lembretes" };
 
 const REPETE: Record<string, string> = {
   nunca: "",
-  diario: " · todo dia",
-  semanal: " · toda semana",
-  mensal: " · todo mês",
+  diario: "todo dia",
+  semanal: "toda semana",
+  mensal: "todo mês",
 };
 
 export default async function Lembretes() {
@@ -26,18 +27,32 @@ export default async function Lembretes() {
   const todos = await listarLembretes(usuario.id);
   const meta = (await usaMeta(usuario.id)) ? await listarLembretesDaMeta(usuario.id) : [];
   const hoje = hojeLocal(new Date(), fuso);
-  const formatar = (l: (typeof todos)[number]) => {
-    const data = partesLocais(l.quando, fuso).data;
+  const formatar = (l: (typeof todos)[number]): LembreteCliente & { minutos: number } => {
+    const { data, minutos } = partesLocais(l.quando, fuso);
     return {
       id: l.id,
       texto: l.texto,
-      hora: `${data === hoje ? "hoje" : dataCurta(data)} ${horaLocal(l.quando, fuso)}${REPETE[l.repetir]}`,
+      horario: horaLocal(l.quando, fuso),
+      minutos,
+      dia: data === hoje ? "hoje" : dataCurta(data),
+      repete: REPETE[l.repetir],
       concluido: l.concluido,
       atrasado: !l.concluido && data < hoje,
     };
   };
   const abertos = todos.filter((l) => !l.concluido);
-  const feitos = todos.filter((l) => l.concluido);
+  const feitos = todos.filter((l) => l.concluido).map(formatar);
+  // Dentro do período, do mais cedo ao mais tarde (o empate fica na ordem do serviço).
+  const grupos = PERIODOS.map((p) => ({
+    ...p,
+    abertos: abertos
+      .filter((l) => periodoDoInstante(l.quando, fuso) === p.id)
+      .map(formatar)
+      .sort((a, b) => a.minutos - b.minutos),
+    meta: meta.filter((l) => periodoDoHorario(l.horario) === p.id),
+  })).filter((g) => g.abertos.length || g.meta.length);
+  // Muda quando o servidor devolve outra lista da Meta: recria as linhas, que guardam estado.
+  const versaoMeta = JSON.stringify(meta);
 
   return (
     <>
@@ -46,38 +61,39 @@ export default async function Lembretes() {
         sobre={`${abertos.length} abertos`}
         acoes={<NovoLembrete />}
       />
-      <div className={layout.duas}>
-        <Cartao>
-          <CartaoCabeca titulo="Abertos" />
-          <p className={layout.meta} style={{ marginBottom: 8 }}>
-            Concluir um lembrete que repete o leva para a próxima vez. O aviso chega no horário
-            marcado.
-          </p>
-          {abertos.length ? (
-            <ListaLembretes lembretes={abertos.map(formatar)} apagavel />
-          ) : (
-            <EstadoVazio>Nenhum lembrete aberto. Crie o primeiro.</EstadoVazio>
-          )}
-        </Cartao>
-        <Cartao>
-          <CartaoCabeca titulo="Concluídos" />
-          {feitos.length ? (
-            <ListaLembretes lembretes={feitos.map(formatar)} apagavel />
-          ) : (
-            <EstadoVazio>Nada concluído ainda.</EstadoVazio>
-          )}
-        </Cartao>
+      <div className={layout.pilha}>
+        {grupos.length ? (
+          grupos.map((g) => (
+            <section key={g.id} aria-label={g.titulo}>
+              <CabecalhoSecao titulo={g.titulo} />
+              <ListaAgrupada>
+                <LinhasLembretes lembretes={g.abertos} apagavel />
+                <LinhasLembretesMeta key={versaoMeta} inicial={meta} periodo={g.id} />
+              </ListaAgrupada>
+            </section>
+          ))
+        ) : (
+          <EstadoVazio centro>Nenhum lembrete aberto. Crie o primeiro.</EstadoVazio>
+        )}
+        <RodapeSecao>
+          Concluir um lembrete que repete o leva para a próxima vez. O aviso chega no horário
+          marcado.
+          {meta.length > 0 &&
+            " Refeição já marcada no dia não avisa. Para receber os da Meta, ligue as notificações da Meta em Ajustes."}
+        </RodapeSecao>
+        {feitos.length > 0 && (
+          <section aria-label="Concluídos">
+            <CabecalhoSecao titulo="Concluídos" />
+            <ListaAgrupada>
+              <LinhasLembretes lembretes={feitos} apagavel />
+            </ListaAgrupada>
+          </section>
+        )}
+        <RodapeSecao>
+          No iPhone, as notificações só chegam com o Pentagon na Tela de Início (iOS 16.4 ou
+          superior).
+        </RodapeSecao>
       </div>
-      {meta.length > 0 && (
-        <Cartao>
-          <CartaoCabeca titulo="Meta" />
-          <p className={layout.meta} style={{ marginBottom: 8 }}>
-            Refeição já marcada no dia não avisa. Para receber, ligue as notificações da Meta em
-            Ajustes.
-          </p>
-          <LembretesMeta inicial={meta} />
-        </Cartao>
-      )}
     </>
   );
 }

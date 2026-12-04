@@ -26,6 +26,7 @@
   --label-2: #6c6c70; /* texto secundário: 4,5:1 sobre --bg e --cell */
   --label-3: #c7c7cc; /* só chevrons e anéis vazios, nunca texto */
   --sep: rgba(60, 60, 67, 0.16);
+  --cinza-icone: #636366; /* fundo do ícone cinza de Ajustes: ícone branco 3:1 nos dois temas */
   --fill: rgba(120, 120, 128, 0.14); /* trilhas de barra, campos, botão secundário */
   --switch-off: #e9e9eb;
   --sel: rgba(120, 120, 128, 0.16); /* pílula da aba ativa */
@@ -199,13 +200,13 @@
 }
 [data-destaque="verde"] {
   --tint: #34c759;
-  --tint-txt: #1e7a34;
+  --tint-txt: #1a6f2e; /* 4,5:1 também sobre a pílula --sel */
   --tint-fill: #1e7a34;
   --on-tint: #ffffff;
 }
 [data-destaque="laranja"] {
   --tint: #ff9500;
-  --tint-txt: #b25000;
+  --tint-txt: #9c4600; /* 4,5:1 também sobre a pílula --sel */
   --tint-fill: #c24e00;
   --on-tint: #ffffff;
 }

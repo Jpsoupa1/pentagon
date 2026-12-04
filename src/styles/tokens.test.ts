@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { COR_DA_BARRA } from "../lib/aparencia";
 
 const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 const vidro = readFileSync(new URL("./vidro.css", import.meta.url), "utf8");
@@ -104,9 +105,8 @@ describe("tokens.css", () => {
   it("o fundo de cada tema é o do pedido (e o da theme-color)", () => {
     expect(claro.get("--bg")).toBe("#f2f2f7");
     expect(escuro.get("--bg")).toBe("#000000");
-    const viewport = readFileSync(new URL("../lib/viewport.ts", import.meta.url), "utf8");
-    expect(viewport).toContain("#F2F2F7");
-    expect(viewport).toContain("#000000");
+    expect(COR_DA_BARRA.claro.toLowerCase()).toBe(claro.get("--bg"));
+    expect(COR_DA_BARRA.escuro.toLowerCase()).toBe(escuro.get("--bg"));
   });
 
   it("tem um destaque para cada cor de Ajustes e nenhum roxo", () => {
@@ -136,7 +136,7 @@ describe("tokens.css", () => {
   describe.each([
     ["claro", claro],
     ["escuro", escuro],
-  ])("contraste no tema %s", (_nome, tema) => {
+  ])("contraste no tema %s", (nome, tema) => {
     it("--label-2 passa 4,5:1 sobre --bg e sobre --cell", () => {
       const cor = tema.get("--label-2")!;
       expect(contraste(cor, tema.get("--bg")!)).toBeGreaterThanOrEqual(4.5);
@@ -155,6 +155,45 @@ describe("tokens.css", () => {
     it("o texto da aba ativa (--tint-txt) passa 4,5:1 sobre a pílula --sel composta em --bg", () => {
       const pilula = compor(tema.get("--sel")!, tema.get("--bg")!);
       expect(contraste(tema.get("--tint-txt")!, pilula)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it.each(["azul", "verde", "laranja", "grafite"])(
+      "o destaque %s passa 4,5:1 em texto sobre --bg, --cell e a pílula --sel",
+      (destaque) => {
+        const escopo =
+          nome === "claro"
+            ? `[data-destaque="${destaque}"]`
+            : `:root[data-tema="escuro"] [data-destaque="${destaque}"]`;
+        // O azul e o grafite herdam do tema; os outros trazem o --tint-txt no próprio escopo.
+        const txt = variaveis(regra(escopo)).get("--tint-txt")!;
+        const cor = txt.startsWith("var(") ? tema.get("--label")! : txt;
+        const pilula = compor(tema.get("--sel")!, tema.get("--bg")!);
+        expect(contraste(cor, tema.get("--bg")!), "sobre --bg").toBeGreaterThanOrEqual(4.5);
+        expect(contraste(cor, tema.get("--cell")!), "sobre --cell").toBeGreaterThanOrEqual(4.5);
+        expect(contraste(cor, pilula), "sobre --sel").toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it("o texto da linha de prova selecionada (--label) passa 4,5:1 sobre --sel composta em --cell", () => {
+      const linha = compor(tema.get("--sel")!, tema.get("--cell")!);
+      expect(contraste(tema.get("--label")!, linha)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("o texto dos chips de opção (--label) passa 4,5:1 sobre --fill e --sel compostos em --bg e --cell", () => {
+      for (const fundo of ["--bg", "--cell"]) {
+        for (const camada of ["--fill", "--sel"]) {
+          const chip = compor(tema.get(camada)!, tema.get(fundo)!);
+          expect(
+            contraste(tema.get("--label")!, chip),
+            `${camada} sobre ${fundo}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+
+    it("o ícone branco sobre --cinza-icone passa 3:1", () => {
+      expect(contraste("#ffffff", claro.get("--cinza-icone")!)).toBeGreaterThanOrEqual(3);
+      expect(escuro.has("--cinza-icone"), "o escuro herda o do :root").toBe(false);
     });
 
     it("toda cor de área em texto (-txt) passa 4,5:1 sobre --bg e sobre --cell", () => {

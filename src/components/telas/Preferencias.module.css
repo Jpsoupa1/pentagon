@@ -1,60 +1,26 @@
-/* Ajustes de aparência, estudos, notificações e assistente: linhas com ícone, rótulo e controle. */
+/* Aparência, estudos, notificações e assistente: listas agrupadas no estilo Ajustes do iOS. */
 .pilha {
   display: grid;
-  gap: 16px;
+  gap: 24px;
   align-content: start;
   min-width: 0;
 }
-.grupo {
+.aparencia {
   display: grid;
-  gap: 8px;
-  min-width: 0;
+  gap: 4px;
 }
-.titulo {
-  padding: 0 6px;
-  font-size: var(--fs-small);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+.aparencia > :first-child {
+  margin-bottom: 8px;
 }
-.segmentado {
-  display: flex;
-}
-.segmentado > * {
-  flex: 1;
-}
-.linhas.linhas {
-  display: grid;
-  padding: 4px 16px;
-  border-radius: var(--r-lg);
-}
-.linha {
+.linhaCor {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 12px 0;
-  font-size: var(--fs-body);
+  min-height: 44px;
 }
-.icone {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--cor, var(--destaque-forte));
-  color: #ffffff;
-}
-.rotulo {
+.rotuloCor {
   flex: 1;
   min-width: 0;
-}
-.ajuda {
-  display: block;
-  font-size: var(--fs-small);
-  color: var(--text-2);
 }
 .cores {
   display: flex;
@@ -81,32 +47,27 @@
 }
 .cor[aria-checked="true"] i {
   box-shadow:
-    0 0 0 2px var(--bg),
+    0 0 0 2px var(--cell),
     0 0 0 4px var(--amostra);
 }
 .cor:active i {
   transform: scale(var(--escala-toque));
 }
-/* 16 px ou mais: o Safari do iPhone dá zoom em campo menor que isso. */
-.campoMeta {
-  flex: none;
-  width: 84px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  background: var(--bg);
-  color: inherit;
-  font: inherit;
-  font-size: max(16px, var(--fs-body));
-  text-align: right;
+.cor:focus-visible {
+  outline: 2px solid var(--tint-txt);
+  outline-offset: -4px;
+  border-radius: 50%;
 }
-.estado {
-  padding: 0 6px;
-  font-size: var(--fs-small);
-  color: var(--text-2);
+/* 17 px: o Safari do iPhone dá zoom em campo menor que 16. */
+.campoMeta.campoMeta {
+  width: 84px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
 }
 .erro {
+  padding: 0 var(--margem);
+  font-size: var(--fs-small);
   color: var(--danger);
 }
 @media (prefers-reduced-motion: reduce) {

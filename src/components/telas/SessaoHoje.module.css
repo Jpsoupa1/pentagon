@@ -1,11 +1,6 @@
-.cartao {
+.celula {
   display: grid;
-  gap: 10px;
-  padding: 22px;
-  border-radius: var(--r-lg);
-  /* Verde escuro da área para manter contraste AA com texto branco */
-  background: var(--estudos-forte);
-  color: #fff;
+  gap: 8px;
 }
 .topo {
   display: flex;
@@ -16,25 +11,24 @@
 .rotulo {
   font-weight: 600;
   font-size: var(--fs-small);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.85);
+  color: var(--estudos-txt);
 }
 .chip {
-  padding: 3px 10px;
+  padding: 3px 12px;
   border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.16);
-  font-size: var(--fs-label);
+  background: var(--fill);
+  font-size: var(--fs-small);
+  font-weight: 600;
 }
 .titulo {
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.25;
 }
 .meta {
   font-size: var(--fs-small);
-  color: rgb(255 255 255 / 0.88);
+  color: var(--label-2);
 }
 .acoes {
   display: flex;
@@ -43,12 +37,10 @@
   gap: 10px;
   margin-top: 6px;
 }
-.concluir {
-  background: #fff;
-  color: var(--estudos-forte);
-}
-.concluir:hover {
-  background: #eef8f4;
+/* Botão principal em roxo: o mesmo vidro colorido, com o fundo escurecido para o texto branco passar de 4,5:1. */
+.acao {
+  --tint-fill: color-mix(in srgb, var(--estudos) 70%, #000);
+  --on-tint: #fff;
 }
 .feita {
   font-weight: 600;
