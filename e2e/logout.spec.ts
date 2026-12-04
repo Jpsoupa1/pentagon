@@ -103,6 +103,19 @@ const pendentesNoAparelho = (page: Page) =>
       }),
   );
 
+/**
+ * Espera o botão Sair estar hidratado: antes disso o clique cai no HTML do servidor e se perde.
+ * O React 19 marca o nó com a chave __reactProps$ ao hidratar.
+ */
+async function abrirAjustes(page: Page) {
+  await page.goto("/ajustes");
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("button")]
+      .filter((b) => b.textContent?.trim() === "Sair")
+      .some((b) => Object.keys(b).some((k) => k.startsWith("__reactProps$"))),
+  );
+}
+
 async function lembretesDoDono(browser: Browser) {
   const estado = await criarSessaoDeOutroUsuario(process.env.DATABASE_URL!, EMAIL_TESTE);
   const contexto = await browser.newContext({ storageState: estado });
@@ -117,7 +130,7 @@ test("com rede, a fila é enviada antes de limpar e o lembrete aparece no servid
 }) => {
   const antes = await lembretesDoDono(browser);
   const page = await abrirComoDono(browser);
-  await page.goto("/ajustes");
+  await abrirAjustes(page);
   await enfileirarLembrete(page);
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/login/);
@@ -130,7 +143,7 @@ test("sem enviar a fila, Cancelar mantém tudo e Sair mesmo assim apaga e sai", 
 }) => {
   const antes = await lembretesDoDono(browser);
   const page = await abrirComoDono(browser);
-  await page.goto("/ajustes");
+  await abrirAjustes(page);
   await enfileirarLembrete(page);
   // O servidor recusa o envio: a alteração fica pendente.
   await page.route("**/api/lembretes", (rota) => rota.fulfill({ status: 503, body: "{}" }));
