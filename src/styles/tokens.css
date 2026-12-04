@@ -26,6 +26,7 @@
   --label-2: #6c6c70; /* texto secundário: 4,5:1 sobre --bg e --cell */
   --label-3: #c7c7cc; /* só chevrons e anéis vazios, nunca texto */
   --sep: rgba(60, 60, 67, 0.16);
+  --cinza-icone: #636366; /* fundo do ícone cinza de Ajustes: ícone branco 3:1 nos dois temas */
   --fill: rgba(120, 120, 128, 0.14); /* trilhas de barra, campos, botão secundário */
   --switch-off: #e9e9eb;
   --sel: rgba(120, 120, 128, 0.16); /* pílula da aba ativa */

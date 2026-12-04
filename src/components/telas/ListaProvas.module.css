@@ -27,6 +27,12 @@
 .corpo[aria-current="page"] {
   background: var(--sel);
 }
+/* Sobre a pílula --sel o dia da semana, o detalhe e a contagem (último filho) ficam abaixo de 4,5:1: na linha aberta vão para --label. */
+.corpo[aria-current="page"] .diaSemana,
+.corpo[aria-current="page"] .detalhe,
+.corpo[aria-current="page"] > span:last-child {
+  color: var(--label);
+}
 .data {
   flex: none;
   display: grid;
