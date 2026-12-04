@@ -39,10 +39,12 @@ test("Agenda no celular: toca em quinta, a URL ganha ?dia=, recarregar mantém e
   await expect(diaEscolhido(page)).toHaveAccessibleName(/Segunda, 26 de outubro/);
   await expect(listaDoDia(page).getByText(titulo)).toHaveCount(0);
 
-  // Trocar de dia dentro da semana não pede a página de novo ao servidor.
+  // Trocar de dia dentro da semana não pede a página de novo ao servidor. Pré-carga (prefetch) dos
+  // links da navegação e da faixa não conta: ela leva o cabeçalho next-router-prefetch e só aquece
+  // o cache. Navegação de verdade é um pedido _rsc sem esse cabeçalho.
   const pedidos: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes("_rsc")) pedidos.push(r.url());
+    if (r.url().includes("_rsc") && !r.headers()["next-router-prefetch"]) pedidos.push(r.url());
   });
   await faixa(page)
     .getByRole("button", { name: /Quinta, 29 de outubro/ })
