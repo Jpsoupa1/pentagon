@@ -141,6 +141,13 @@
       "when": 1796380990497,
       "tag": "0019_movimento_fundo_fora_do_esquema",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796390905820,
+      "tag": "0020_movimento_fundo_drop",
+      "breakpoints": true
     }
   ]
 }

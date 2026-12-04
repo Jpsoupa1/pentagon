@@ -146,19 +146,19 @@ test.describe("o dono", () => {
         await creatina.click();
         await expect(creatina).toBeChecked();
 
-        const peso = page.getByLabel(/^Peso de hoje/);
+        const peso = page.locator("#conteudo").getByLabel(/^Peso de hoje/);
         await peso.fill("64,9");
         // Depois de gravar, a tela pede o cabeçalho de novo (router.refresh): espera esse pedido.
         const atualizou = page.waitForResponse(
           (r) => r.request().method() === "GET" && r.request().headers()["rsc"] === "1",
         );
         await peso.press("Enter");
-        await expect(page.getByLabel(/^Peso de hoje/)).toHaveValue("64,9");
+        await expect(page.locator("#conteudo").getByLabel(/^Peso de hoje/)).toHaveValue("64,9");
         // Espera a API terminar de gravar: recarregar no meio cancelaria o pedido.
         await gravado(request, (d) => d.dia.peso_opcional_kg === 64.9 && d.dia.creatina);
         await atualizou;
         await page.reload();
-        await expect(page.getByLabel(/^Peso de hoje/)).toHaveValue("64,9");
+        await expect(page.locator("#conteudo").getByLabel(/^Peso de hoje/)).toHaveValue("64,9");
         await expect(page.getByRole("switch", { name: /^Creatina 3 g/ })).toBeChecked();
 
         // O peso da Hoje vira uma pesagem não oficial.
@@ -169,8 +169,14 @@ test.describe("o dono", () => {
         });
 
         // Texto que não é peso é recusado na tela, sem pedir nada à API.
-        await page.getByLabel(/^Peso de hoje/).fill("abc");
-        await page.getByLabel(/^Peso de hoje/).blur();
+        await page
+          .locator("#conteudo")
+          .getByLabel(/^Peso de hoje/)
+          .fill("abc");
+        await page
+          .locator("#conteudo")
+          .getByLabel(/^Peso de hoje/)
+          .blur();
         await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toContainText(
           "Use um peso de 40 a 200 kg",
         );
