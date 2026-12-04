@@ -22,7 +22,7 @@ export default defineConfig({
     {
       name: "iphone",
       use: { ...devices["iPhone 15"] },
-      grep: /Novo item|lembrete|disciplina|Assistente|Barra de abas|Imersão no celular/,
+      grep: /Novo item|Agenda|lembrete|disciplina|Assistente|Barra de abas|Imersão no celular/,
     },
   ],
   webServer: {

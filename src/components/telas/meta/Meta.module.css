@@ -1,14 +1,16 @@
 /* Peças comuns das telas da Meta: abas, colunas, avisos, carregamento e erro. */
 
 .meta {
+  --espaco: 16px;
+  --espaco-cabecalho: 12px;
   display: grid;
-  gap: 16px;
+  gap: var(--espaco);
   min-width: 0;
 }
 
-/* O cabeçalho fica a 12 px das abas (o gap de 16 menos 4), como no mockup. */
+/* O cabeçalho fica a 12 px das abas, como no mockup, qualquer que seja o espaço da grade. */
 .meta > header {
-  margin-bottom: -4px;
+  margin-bottom: calc(var(--espaco-cabecalho) - var(--espaco));
 }
 
 /* ---------- Abas: o controle segmentado de vidro ocupa a largura toda no celular */
