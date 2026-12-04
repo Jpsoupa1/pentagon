@@ -8,7 +8,9 @@ import type { AreaId } from "@/lib/dominio";
 import { dataCurta, DIAS_CURTOS, diaDaSemana } from "@/lib/tempo";
 import f from "../shell/Form.module.css";
 import { Botao } from "../ui/Botao";
-import s from "../ui/Pagina.module.css";
+import { Campo } from "../ui/Campo";
+import { Linha, ListaAgrupada } from "../ui/Lista";
+import aj from "./ajustes/Ajustes.module.css";
 import { BotaoApagar } from "./Acoes";
 
 type Feriado = { id: string; data: string; nome: string; areasCanceladas: AreaId[] };
@@ -53,12 +55,12 @@ export function Feriados({ feriados, anos }: { feriados: Feriado[]; anos: number
   }
 
   return (
-    <div className={s.pilha}>
-      <p className={s.meta}>
+    <div className={aj.pilha}>
+      <p className={aj.nota}>
         Num feriado, as ocorrências das áreas marcadas somem daquele dia (na agenda, nos avisos e no
         calendário).
       </p>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className={aj.acoes}>
         {anos.map((ano) => (
           <Botao
             key={ano}
@@ -72,43 +74,36 @@ export function Feriados({ feriados, anos }: { feriados: Feriado[]; anos: number
         ))}
       </div>
       {feriados.length > 0 && (
-        <ul className={s.lista}>
+        <ListaAgrupada>
           {feriados.map((x) => (
-            <li key={x.id} className={s.itemLink}>
-              <span className={s.itemTexto}>
-                <span className={s.itemTitulo}>{x.nome}</span>
-                <span className={`${s.meta} mono`}>
-                  {DIAS_CURTOS[diaDaSemana(x.data)]}, {dataCurta(x.data)} {x.data.slice(0, 4)} ·
-                  cancela{" "}
-                  {x.areasCanceladas.length
-                    ? x.areasCanceladas.map((a) => AREAS.find((y) => y.id === a)?.curto).join(", ")
-                    : "nada"}
-                </span>
-              </span>
-              <BotaoApagar url={`/api/feriados/${x.id}`} rotulo={`Apagar feriado ${x.nome}`} />
-            </li>
-          ))}
-        </ul>
-      )}
-      <form className={f.form} onSubmit={adicionar}>
-        <div className={f.linha}>
-          <label className={f.campo}>
-            <span className={f.rotulo}>Data</span>
-            <input type="date" name="data" required className={f.entrada} />
-          </label>
-          <label className={f.campo}>
-            <span className={f.rotulo}>Nome</span>
-            <input
-              name="nome"
-              required
-              maxLength={80}
-              className={f.entrada}
-              placeholder="Ex.: Aniversário de Brasília"
+            <Linha
+              key={x.id}
+              titulo={x.nome}
+              subtitulo={`${DIAS_CURTOS[diaDaSemana(x.data)]}, ${dataCurta(x.data)} ${x.data.slice(0, 4)} · cancela ${
+                x.areasCanceladas.length
+                  ? x.areasCanceladas.map((id) => AREAS.find((y) => y.id === id)?.curto).join(", ")
+                  : "nada"
+              }`}
+              fim={
+                <BotaoApagar url={`/api/feriados/${x.id}`} rotulo={`Apagar feriado ${x.nome}`} />
+              }
             />
+          ))}
+        </ListaAgrupada>
+      )}
+      <form className={aj.form} onSubmit={adicionar}>
+        <div className={aj.grade}>
+          <label className={aj.campo}>
+            <span className={aj.rotulo}>Data</span>
+            <Campo type="date" name="data" required className={aj.entrada} />
+          </label>
+          <label className={aj.campo}>
+            <span className={aj.rotulo}>Nome</span>
+            <Campo name="nome" required maxLength={80} placeholder="Ex.: Aniversário de Brasília" />
           </label>
         </div>
-        <fieldset className={f.grupo}>
-          <legend className={f.rotulo}>Cancela neste dia</legend>
+        <fieldset className={aj.grupo}>
+          <legend className={aj.rotulo}>Cancela neste dia</legend>
           <div className={f.chips}>
             {AREAS.map((a) => (
               <label key={a.id} className={f.chipOpcao} data-area={a.id}>
@@ -134,7 +129,7 @@ export function Feriados({ feriados, anos }: { feriados: Feriado[]; anos: number
         </div>
       </form>
       {msg && (
-        <p role="status" className={s.meta}>
+        <p role="status" className={aj.nota}>
           {msg}
         </p>
       )}
@@ -153,9 +148,9 @@ export function AreasNoFeed({ inicial }: { inicial: AreaId[] }) {
     router.refresh();
   }
   return (
-    <div className={s.pilha}>
-      <fieldset className={f.grupo}>
-        <legend className={f.rotulo}>Áreas no calendário e nos avisos</legend>
+    <div className={aj.pilha}>
+      <fieldset className={aj.grupo}>
+        <legend className={aj.rotulo}>Áreas no calendário e nos avisos</legend>
         <div className={f.chips}>
           {AREAS.map((a) => (
             <label key={a.id} className={f.chipOpcao} data-area={a.id}>
@@ -180,7 +175,7 @@ export function AreasNoFeed({ inicial }: { inicial: AreaId[] }) {
         </Botao>
       </div>
       {msg && (
-        <p role="status" className={s.meta}>
+        <p role="status" className={aj.nota}>
           {msg}
         </p>
       )}

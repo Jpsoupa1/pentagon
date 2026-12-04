@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { Botao } from "../ui/Botao";
-import s from "../ui/Pagina.module.css";
+import a from "./ajustes/Ajustes.module.css";
 
 type Estado = "carregando" | "sem-suporte" | "instalar" | "negado" | "desligado" | "ligado";
 
@@ -127,19 +127,19 @@ export function AtivarAvisos({ chavePublica }: { chavePublica: string | null }) 
   }
 
   if (!montado || estado === "carregando")
-    return <p className={s.meta}>Verificando este aparelho...</p>;
+    return <p className={a.nota}>Verificando este aparelho...</p>;
 
   return (
-    <div className={s.pilha}>
+    <div className={a.pilha}>
       {estado === "instalar" && (
-        <p className={s.meta}>
+        <p className={a.nota}>
           No iPhone os avisos só funcionam com o app instalado: no Safari, toque em Compartilhar e
           depois em Adicionar à Tela de Início. Abra o Pentagon pelo ícone e volte aqui.
         </p>
       )}
-      {estado === "sem-suporte" && <p className={s.meta}>Este navegador não recebe avisos.</p>}
+      {estado === "sem-suporte" && <p className={a.nota}>Este navegador não recebe avisos.</p>}
       {estado === "negado" && (
-        <p className={s.meta}>
+        <p className={a.nota}>
           Os avisos estão bloqueados. Libere em Ajustes do aparelho → Notificações → Pentagon (ou
           nas permissões do navegador) e volte aqui.
         </p>
@@ -152,7 +152,7 @@ export function AtivarAvisos({ chavePublica }: { chavePublica: string | null }) 
         </div>
       )}
       {estado === "ligado" && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className={a.acoes}>
           <Botao variante="secundario" onClick={testar} disabled={ocupado}>
             Enviar aviso de teste
           </Botao>
@@ -162,13 +162,13 @@ export function AtivarAvisos({ chavePublica }: { chavePublica: string | null }) 
         </div>
       )}
       {ehIOS() && estado !== "instalar" && (
-        <p className={s.meta}>
+        <p className={a.nota}>
           No iPhone, os avisos chegam só com o app aberto pela Tela de Início (iOS 16.4 ou mais
           recente).
         </p>
       )}
       {mensagem && (
-        <p role="status" className={s.meta}>
+        <p role="status" className={a.nota}>
           {mensagem}
         </p>
       )}

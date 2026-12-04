@@ -19,7 +19,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid var(--line-soft);
+  border-top: 0.5px solid var(--sep);
 }
 .dia:first-child {
   border-top: 0;
@@ -35,7 +35,7 @@
 .liga input {
   width: 20px;
   height: 20px;
-  accent-color: var(--estudos-text);
+  accent-color: var(--tint);
   flex: none;
 }
 .liga > span {
@@ -50,8 +50,8 @@
   white-space: nowrap;
 }
 .tipo {
-  font-size: var(--fs-label);
-  color: var(--muted);
+  font-size: var(--fs-small);
+  color: var(--label-2);
 }
 .campo .mono {
   padding: 8px;
