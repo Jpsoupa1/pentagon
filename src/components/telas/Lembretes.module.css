@@ -19,7 +19,7 @@
 }
 .hora {
   flex: none;
-  width: 68px;
+  width: 72px;
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   font-size: 15px;
@@ -28,7 +28,7 @@
 /* Campo de horário da Meta: sem a caixa de formulário, só o número. */
 .horaCampo {
   flex: none;
-  width: 68px;
+  width: 72px;
   min-height: var(--touch);
   padding: 0;
   border: 0;

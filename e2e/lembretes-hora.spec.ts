@@ -23,7 +23,13 @@ async function caixa(cdp: CDPSession, nodeId: number) {
 }
 
 for (const largura of [390, 768, 1440]) {
-  test(`Lembretes: o horário editável aparece inteiro em ${largura} px`, async ({ page }) => {
+  test(`Lembretes: o horário editável aparece inteiro em ${largura} px`, async ({
+    page,
+    browserName,
+  }) => {
+    // O corte era do editor de horário do Chromium; o iPhone usa o seletor do sistema, e a sessão
+    // CDP que mede o shadow DOM só existe no Chromium.
+    test.skip(browserName !== "chromium", "corte e medição só existem no Chromium");
     await page.setViewportSize({ width: largura, height: 900 });
     await page.goto("/lembretes");
     const campo = page.locator('input[type="time"][aria-label^="Horário:"]').first();
