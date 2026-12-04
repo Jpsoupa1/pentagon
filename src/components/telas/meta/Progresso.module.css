@@ -1,0 +1,300 @@
+/*
+  Aba Progresso da Meta: metas, gráfico, pesagem, ajuste de calorias e medidas.
+  Tudo é conteúdo: células (--cell) e listas agrupadas sobre --bg, sem vidro. O único vidro daqui é o
+  balão do gráfico e as sheets de Registrar pesagem.
+*/
+
+.titulo {
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.cartao {
+  display: grid;
+  gap: 12px;
+}
+.cabecaCartao {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.apoio {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.erro {
+  color: var(--provas-txt);
+  font-weight: 600;
+  font-size: var(--fs-small);
+}
+
+/* ---------- Atual, Meta 1 e Meta 2 */
+.tiles {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tiles > .tile {
+  display: grid;
+  gap: 2px;
+  padding: 14px 12px;
+}
+.tile[data-ativa="true"] {
+  outline: 2px solid var(--tint);
+  outline-offset: -2px;
+}
+.tileRotulo {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.tileNumero {
+  font-family: var(--font-num);
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tileApoio {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Gráfico (estilo app Saúde) */
+.quadro {
+  position: relative;
+}
+.grafico {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.rotuloMeta,
+.rotuloEixo {
+  font: 400 12px var(--font);
+  fill: var(--label-2);
+}
+.linhaMeta,
+.planejada {
+  stroke: var(--label-3);
+}
+.linhaBase {
+  stroke: var(--sep);
+}
+.linhaPeso {
+  stroke: var(--tint);
+}
+.ponto {
+  cursor: pointer;
+  outline: none;
+}
+.ponto:focus-visible .pontoAnel {
+  stroke: var(--tint-txt);
+  stroke-width: 3;
+}
+.pontoOficial {
+  fill: var(--cell);
+  stroke: var(--tint);
+}
+.pontoDia {
+  fill: var(--tint);
+}
+.pontoSelecionado {
+  fill: none;
+  stroke: var(--label);
+  stroke-width: 1.5;
+}
+/* Balão de vidro: sobre o ponto, sem pegar o toque do desenho. */
+.balaoRegiao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.balao {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: max-content;
+  max-width: 100%;
+}
+.legenda {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+
+/* ---------- Registrar pesagem: linhas de formulário e botão Salvar */
+.linhaCampo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 var(--margem);
+}
+.linhaCampo + .linhaCampo {
+  border-top: 0.5px solid var(--sep);
+}
+.linhaCampo label {
+  flex: none;
+  font-size: 17px;
+}
+.linhaCampo input {
+  flex: 1;
+}
+.acaoForm {
+  margin-top: 12px;
+}
+.erroRodape,
+.statusRodape {
+  margin: 8px 0 0;
+  padding: 0 var(--margem);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.erroRodape {
+  color: var(--provas-txt);
+}
+.statusRodape,
+.status {
+  color: var(--meta-txt);
+}
+.status {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.confirma {
+  display: grid;
+  gap: 14px;
+}
+.confirmaAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Sugestão de ajuste pendente */
+.ajuste {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.ajusteIcone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  color: var(--lembretes);
+}
+.ajusteCorpo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.ajusteTitulo {
+  font-size: var(--fs-cabeca);
+  font-weight: 600;
+}
+.ajusteTexto {
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--label-2);
+}
+.ajusteAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ---------- Medidas e pesagens registradas */
+.celulaLista {
+  padding-block: 0;
+}
+.apos {
+  margin-top: 12px;
+}
+.medidaValor {
+  font-variant-numeric: tabular-nums;
+  color: var(--label-2);
+}
+.diferenca {
+  margin-left: 8px;
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.detalhes {
+  padding: 0;
+}
+.detalhes + .detalhes {
+  border-top: 0.5px solid var(--sep);
+}
+.detalhes summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  cursor: pointer;
+}
+.detalhes[open] {
+  padding-bottom: 12px;
+}
+.campoGrupo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.campoRotulo {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.formMedidas {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 4px;
+}
+.formMedidas > button {
+  grid-column: 1 / -1;
+}
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.itemLista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--touch);
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+}
+.itemLista + .itemLista {
+  border-top: 0.5px solid var(--sep);
+}
+.apagar {
+  min-height: var(--touch);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--provas-txt);
+}
+.apagar:hover {
+  background: var(--sel);
+}

@@ -28,6 +28,18 @@ type Compromisso = {
   sigla?: string;
 };
 
+/**
+ * A Academia que o seed criava (segunda a sexta, 16:00) saiu da rotina: o treino agora é da Meta.
+ * Fica aqui só para o seed da Meta reconhecer a série original em quem já a tem. A duração era 90 min
+ * e a migração do plano a passou para 80; as duas contam como original.
+ */
+export const ACADEMIA_ORIGINAL = {
+  titulo: "Academia",
+  dias: [1, 2, 3, 4, 5],
+  hora: "16:00",
+  minutos: [80, 90],
+} as const;
+
 export const COMPROMISSOS: Compromisso[] = [
   {
     titulo: "Estágio na Codevasf",
@@ -37,16 +49,6 @@ export const COMPROMISSOS: Compromisso[] = [
     minutos: 270,
     lembrarMin: 15,
     local: "Codevasf",
-  },
-  {
-    titulo: "Academia",
-    areaId: "pessoal",
-    dias: [1, 2, 3, 4, 5],
-    hora: "16:00",
-    minutos: 80,
-    lembrarMin: 10,
-    notas:
-      "Horário sugerido: termina às 17:20, quando começa o bloco de Projeto, e sobra tempo para o deslocamento antes da aula das 19:10.",
   },
   ...DISCIPLINAS.map((d) => ({
     titulo: d.nome,

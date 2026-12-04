@@ -1,0 +1,222 @@
+/* Aba Hoje da Meta: energia, refeições, treino, água e suplementos. Conteúdo em células sólidas. */
+
+/* ---------- Energia do dia: calorias e proteína lado a lado, carboidrato e gordura embaixo */
+.resumo {
+  display: grid;
+  gap: 14px;
+}
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.metrica {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.rotulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.numero {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--area-text);
+}
+.de {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+}
+.metrica > [role="progressbar"] {
+  margin-top: 6px;
+}
+.separador {
+  height: 0.5px;
+  background: var(--sep);
+}
+.macros {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Refeições: a linha inteira é o botão, com o check de 26 px na cor da Meta */
+.refeicao {
+  position: relative;
+}
+.refeicao + .refeicao::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 58px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.refeicaoBotao {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px var(--margem);
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.refeicaoBotao:active {
+  background: var(--sel);
+}
+.check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--label-3);
+  color: #ffffff;
+  transition: background-color 0.2s;
+}
+.refeicaoBotao[aria-pressed="true"] .check {
+  border-color: transparent;
+  background: var(--meta);
+}
+.refeicaoTexto {
+  display: grid;
+  min-width: 0;
+}
+.refeicaoSub {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+/* Cabeçalho da seção com o contador à direita (o CabecalhoSecao só leva uma ação de link). */
+.secaoCabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  margin-bottom: 8px;
+}
+.secaoTitulo {
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.contagem {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Treino do dia: halteres na cor da Meta, lua em --label-2 no descanso */
+.linhaTreino {
+  --altura-linha: 70px;
+}
+.iconeTreino {
+  display: grid;
+  place-items: center;
+  color: var(--meta);
+}
+.iconeDescanso {
+  display: grid;
+  place-items: center;
+  color: var(--label-2);
+}
+
+/* ---------- Água, suplementos e peso: uma célula só */
+.agua {
+  background: var(--cell);
+  border-radius: var(--r-cartao);
+  overflow: hidden;
+  min-width: 0;
+}
+.aguaTopo {
+  display: grid;
+  gap: 10px;
+  padding: var(--margem);
+}
+.aguaLinha {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.aguaValor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+}
+.aguaNumero {
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--aulas-txt);
+  cursor: pointer;
+}
+.aguaMeta {
+  font-size: 15px;
+  color: var(--label-2);
+}
+.aguaBarra {
+  --area: var(--agua);
+}
+/* O botão de texto tem 14 px de respiro lateral: recua para o texto alinhar com o resto da célula. */
+.aguaRodape {
+  display: flex;
+  justify-content: flex-start;
+  margin-left: -14px;
+}
+.aguaRodape .desfazer {
+  min-height: var(--touch);
+}
+.aguaCorrigir {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.recuo {
+  height: 0.5px;
+  margin-left: var(--margem);
+  background: var(--sep);
+}
+.pesoFim input {
+  width: 88px;
+}
+.erroLinha {
+  padding: 0 var(--margem) 12px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--danger);
+}
+.erroTexto {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--danger);
+}

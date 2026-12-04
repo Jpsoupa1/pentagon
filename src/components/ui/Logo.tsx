@@ -48,3 +48,47 @@ export function Logo({ tamanho = 28, comNome = false }: { tamanho?: number; comN
     </span>
   );
 }
+
+/** Selo do shell: quadrado de 32 px na cor de destaque com o pentágono em traço branco. */
+export function LogoSelo({
+  comNome = false,
+  decorativo = false,
+}: {
+  comNome?: boolean;
+  /** Dentro de um botão que já tem nome: o selo some para o leitor de tela. */
+  decorativo?: boolean;
+}) {
+  const oculto = comNome || decorativo;
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+      <span
+        aria-hidden={oculto}
+        role={oculto ? undefined : "img"}
+        aria-label={oculto ? undefined : "Pentagon"}
+        style={{
+          display: "grid",
+          placeItems: "center",
+          width: 32,
+          height: 32,
+          borderRadius: 10,
+          background: "var(--destaque-forte)",
+          color: "#fff",
+        }}
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M12 3l9 6.5-3.5 10.5h-11L3 9.5z" />
+        </svg>
+      </span>
+      {comNome && <b style={{ fontSize: 18, letterSpacing: "-0.01em" }}>Pentagon</b>}
+    </span>
+  );
+}

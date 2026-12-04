@@ -1,12 +1,8 @@
 import type { SVGProps } from "react";
 
 const caminhos = {
-  hoje: (
-    <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
-    </>
-  ),
+  // Pentágono: o ícone da aba Hoje. Ativo, a navegação o preenche (data-preenchivel).
+  hoje: <path d="M12 3.2 20.4 9.3 17.2 19.2H6.8L3.6 9.3z" />,
   agenda: (
     <>
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
@@ -25,11 +21,7 @@ const caminhos = {
       <path d="M13.5 3.5V8.5h5M9 13l2 2 4-4" />
     </>
   ),
-  estudos: (
-    <>
-      <path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" />
-    </>
-  ),
+  estudos: <path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6" />,
   cards: (
     <>
       <rect x="3.5" y="7" width="13" height="13.5" rx="2.5" />
@@ -80,6 +72,39 @@ const caminhos = {
       <path d="M17.5 14v4a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4" />
     </>
   ),
+  reticencias: (
+    <>
+      <circle cx="5.5" cy="12" r="1.3" />
+      <circle cx="12" cy="12" r="1.3" />
+      <circle cx="18.5" cy="12" r="1.3" />
+    </>
+  ),
+  meta: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1" />
+    </>
+  ),
+  halter: (
+    <>
+      <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
+    </>
+  ),
+  gota: <path d="M12 3.5c3.2 3.9 6 6.9 6 10.4a6 6 0 0 1-12 0c0-3.5 2.8-6.5 6-10.4z" />,
+  troca: <path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />,
+  historico: (
+    <>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 4v4.5H8" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  timer: (
+    <>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 13.5V9.5M9.5 3h5M12 3v3" />
+    </>
+  ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   seta: <path d="M5 12h14M13 6l6 6-6 6" />,
   escudo: (
@@ -96,6 +121,9 @@ const caminhos = {
     </>
   ),
   mais: <path d="M12 5v14M5 12h14" />,
+  quatroCantos: (
+    <path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3" />
+  ),
   sair: (
     <>
       <path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14" />
@@ -118,7 +146,7 @@ export function Icone({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.7}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden

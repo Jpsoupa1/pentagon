@@ -1,0 +1,412 @@
+/*
+  Meta, aba Treino. Mobile em uma coluna; a partir de 1024 px o exercício fica à esquerda e a lista
+  "Depois" à direita. Conteúdo em células (--cell) sobre --bg, sem vidro. O vidro só aparece no
+  grupo do topo (com o Concluir), no acessório do timer e nas sheets.
+*/
+.tela {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Chips A, B, C e D (controle segmentado secundário) */
+.chips {
+  min-width: 0;
+}
+
+/* ---------- Grade */
+.grade {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.pilha {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .grade {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  }
+}
+
+/* ---------- Célula do exercício */
+.exercicio {
+  display: grid;
+  gap: 14px;
+}
+.exercicioCabeca {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.etapa {
+  display: block;
+  color: var(--meta-txt);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.nome {
+  margin: 2px 0 0;
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.detalhe {
+  color: var(--label-2);
+  font-size: var(--fs-small);
+}
+/* Histórico: ícone em --tint, sem fundo, com 44 px de toque. */
+.botaoIcone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin: -6px -8px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tint);
+}
+/* Sugestão: linha na mesma célula, separada por um fio, sem caixa colorida. */
+.sugestao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--sep);
+  color: var(--label);
+  font-size: var(--fs-body);
+}
+.sugestao svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--meta);
+}
+
+/* ---------- Lista de séries */
+.serie + .serie,
+.serieCabeca + .serie {
+  border-top: 0.5px solid var(--sep);
+}
+.serie,
+.serieCabeca {
+  padding: 8px var(--margem);
+}
+.serieCabeca {
+  padding-bottom: 0;
+  color: var(--label-2);
+  font-size: var(--fs-small);
+}
+.serieCabeca + .serie {
+  border-top: 0;
+}
+.linha {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 72px 64px 44px;
+  gap: 8px;
+  align-items: center;
+}
+.serieCabeca .linha {
+  align-items: end;
+}
+.numero {
+  font-family: var(--font-num);
+  font-size: 17px;
+  font-weight: 700;
+}
+.ultima {
+  min-width: 0;
+  color: var(--label-2);
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+}
+/* 17 px: abaixo de 16 o iPhone dá zoom ao focar o campo. */
+.campo {
+  width: 100%;
+  min-width: 0;
+  height: var(--touch);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  color: var(--label);
+  font: 600 17px var(--font);
+  text-align: center;
+}
+.campo::placeholder {
+  color: var(--label-2);
+  font-weight: 400;
+}
+.campo:focus-visible {
+  outline: 2px solid var(--tint-txt);
+  outline-offset: 0;
+}
+.campo:disabled {
+  opacity: 0.6;
+}
+.campo[aria-invalid="true"] {
+  outline: 2px solid var(--provas-txt);
+}
+.check {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--label-2);
+  transition:
+    transform var(--t-toque) var(--mola),
+    background-color 0.2s;
+}
+.check:active {
+  transform: scale(var(--escala-toque));
+}
+.check[aria-pressed="true"] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.check[aria-disabled="true"] {
+  opacity: 0.6;
+}
+.erro {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--provas-txt);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+/* ---------- Concluir no grupo de vidro do topo: vidro colorido de 44 px, dentro da cápsula */
+.concluir {
+  min-height: var(--touch);
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Acessório do timer: cápsula de vidro de 52 px acima da barra de abas
+   No celular e no iPad em pé fica fixo, 12 px acima da barra (--barra-reserva, do Shell, já conta a
+   imersão: então fica acima do botão do Pentagon). A partir de 900 px não há barra de abas: a cápsula
+   fica colada no fim do conteúdo (sticky). A faixa vazia não ocupa espaço nem folga da grade. */
+.acessorio {
+  position: fixed;
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  bottom: calc(var(--barra-reserva) - 4px);
+  z-index: 15;
+  max-width: 560px;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.acessorio > * {
+  pointer-events: auto;
+}
+/* Cápsula fixa: o fim do conteúdo (regras, "Depois") ganha a altura dela mais a folga de 12 px. */
+@media (max-width: 899px) {
+  .tela:has(.timer) {
+    padding-bottom: 64px;
+  }
+}
+@media (min-width: 900px) {
+  .acessorio {
+    position: sticky;
+    left: auto;
+    right: auto;
+    bottom: 20px;
+    width: 100%;
+  }
+  .acessorio:not(:has(.timer)) {
+    height: 0;
+    margin-top: -16px;
+  }
+}
+.timer {
+  position: relative;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 16px;
+  border-radius: var(--r-pill);
+}
+.timer > svg {
+  flex: none;
+  color: var(--lembretes);
+}
+.timer[data-fase="acabou"] > svg {
+  color: var(--meta-txt);
+}
+/* Fim do descanso: anel que pulsa (só opacidade) e o texto do estado em destaque. */
+.timer[data-fase="acabou"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--tint);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: pulsar 1s ease-in-out 4;
+}
+@keyframes pulsar {
+  50% {
+    opacity: 0.2;
+  }
+}
+.tempo {
+  flex: none;
+  min-width: 3ch;
+  font-family: var(--font-num);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.estado {
+  flex: 1;
+  min-width: 0;
+  color: var(--label-2);
+  font-size: var(--fs-small);
+  line-height: 1.2;
+}
+.timer[data-fase="acabou"] .estado {
+  color: var(--meta-txt);
+  font-weight: 600;
+}
+.timer > button {
+  flex: none;
+}
+
+/* ---------- Aviso de treino concluído */
+.concluido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.concluidoResumo {
+  color: var(--label-2);
+  font-size: var(--fs-small);
+  font-weight: 400;
+}
+
+/* ---------- Folhas (histórico e concluir) */
+.folha {
+  display: grid;
+  gap: 16px;
+}
+.paragrafo {
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--fs-body);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+}
+.tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+}
+.tile span {
+  color: var(--label-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.tile strong {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.listaSimples {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--label);
+  font-size: var(--fs-body);
+}
+.acoes {
+  display: grid;
+  gap: 10px;
+}
+.grafico {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  color: var(--label-2);
+}
+.graficoGuia {
+  stroke: var(--sep);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.graficoLinha {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.graficoPonto {
+  fill: var(--cell);
+  stroke: var(--tint);
+  stroke-width: 2.5;
+}
+.graficoUltimo {
+  fill: var(--tint);
+  stroke: var(--tint);
+  stroke-width: 2.5;
+}
+.graficoTexto {
+  fill: currentColor;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sessoes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sessao {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+}
+.sessaoData {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.sessaoSeries {
+  color: var(--label-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check:active {
+    transform: none;
+  }
+}

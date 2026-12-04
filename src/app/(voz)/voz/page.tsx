@@ -1,4 +1,5 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
+import { VIEWPORT } from "@/lib/viewport";
 import { ModoVoz } from "@/components/voz/ModoVoz";
 import type { ExecucaoVisivel } from "@/lib/assistente";
 import { visaoDaExecucao } from "@/server/assistente/visao";
@@ -7,7 +8,8 @@ import { exigirUsuario } from "@/server/sessao";
 import { obterAjustes } from "@/server/servicos/ajustes";
 
 export const metadata: Metadata = { title: "Assistente" };
-export const viewport: Viewport = { themeColor: "#0F1115" };
+// Rota própria no PWA: repete o bloqueio de zoom em vez de depender só da herança do layout raiz.
+export const viewport = VIEWPORT;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -18,7 +20,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export default async function Voz({ searchParams }: PageProps<"/voz">) {
   const usuario = await exigirUsuario();
   const { texto, execucao } = await searchParams;
-  const { fuso } = await obterAjustes(usuario.id);
+  const { assistenteMostrarFeito } = await obterAjustes(usuario.id);
   let inicial: ExecucaoVisivel | null = null;
   if (typeof execucao === "string" && UUID.test(execucao)) {
     inicial = await visaoDaExecucao(usuario.id, execucao).catch((e) => {
@@ -28,9 +30,9 @@ export default async function Voz({ searchParams }: PageProps<"/voz">) {
   }
   return (
     <ModoVoz
-      fuso={fuso}
       textoInicial={typeof texto === "string" && texto.trim() ? texto.slice(0, 500) : null}
       execucaoInicial={inicial}
+      mostrarFeito={assistenteMostrarFeito}
     />
   );
 }

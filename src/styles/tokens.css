@@ -1,150 +1,408 @@
-/* Tokens do Pentagon. O tema escuro (prefers-color-scheme) redefine as mesmas variáveis no fim. */
+/*
+  Tokens do Pentagon Glass. Leia antes de mexer em qualquer CSS.
+
+  Onde o vidro pode existir (só a camada de navegação, ver vidro.css):
+    barra de abas, botão do assistente, botão do Pentagon, doca, grupo de botões do topo,
+    controle segmentado, barra lateral, acessório do timer, sheets e menus.
+  Onde NÃO pode: cartão e linha de conteúdo (use --cell, raio 24, sem sombra e sem borda),
+    vidro sobre vidro, sombra colorida, filter em elemento animado (o WebKit rasteriza todo quadro).
+  Cor é sinal: pontos, barras e anéis usam a cor da área; texto colorido usa a variante -txt.
+
+  O <html> recebe data-tema (claro | escuro | auto) e data-destaque (azul | verde | laranja | grafite),
+  lidos dos ajustes no servidor. data-destaque também vale em qualquer elemento (o escopo troca --tint).
+  O bloco escuro aparece duas vezes (tema escuro manual e tema automático com prefers-color-scheme).
+  Os dois precisam ficar iguais: src/styles/tokens.test.ts confere.
+
+  Os nomes antigos (--ink, --muted, --surface, --destaque...) ficam na seção "Compatibilidade" como
+  apelidos dos tokens novos, para as telas que ainda não foram refeitas. Código novo usa só os novos.
+*/
 :root {
-  --bg: #f3f4f6;
-  --surface: #ffffff;
-  --sidebar: #fafafb;
-  --line: #e6e8ec;
-  --line-soft: #f0f1f4;
-  --line-strong: #e1e3e8;
-  --ink: #15171c;
-  --on-ink: #ffffff;
-  --on-ink-2: #b9bdc7;
-  --ink-2: #2a2d35;
-  --text-2: #4a4f5c;
-  --muted: #6b7080;
-  --faint: #9aa0ad;
-  --active: #ecedf1;
-  --focus: #4361ee;
-  --danger: #b8400f;
-  --now-line: #f2643d;
+  color-scheme: light;
 
-  --aulas: #4361ee;
-  --aulas-bg: #ebeffe;
-  --aulas-text: #2f4ad0;
-  --provas: #f2643d;
-  --provas-bg: #feede7;
-  --provas-text: #b8400f;
-  --estudos: #12a37a;
-  --estudos-bg: #e3f5ef;
-  --estudos-text: #0b7a5b;
-  --estagio: #8e4fd6;
-  --estagio-bg: #f2eafb;
-  --estagio-text: #7039b8;
-  --pessoal: #e0a100;
-  --pessoal-bg: #fbf3dc;
-  --pessoal-text: #8a6300;
-  /* Verde para fundo com texto branco (o --estudos-text clareia no escuro). */
-  --estudos-forte: #0b7a5b;
-  --estudos-forte-2: #096a4f;
+  /* ---------- Superfícies e texto */
+  --bg: #f2f2f7;
+  --cell: #ffffff;
+  --label: #000000;
+  --label-2: #6c6c70; /* texto secundário: 4,5:1 sobre --bg e --cell */
+  --label-3: #c7c7cc; /* só chevrons e anéis vazios, nunca texto */
+  --sep: rgba(60, 60, 67, 0.16);
+  --fill: rgba(120, 120, 128, 0.14); /* trilhas de barra, campos, botão secundário */
+  --switch-off: #e9e9eb;
+  --sel: rgba(120, 120, 128, 0.16); /* pílula da aba ativa */
+  --thumb: #ffffff; /* seletor do controle segmentado */
+  --hero: #0b0b0f; /* cartão do pentágono */
+  --scrim: rgba(0, 0, 0, 0.2); /* escurece a tela atrás de sheet */
 
-  /* Card de destaque escuro (sessão agora, próximo portão, blocos de código). */
-  --destaque: #15171c;
-  --on-destaque: #ffffff;
-  --on-destaque-2: #b9bdc7;
-  /* Barras translúcidas sobre o conteúdo. */
-  --vidro: rgb(255 255 255 / 0.94);
-  --vidro-fundo: rgb(243 244 246 / 0.9);
+  /* ---------- Vidro (receita em vidro.css) */
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-rim: linear-gradient(
+    160deg,
+    #fff,
+    rgba(255, 255, 255, 0.3) 35%,
+    rgba(255, 255, 255, 0.1) 60%,
+    rgba(255, 255, 255, 0.75)
+  );
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 52%);
+  --glass-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.1);
 
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* ---------- Áreas: cor de sinal (pontos, barras, anéis) e cor de texto */
+  --aulas: #007aff;
+  --aulas-txt: #0040dd;
+  --provas: #ff3b30;
+  --provas-txt: #d70015;
+  --estudos: #af52de;
+  --estudos-txt: #8944ab;
+  --estagio: #30b0c7;
+  --estagio-txt: #00758a;
+  --meta: #34c759;
+  --meta-txt: #1f7f37;
+  --lembretes: #ff9500;
+  --lembretes-txt: #c93400;
+  --agua: #32ade6;
+
+  /* ---------- Destaque (azul é o padrão; troca por data-destaque)
+     --tint: ícone e sinal. --tint-txt: texto sobre --bg e --cell (4,5:1). --tint-fill: fundo de
+     botão principal com --on-tint por cima (4,5:1). No grafite os três seguem --label. */
+  --tint: #007aff;
+  --tint-txt: #005ec9;
+  --tint-fill: #0071e3;
+  --on-tint: #ffffff;
+
+  /* ---------- Tipografia: a fonte do sistema (SF no Apple); a Inter fica como reserva */
+  --font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-num: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
 
-  --fs-page: 32px;
-  --fs-card: 21px;
+  --fs-grande: 34px;
+  --fs-page: 34px;
+  --fs-titulo: 22px;
+  --fs-card: 20px;
+  --fs-cabeca: 17px;
   --fs-body: 15px;
   --fs-small: 13px;
   --fs-label: 12px;
   --fs-tiny: 11px;
 
-  --r-lg: 22px;
+  /* ---------- Raios: célula 24, barra lateral 28, item de menu 12, botão cápsula */
+  --r-cartao: 24px;
+  --r-lg: 24px;
+  --r-bloco: 22px;
   --r-md: 16px;
-  --r-sm: 12px;
-  --r-pill: 99px;
+  --r-sm: 14px;
+  --r-tile: 12px;
+  --r-pill: 999px;
 
+  /* ---------- Medidas */
+  --margem: 16px;
+  --gap: 14px;
   --touch: 44px;
-  --shadow-float: 0 8px 30px rgb(21 23 28 / 0.12), 0 1px 3px rgb(21 23 28 / 0.08);
-  --shadow-sheet: 0 -10px 40px rgb(21 23 28 / 0.16);
+  --botao-primario: 48px;
+  --largura-maxima: 1200px;
+  --largura-lateral: 260px;
+
+  /* ---------- Movimento: toque com mola, entrada com fade e deslize de 16 px */
+  --mola: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --t-toque: 0.35s;
+  --t-entrada: 0.4s;
+  --t-sheet: 0.42s;
+  --t-anel: 0.5s;
+  --escala-toque: 0.94;
+  --sobe-hover: -3px;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  color-scheme: light;
+  /* ---------- Compatibilidade: apelidos dos tokens antigos (saem com o restyle das telas) */
+  --ink: var(--label);
+  --ink-2: var(--label-2);
+  --text-2: var(--label-2);
+  --muted: var(--label-2);
+  --faint: var(--label-2);
+  --on-ink: var(--bg);
+  --on-ink-2: var(--label-2);
+  --surface: var(--fill);
+  --sidebar: var(--fill);
+  --active: var(--sel);
+  --line: var(--sep);
+  --line-soft: var(--sep);
+  --line-strong: var(--sep);
+  --trilho: var(--fill);
+  --danger: var(--provas-txt);
+  --now-line: var(--provas);
+  --realce: var(--hero);
+  --on-realce: #ffffff;
+  --on-realce-2: rgba(255, 255, 255, 0.7);
+  --veu: var(--scrim);
+  --vidro-solido: var(--cell);
+  --vidro-ativo: var(--sel);
+  --vidro-sombra-leve: none;
+  --vidro-fundo: var(--bg);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.18);
+
+  /* Só quem ainda lê o vidro antigo (controle segmentado e sheet) chega aqui: o material é o novo. */
+  --vidro-fino-bg: var(--glass);
+  --vidro-fino-borda: transparent;
+  --vidro-fino-blur: blur(14px) saturate(190%);
+  --vidro-fino-sombra: var(--glass-shadow);
+  --vidro-regular-bg: var(--glass);
+  --vidro-regular-borda: transparent;
+  --vidro-regular-blur: blur(14px) saturate(190%);
+  --vidro-regular-sombra: var(--glass-shadow);
+  --vidro-espesso-bg: color-mix(in srgb, var(--cell) 72%, transparent);
+  --vidro-espesso-borda: transparent;
+  --vidro-espesso-blur: blur(30px) saturate(190%);
+  --vidro-espesso-sombra: var(--glass-shadow);
+  --shadow-sheet: var(--glass-shadow);
+
+  --font-sans: var(--font);
+  --aulas-bg: color-mix(in srgb, var(--aulas) 14%, transparent);
+  --aulas-text: var(--aulas-txt);
+  --provas-bg: color-mix(in srgb, var(--provas) 14%, transparent);
+  --provas-text: var(--provas-txt);
+  --estudos-bg: color-mix(in srgb, var(--estudos) 14%, transparent);
+  --estudos-text: var(--estudos-txt);
+  --estagio-bg: color-mix(in srgb, var(--estagio) 16%, transparent);
+  --estagio-text: var(--estagio-txt);
+  --meta-bg: color-mix(in srgb, var(--meta) 16%, transparent);
+  --meta-text: var(--meta-txt);
+  --meta-text-grande: var(--meta-txt);
+  --lembretes-bg: color-mix(in srgb, var(--lembretes) 16%, transparent);
+  --lembretes-text: var(--lembretes-txt);
+  --lembretes-text-grande: var(--lembretes-txt);
+  --pessoal: var(--lembretes);
+  --pessoal-bg: var(--lembretes-bg);
+  --pessoal-text: var(--lembretes-txt);
+  --estudos-forte: var(--estudos-txt);
+  --estudos-forte-2: var(--estudos-txt);
 }
 
+/* Destaque: vale no <html> e em qualquer elemento (a Meta fixa o verde no seu contêiner). */
+[data-destaque],
+:root {
+  /* Apelidos antigos: calculados no próprio elemento, para seguir o --tint do escopo. */
+  --destaque: var(--tint);
+  --destaque-forte: var(--tint-fill);
+  --destaque-texto: var(--tint-txt);
+  --destaque-sombra: transparent; /* sem sombra colorida */
+  --focus: var(--tint-txt);
+}
+:root,
+[data-destaque="azul"] {
+  --tint: #007aff;
+  --tint-txt: #005ec9;
+  --tint-fill: #0071e3;
+  --on-tint: #ffffff;
+}
+[data-destaque="verde"] {
+  --tint: #34c759;
+  --tint-txt: #1e7a34;
+  --tint-fill: #1e7a34;
+  --on-tint: #ffffff;
+}
+[data-destaque="laranja"] {
+  --tint: #ff9500;
+  --tint-txt: #b25000;
+  --tint-fill: #c24e00;
+  --on-tint: #ffffff;
+}
+[data-destaque="grafite"] {
+  --tint: var(--label);
+  --tint-txt: var(--label);
+  --tint-fill: var(--label);
+  --on-tint: var(--bg);
+}
+
+/* ---------- Tema escuro manual */
+/* escuro:inicio */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --cell: #1c1c1e;
+  --label: #ffffff;
+  --label-2: #98989f;
+  --label-3: #545458;
+  --sep: rgba(84, 84, 88, 0.55);
+  --fill: rgba(120, 120, 128, 0.32);
+  --switch-off: #39393d;
+  --sel: rgba(255, 255, 255, 0.12);
+  --thumb: #636366;
+  --hero: #141416;
+  --scrim: rgba(0, 0, 0, 0.5);
+
+  --glass: rgba(44, 44, 48, 0.5);
+  --glass-rim: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.1) 35%,
+    rgba(255, 255, 255, 0.03) 60%,
+    rgba(255, 255, 255, 0.28)
+  );
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 48%);
+  --glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.55);
+
+  --aulas: #0a84ff;
+  --aulas-txt: #0a84ff;
+  --provas: #ff453a;
+  --provas-txt: #ff453a;
+  --estudos: #bf5af2;
+  --estudos-txt: #bf5af2;
+  --estagio: #40c8e0;
+  --estagio-txt: #40c8e0;
+  --meta: #30d158;
+  --meta-txt: #30d158;
+  --lembretes: #ff9f0a;
+  --lembretes-txt: #ff9f0a;
+  --agua: #64d2ff;
+
+  /* Destaque padrão (azul) no escuro. */
+  --tint: #0a84ff;
+  --tint-txt: #409cff;
+  --tint-fill: #0a6fe0;
+  --on-tint: #ffffff;
+}
+:root[data-tema="escuro"][data-destaque="verde"],
+:root[data-tema="escuro"] [data-destaque="verde"] {
+  --tint: #30d158;
+  --tint-txt: #30d158;
+  --tint-fill: #30d158;
+  --on-tint: #000000;
+}
+:root[data-tema="escuro"][data-destaque="laranja"],
+:root[data-tema="escuro"] [data-destaque="laranja"] {
+  --tint: #ff9f0a;
+  --tint-txt: #ff9f0a;
+  --tint-fill: #ff9f0a;
+  --on-tint: #000000;
+}
+:root[data-tema="escuro"][data-destaque="grafite"],
+:root[data-tema="escuro"] [data-destaque="grafite"] {
+  --tint: var(--label);
+  --tint-txt: var(--label);
+  --tint-fill: var(--label);
+  --on-tint: var(--bg);
+}
+:root[data-tema="escuro"][data-destaque="azul"],
+:root[data-tema="escuro"] [data-destaque="azul"] {
+  --tint: #0a84ff;
+  --tint-txt: #409cff;
+  --tint-fill: #0a6fe0;
+  --on-tint: #ffffff;
+}
+/* escuro:fim */
+
+/* ---------- Tema automático: segue o aparelho */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --surface: #181b21;
-    --sidebar: #1c1f26;
-    --line: #2a2e37;
-    --line-soft: #23262e;
-    --line-strong: #363b46;
-    --ink: #eceef2;
-    --on-ink: #15171c;
-    --on-ink-2: #4a4f5c;
-    --ink-2: #d4d7de;
-    --text-2: #b4b9c4;
-    --muted: #8f95a2;
-    --faint: #666c79;
-    --active: #262a33;
-    --focus: #8fa3ff;
-    --danger: #ff8a5c;
-
-    --aulas: #6b84f5;
-    --aulas-bg: #1e2542;
-    --aulas-text: #a9b8ff;
-    --provas: #f47a58;
-    --provas-bg: #3b2119;
-    --provas-text: #ffab90;
-    --estudos: #2bbd91;
-    --estudos-bg: #12302a;
-    --estudos-text: #6fd3b0;
-    --estagio: #a777e6;
-    --estagio-bg: #2c2141;
-    --estagio-text: #cfb2f5;
-    --pessoal: #e8b52c;
-    --pessoal-bg: #352c12;
-    --pessoal-text: #f1cd6b;
-    --estudos-forte: #0e6b51;
-    --estudos-forte-2: #0c5c46;
-
-    --destaque: #262a34;
-    --on-destaque: #f5f6f8;
-    --on-destaque-2: #a9aebb;
-    --vidro: rgb(24 27 33 / 0.92);
-    --vidro-fundo: rgb(15 17 21 / 0.88);
-
-    --shadow-float: 0 8px 30px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
-    --shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.55);
-
+  /* auto:inicio */
+  :root[data-tema="auto"] {
     color-scheme: dark;
+    --bg: #000000;
+    --cell: #1c1c1e;
+    --label: #ffffff;
+    --label-2: #98989f;
+    --label-3: #545458;
+    --sep: rgba(84, 84, 88, 0.55);
+    --fill: rgba(120, 120, 128, 0.32);
+    --switch-off: #39393d;
+    --sel: rgba(255, 255, 255, 0.12);
+    --thumb: #636366;
+    --hero: #141416;
+    --scrim: rgba(0, 0, 0, 0.5);
+
+    --glass: rgba(44, 44, 48, 0.5);
+    --glass-rim: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.1) 35%,
+      rgba(255, 255, 255, 0.03) 60%,
+      rgba(255, 255, 255, 0.28)
+    );
+    --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 48%);
+    --glass-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.55);
+
+    --aulas: #0a84ff;
+    --aulas-txt: #0a84ff;
+    --provas: #ff453a;
+    --provas-txt: #ff453a;
+    --estudos: #bf5af2;
+    --estudos-txt: #bf5af2;
+    --estagio: #40c8e0;
+    --estagio-txt: #40c8e0;
+    --meta: #30d158;
+    --meta-txt: #30d158;
+    --lembretes: #ff9f0a;
+    --lembretes-txt: #ff9f0a;
+    --agua: #64d2ff;
+
+    /* Destaque padrão (azul) no escuro. */
+    --tint: #0a84ff;
+    --tint-txt: #409cff;
+    --tint-fill: #0a6fe0;
+    --on-tint: #ffffff;
   }
+  :root[data-tema="auto"][data-destaque="verde"],
+  :root[data-tema="auto"] [data-destaque="verde"] {
+    --tint: #30d158;
+    --tint-txt: #30d158;
+    --tint-fill: #30d158;
+    --on-tint: #000000;
+  }
+  :root[data-tema="auto"][data-destaque="laranja"],
+  :root[data-tema="auto"] [data-destaque="laranja"] {
+    --tint: #ff9f0a;
+    --tint-txt: #ff9f0a;
+    --tint-fill: #ff9f0a;
+    --on-tint: #000000;
+  }
+  :root[data-tema="auto"][data-destaque="grafite"],
+  :root[data-tema="auto"] [data-destaque="grafite"] {
+    --tint: var(--label);
+    --tint-txt: var(--label);
+    --tint-fill: var(--label);
+    --on-tint: var(--bg);
+  }
+  :root[data-tema="auto"][data-destaque="azul"],
+  :root[data-tema="auto"] [data-destaque="azul"] {
+    --tint: #0a84ff;
+    --tint-txt: #409cff;
+    --tint-fill: #0a6fe0;
+    --on-tint: #ffffff;
+  }
+  /* auto:fim */
 }
 
 /* Cada elemento com data-area recebe as cores da sua área em variáveis genéricas. */
 [data-area="aulas"] {
   --area: var(--aulas);
   --area-bg: var(--aulas-bg);
-  --area-text: var(--aulas-text);
+  --area-text: var(--aulas-txt);
 }
 [data-area="provas"] {
   --area: var(--provas);
   --area-bg: var(--provas-bg);
-  --area-text: var(--provas-text);
+  --area-text: var(--provas-txt);
 }
 [data-area="estudos"] {
   --area: var(--estudos);
   --area-bg: var(--estudos-bg);
-  --area-text: var(--estudos-text);
+  --area-text: var(--estudos-txt);
 }
 [data-area="estagio"] {
   --area: var(--estagio);
   --area-bg: var(--estagio-bg);
-  --area-text: var(--estagio-text);
+  --area-text: var(--estagio-txt);
 }
+[data-area="meta"] {
+  --area: var(--meta);
+  --area-bg: var(--meta-bg);
+  --area-text: var(--meta-txt);
+}
+[data-area="lembretes"],
 [data-area="pessoal"] {
-  --area: var(--pessoal);
-  --area-bg: var(--pessoal-bg);
-  --area-text: var(--pessoal-text);
+  --area: var(--lembretes);
+  --area-bg: var(--lembretes-bg);
+  --area-text: var(--lembretes-txt);
 }

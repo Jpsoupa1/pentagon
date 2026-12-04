@@ -97,6 +97,10 @@ export async function visaoDaExecucao(userId: string, runId: string): Promise<Ex
       })),
       conflitoDecisao: a.conflitoDecisao,
       plano: await propostaVisivel(userId, a),
+      categoria: a.descricao.meta?.categoria ?? null,
+      ferramenta: a.descricao.meta?.ferramenta ?? null,
+      resumo: a.descricao.meta?.resumo ?? null,
+      href: a.descricao.meta?.href ?? null,
     })),
   );
   const consulta = r.tipo === "consulta" || r.tipo === "acoes" ? r.consulta : null;

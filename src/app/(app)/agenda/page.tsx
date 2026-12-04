@@ -29,7 +29,7 @@ export default async function PaginaAgenda({ searchParams }: PageProps<"/agenda"
       <Agenda
         de={intervalo.de}
         fuso={dados.fuso}
-        ocorrencias={dados.ocorrencias.map((o) => ({
+        ocorrencias={[...dados.ocorrencias, ...dados.treinos].map((o) => ({
           chave: o.chave,
           origem: o.origem,
           eventId: o.eventId,

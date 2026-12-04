@@ -3,22 +3,39 @@ import Link from "next/link";
 import { CartaoAgora, type OcorrenciaCliente } from "@/components/telas/CartaoAgora";
 import { ListaLembretes } from "@/components/telas/ListaLembretes";
 import { ListaSessoes } from "@/components/telas/ListaSessoes";
+import { CartaoMeta } from "@/components/telas/meta/CartaoMeta";
+import { LinhaDaMeta } from "@/components/telas/meta/LinhaDaMeta";
 import { PlanoNoHoje } from "@/components/telas/plano/PlanoNoHoje";
 import { CartaoCardsHoje } from "@/components/telas/cards/CartaoCardsHoje";
-import { Icone } from "@/components/shell/icones";
 import { BotaoLink } from "@/components/ui/Botao";
 import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
 import { Contagem } from "@/components/ui/Contagem";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
-import { GraficoPentagono } from "@/components/ui/GraficoPentagono";
 import { LinhaAgenda } from "@/components/ui/LinhaAgenda";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
-import { dataCurta, dataLonga, duracaoTexto, horaLocal, partesLocais } from "@/lib/tempo";
+import { ASeguir } from "@/components/telas/hoje/ASeguir";
+import { BotoesDoTopo } from "@/components/telas/hoje/BotoesDoTopo";
+import { CartaoPentagono } from "@/components/telas/hoje/CartaoPentagono";
+import { ResumosDoDia } from "@/components/telas/hoje/ResumosDoDia";
+import h from "@/components/telas/hoje/Hoje.module.css";
+import { aSeguir, type EventoDoDia } from "@/lib/a-seguir";
+import { refeicaoDoPlano, perfilDaApi } from "@/lib/meta/adaptadores";
+import { formatarKcal } from "@/lib/meta/formato";
+import { metaDoDia, totaisDoDia } from "@/lib/meta/totais";
+import { calcularPentagono } from "@/lib/pentagono-dia";
+import {
+  intercalarPorHorario,
+  itensDaMetaNoDia,
+  type ItemMetaDoDia,
+} from "@/lib/meta/linha-do-dia";
+import { dataCurta, dataLonga, hmParaMin, horaLocal, partesLocais } from "@/lib/tempo";
 import type { Ocorrencia } from "@/server/agenda/recorrencia";
 import { alvoDeEdicao } from "@/lib/alvo";
 import { tituloDaSessao } from "@/server/estudos/trilha";
 import { exigirUsuario } from "@/server/sessao";
-import { painelHoje } from "@/server/servicos/agenda";
+import { painelHojeComAjustes } from "@/server/servicos/agenda";
+import { entradaDoPentagonoParaHome } from "@/server/servicos/pentagono";
+import { resumoDaMetaParaHome } from "@/server/servicos/meta";
 
 export const metadata: Metadata = { title: "Hoje" };
 
@@ -37,37 +54,100 @@ function paraCliente(o: Ocorrencia | null): OcorrenciaCliente | null {
   };
 }
 
-function saudacao(minutos: number) {
-  if (minutos < 12 * 60) return "Bom dia";
-  if (minutos < 18 * 60) return "Boa tarde";
-  return "Boa noite";
-}
-
 export default async function Hoje() {
   const usuario = await exigirUsuario();
   const agora = new Date();
-  const p = await painelHoje(usuario.id, agora);
-  const nome = usuario.name?.split(" ")[0];
+  const [{ painel: p, ajustes }, meta] = await Promise.all([
+    painelHojeComAjustes(usuario.id, agora),
+    resumoDaMetaParaHome(usuario.id, agora),
+  ]);
   const local = partesLocais(agora, p.fuso);
-  const totalSemana = Object.values(p.minutosPorArea).reduce((a, b) => a + b, 0);
+  const entrada = await entradaDoPentagonoParaHome(usuario.id, {
+    agora,
+    doDia: p.doDia,
+    meta,
+    ajustesLidos: ajustes,
+  });
+  const pentagono = entrada ? calcularPentagono(entrada) : null;
+
+  // Linha do dia: a agenda com as refeições e o treino da Meta nos seus horários. Se a agenda já
+  // trouxer um bloco da área Meta, o treino não entra de novo.
+  const daAgenda = p.doDia.map((o) => {
+    const inicio = partesLocais(o.inicio, p.fuso);
+    return {
+      origem: "agenda" as const,
+      o,
+      chave: o.chave,
+      minutos: o.diaInteiro || inicio.data !== p.hoje ? 0 : inicio.minutos,
+      diaInteiro: o.diaInteiro,
+      encerrado: o.fim < agora || Boolean(o.feita),
+    };
+  });
+  const daMeta = (
+    meta ? itensDaMetaNoDia(meta, { comTreino: !p.doDia.some((o) => o.areaId === "meta") }) : []
+  ).map((i: ItemMetaDoDia) => ({
+    origem: "meta" as const,
+    i,
+    chave: i.chave,
+    minutos: hmParaMin(i.inicio),
+    diaInteiro: i.tipo === "descanso",
+    encerrado: i.feito || (i.tipo === "treino" && hmParaMin(i.fim ?? i.inicio) <= local.minutos),
+  }));
+  const linhaDoDia = intercalarPorHorario(daAgenda, daMeta);
+  const kcalDaRefeicao = new Map((meta?.refeicoes ?? []).map((r) => [`refeicao:${r.id}`, r.kcal]));
+  const eventos: EventoDoDia[] = linhaDoDia.map((x) =>
+    x.origem === "agenda"
+      ? {
+          chave: x.chave,
+          titulo: x.o.titulo,
+          area: x.o.areaId,
+          inicioMin: x.minutos,
+          fimMin:
+            partesLocais(x.o.fim, p.fuso).data === p.hoje
+              ? partesLocais(x.o.fim, p.fuso).minutos
+              : 24 * 60,
+          diaInteiro: x.diaInteiro,
+          encerrado: x.encerrado,
+          detalhe: x.o.local ?? x.o.detalhe ?? null,
+        }
+      : {
+          chave: x.chave,
+          titulo: x.i.titulo,
+          area: "meta",
+          inicioMin: x.minutos,
+          fimMin: x.i.fim ? hmParaMin(x.i.fim) : null,
+          diaInteiro: x.diaInteiro,
+          encerrado: x.encerrado,
+          detalhe: kcalDaRefeicao.has(x.chave)
+            ? `${formatarKcal(kcalDaRefeicao.get(x.chave)!)} kcal`
+            : null,
+        },
+  );
+  const seguintes = aSeguir(eventos, local.minutos);
+  const kcal = meta
+    ? {
+        feitas: formatarKcal(
+          totaisDoDia(
+            meta.refeicoes.map(refeicaoDoPlano),
+            meta.refeicoes.filter((r) => r.feito).map((r) => r.id),
+          ).kcal,
+        ),
+        meta: formatarKcal(metaDoDia(perfilDaApi(meta.perfil)).kcal),
+      }
+    : null;
 
   return (
     <>
-      <CabecalhoPagina
-        sobre={dataLonga(p.hoje)}
-        titulo={`${saudacao(local.minutos)}${nome ? `, ${nome}` : ""}`}
-        acoes={
-          // No iPhone e no iPad vertical as abas não têm o assistente: o atalho fica aqui.
-          <BotaoLink
-            href="/voz"
-            variante="secundario"
-            pequeno
-            aria-label="Abrir o assistente de voz"
-          >
-            <Icone nome="microfone" tamanho={18} /> Assistente
-          </BotaoLink>
-        }
-      />
+      <CabecalhoPagina sobre={dataLonga(p.hoje)} titulo="Hoje" botoes={<BotoesDoTopo />} />
+      <div className={h.cima}>
+        {pentagono && <CartaoPentagono resultado={pentagono} />}
+        <ASeguir itens={seguintes} />
+        <ResumosDoDia
+          kcal={kcal}
+          prova={entrada ? entrada.prova : undefined}
+          estudos={entrada?.estudos ?? null}
+        />
+      </div>
       <div className={layout.colunas}>
         <div className={layout.pilha}>
           <CartaoAgora
@@ -76,6 +156,7 @@ export default async function Hoje() {
             fuso={p.fuso}
             agoraServidor={Math.floor(agora.getTime() / 60_000) * 60_000}
           />
+          {meta && <CartaoMeta hoje={meta} minutosAgora={local.minutos} />}
           {p.plano?.iniciado === false && (
             <Cartao aria-labelledby="comece-plano">
               <CartaoCabeca titulo={<span id="comece-plano">Comece o plano</span>} />
@@ -94,24 +175,30 @@ export default async function Hoje() {
               titulo={<span id="linha-do-dia">Linha do dia</span>}
               acao={<Link href="/agenda">Ver agenda</Link>}
             />
-            {p.doDia.length ? (
+            {linhaDoDia.length ? (
               <ul className={layout.lista}>
-                {p.doDia.map((o) => (
-                  <LinhaAgenda
-                    key={o.chave}
-                    hora={o.diaInteiro ? "dia" : horaLocal(o.inicio, p.fuso)}
-                    area={o.areaId}
-                    titulo={o.titulo}
-                    meta={
-                      o.diaInteiro
-                        ? "Dia inteiro"
-                        : `${horaLocal(o.inicio, p.fuso)} – ${horaLocal(o.fim, p.fuso)}${o.local ? ` · ${o.local}` : ""}${o.movida ? " · horário mudado hoje" : ""}${o.noEstagio ? " · no estágio" : ""}${o.feita ? " · feita" : ""}`
-                    }
-                    detalhe={o.detalhe}
-                    passada={o.fim < agora || o.feita}
-                    editar={alvoDeEdicao(o)}
-                  />
-                ))}
+                {linhaDoDia.map((x) => {
+                  if (x.origem === "meta") {
+                    return <LinhaDaMeta key={x.chave} item={x.i} passada={x.encerrado} />;
+                  }
+                  const o = x.o;
+                  return (
+                    <LinhaAgenda
+                      key={o.chave}
+                      hora={o.diaInteiro ? "dia" : horaLocal(o.inicio, p.fuso)}
+                      area={o.areaId}
+                      titulo={o.titulo}
+                      meta={
+                        o.diaInteiro
+                          ? "Dia inteiro"
+                          : `${horaLocal(o.inicio, p.fuso)} – ${horaLocal(o.fim, p.fuso)}${o.local ? ` · ${o.local}` : ""}${o.movida ? " · horário mudado hoje" : ""}${o.noEstagio ? " · no estágio" : ""}${o.feita ? " · feita" : ""}`
+                      }
+                      detalhe={o.detalhe}
+                      passada={o.fim < agora || o.feita}
+                      editar={alvoDeEdicao(o)}
+                    />
+                  );
+                })}
               </ul>
             ) : (
               <EstadoVazio>Nada na agenda de hoje.</EstadoVazio>
@@ -135,13 +222,6 @@ export default async function Hoje() {
           )}
         </div>
         <div className={layout.pilha}>
-          <Cartao aria-labelledby="equilibrio">
-            <CartaoCabeca
-              titulo={<span id="equilibrio">Equilíbrio da semana</span>}
-              acao={<span className="mono">{duracaoTexto(totalSemana)}</span>}
-            />
-            <GraficoPentagono minutos={p.minutosPorArea} />
-          </Cartao>
           <Cartao aria-labelledby="prazos">
             <CartaoCabeca
               titulo={<span id="prazos">Próximos prazos</span>}

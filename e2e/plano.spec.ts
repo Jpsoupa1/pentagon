@@ -325,6 +325,9 @@ test("Hoje: o bloco em Cards e Cerebro mostra os cards do dia, os erros vencidos
     await blocos.getByRole("button", { name: "Voltar ao que o plano manda" }).click();
     await expect(page.getByRole("region", { name: "Cards e Cerebro" })).toHaveCount(0);
   } finally {
+    // Desfaz a troca de conteúdo mesmo se o teste cair no meio: sem isso o retry abre Hoje com o
+    // bloco já trocado e falha no primeiro toHaveCount(0), escondendo o erro de verdade.
+    await page.request.put("/api/plano/blocos/projeto/troca", { data: { escolha: null } });
     await page.request.delete(`/api/estudos/erros/${id}`);
   }
 });
@@ -344,11 +347,16 @@ test("Plano: o caderno de erros lista o vencido, e revisar com Acertei o tira da
     const caderno = page.getByRole("region", { name: "Caderno de erros" });
     await expect(caderno.getByRole("button", { name: "Anotar erro" })).toBeVisible();
     await expect(caderno.getByText(tema)).toBeVisible();
+    // A lista tira o erro na hora (otimista); só depois do PATCH o servidor já refletiu.
+    const gravou = page.waitForResponse(
+      (r) => r.request().method() === "PATCH" && r.url().includes(`/api/estudos/erros/${id}`),
+    );
     await caderno
       .getByRole("listitem")
       .filter({ hasText: tema })
       .getByRole("button", { name: "Acertei" })
       .click();
+    await gravou;
     await expect(caderno.getByText(tema)).toHaveCount(0);
     const lista = await (await page.request.get("/api/estudos/erros")).json();
     expect(lista.some((e: { id: string }) => e.id === id)).toBe(false);

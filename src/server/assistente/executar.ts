@@ -12,7 +12,14 @@ import {
   type ConsultaDoPlano,
   type JanelaConsulta,
 } from "../db/schema";
-import { Conflito, LimiteExcedido, NaoEncontrado, Proibido, SemCreditos } from "../erros";
+import {
+  Conflito,
+  EntradaInvalida,
+  LimiteExcedido,
+  NaoEncontrado,
+  Proibido,
+  SemCreditos,
+} from "../erros";
 import { obterAjustes } from "../servicos/ajustes";
 import { proximosPrazos } from "../servicos/avaliacoes";
 import { listarDisciplinas } from "../servicos/disciplinas";
@@ -25,7 +32,8 @@ import {
   type Execucao,
   type NomeFerramenta,
 } from "./ferramentas";
-import { FERRAMENTAS, INSTRUCOES } from "./instrucoes";
+import { podeUsarMeta } from "../servicos/meta";
+import { ferramentasPara, instrucoesPara } from "./instrucoes";
 import { confirmarConclusao, type Confirmacao } from "./plano";
 import { desfazerAcaoGravada, fotoAtual, obterAcao } from "./registro";
 
@@ -101,7 +109,12 @@ type Resposta = ReturnType<typeof esquemas.responder.parse>;
 
 function mensagemDeFalha(e: unknown): string {
   if (e instanceof ZodError) return "Dados inválidos para essa ação.";
-  if (e instanceof NaoEncontrado || e instanceof Conflito || e instanceof Proibido)
+  if (
+    e instanceof NaoEncontrado ||
+    e instanceof Conflito ||
+    e instanceof Proibido ||
+    e instanceof EntradaInvalida
+  )
     return e.message;
   console.error("Ferramenta do assistente falhou", e);
   return "Erro interno ao executar essa ação.";
@@ -154,12 +167,18 @@ export async function executarAssistente(
     .values({ userId, texto, modelo })
     .returning({ id: assistantRuns.id });
 
+  // Quem não pode usar a Meta não recebe as ferramentas nem o texto dela, e o servidor também as nega.
+  const comMeta = await podeUsarMeta(userId);
+  const instrucoes = instrucoesPara(comMeta);
+  const ferramentas = ferramentasPara(comMeta);
+
   const contexto = await montarContexto(userId, texto, agora);
   const ex: Execucao = {
     userId,
     runId: run.id,
     fuso: contexto.fuso,
     agora,
+    texto,
     consultasDoPlano: [],
   };
   const mensagens: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: contexto.texto }];
@@ -174,8 +193,8 @@ export async function executarAssistente(
         model: modelo,
         max_tokens: MAX_TOKENS,
         // Instruções e ferramentas se repetem em toda chamada: ficam no cache.
-        system: [{ type: "text", text: INSTRUCOES, cache_control: { type: "ephemeral" } }],
-        tools: FERRAMENTAS,
+        system: [{ type: "text", text: instrucoes, cache_control: { type: "ephemeral" } }],
+        tools: ferramentas,
         tool_choice: { type: "auto" },
         output_config: { effort: "low" },
         betas: ["server-side-fallback-2026-07-01"],
@@ -378,7 +397,8 @@ export async function obterExecucao(userId: string, runId: string) {
 /** Desfaz uma ação (ou descarta uma proposta). */
 export async function desfazerAcao(userId: string, id: string) {
   return naTransacao(async () => {
-    const a = await obterAcao(userId, id);
+    // Trava a ação: o segundo desfazer espera o primeiro e então a encontra já desfeita.
+    const a = await obterAcao(userId, id, { travar: true });
     if (a.status === "proposta") {
       await db()
         .update(assistantActions)

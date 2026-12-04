@@ -14,7 +14,7 @@ import s from "./Agenda.module.css";
 
 export type OcorrenciaAgenda = {
   chave: string;
-  origem: "evento" | "sessao" | "bloco" | "marco" | "feriado";
+  origem: "evento" | "sessao" | "bloco" | "marco" | "feriado" | "treino";
   eventId: string;
   dataOriginal: string;
   recorrente: boolean;
@@ -210,6 +210,7 @@ export function Agenda({
                 {a.nome}
               </option>
             ))}
+            {ocorrencias.some((o) => o.areaId === "meta") && <option value="meta">Meta</option>}
           </select>
         </label>
       </div>

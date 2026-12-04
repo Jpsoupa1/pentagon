@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -12,21 +13,32 @@ import {
   primaryKey,
   smallint,
   text,
+  time,
   timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 import { categoriasSessao, turnos } from "../../lib/estudos";
+import type { AcaoMeta } from "../../lib/assistente";
+import type { ItemRefeicao } from "../../lib/meta-api";
 import type { Avaliacao, BlocosPlanoAjustes, Recrutamento } from "../../lib/plano";
 import { precosRecurso, tiposAvaliacaoRoadmap, tiposPortao } from "../../lib/roadmap";
 import {
   areaIds,
   assessmentKinds,
+  chavesRefeicao,
+  coresDestaque,
+  LIMITES_AJUSTE,
+  letrasTreino,
   modosCard,
   origensCard,
+  origensPesagem,
   repeticoes,
   resultadosCard,
+  statusAjuste,
+  temas,
+  tiposAjuste,
   type AreaId as AreaIdDominio,
   type HorariosEstudo,
 } from "../../lib/dominio";
@@ -44,6 +56,13 @@ const dono = () =>
   text("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" });
+
+/** Condição `coluna IN (...)` para os `check` de colunas de texto com valores fixos do domínio. */
+const noConjunto = (coluna: AnyPgColumn, valores: readonly string[]) =>
+  sql`${coluna} IN (${sql.join(
+    valores.map((v) => sql.raw(`'${v}'`)),
+    sql`, `,
+  )})`;
 
 // ---------------------------------------------------------------- Auth.js
 
@@ -301,7 +320,11 @@ export const studySessions = pgTable(
     feitaEm: timestamp("feita_em", tz),
     updatedAt: atualizadoEm(),
   },
-  (t) => [uniqueIndex("study_sessions_track_data_turno_uq").on(t.trackId, t.data, t.turno)],
+  (t) => [
+    uniqueIndex("study_sessions_track_data_turno_uq").on(t.trackId, t.data, t.turno),
+    // O pentágono do dia soma as sessões feitas num intervalo de `feita_em` de um usuário.
+    index("study_sessions_user_feita_idx").on(t.userId, t.feitaEm),
+  ],
 );
 
 /** Revisão de sexta de uma semana: etapas do roteiro feitas, nota de 0 a 10 e pontos fracos. */
@@ -619,6 +642,7 @@ export const notificationTargetEnum = pgEnum("notification_target", [
   "lembrete",
   "bloco",
   "folga",
+  "meta",
 ]);
 export const notificationStatusEnum = pgEnum("notification_status", [
   "agendada",
@@ -661,35 +685,58 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
 
 // ---------------------------------------------------------------- Ajustes
 
-export const settings = pgTable("settings", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => users.id, { onDelete: "cascade" }),
-  fuso: text("fuso").notNull().default("America/Sao_Paulo"),
-  avisoMin: integer("aviso_min").notNull().default(10),
-  periodoInicio: date("periodo_inicio"),
-  periodoFim: date("periodo_fim"),
-  horariosEstudo: jsonb("horarios_estudo").$type<HorariosEstudo>(),
-  /** Quantos cards a sessão do dia mostra. */
-  limiteCards: smallint("limite_cards").notNull().default(20),
-  /** Quando o seed da rotina pessoal rodou: evita recriar o que o usuário apagou. */
-  rotinaSemeadaEm: timestamp("rotina_semeada_em", tz),
-  /** Fim da primeira abertura do plano AI Engineer; nulo até lá. */
-  planoIniciadoEm: timestamp("plano_iniciado_em", tz),
-  /** Quando a migração de dados do plano rodou (uma vez por usuário). */
-  planoMigradoEm: timestamp("plano_migrado_em", tz),
-  /** Horários e durações dos blocos de estudo; nulo usa os padrões do app. */
-  blocosPlano: jsonb("blocos_plano").$type<BlocosPlanoAjustes>(),
-  /** Hora (HH:MM) da pergunta "Hoje tem folga no estágio?". */
-  perguntaFolga: text("pergunta_folga").notNull().default("07:40"),
-  /** Minutos de antecedência do aviso de cada bloco. */
-  avisoBlocosMin: integer("aviso_blocos_min").notNull().default(5),
-  areasNoFeed: areaEnum("areas_no_feed")
-    .array()
-    .notNull()
-    .default(sql`ARRAY['aulas','provas','estudos','estagio','pessoal']::area_id[]`),
-  updatedAt: atualizadoEm(),
-});
+export const settings = pgTable(
+  "settings",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    fuso: text("fuso").notNull().default("America/Sao_Paulo"),
+    avisoMin: integer("aviso_min").notNull().default(10),
+    periodoInicio: date("periodo_inicio"),
+    periodoFim: date("periodo_fim"),
+    horariosEstudo: jsonb("horarios_estudo").$type<HorariosEstudo>(),
+    /** Quantos cards a sessão do dia mostra. */
+    limiteCards: smallint("limite_cards").notNull().default(20),
+    /** Quando o seed da rotina pessoal rodou: evita recriar o que o usuário apagou. */
+    rotinaSemeadaEm: timestamp("rotina_semeada_em", tz),
+    /** Fim da primeira abertura do plano AI Engineer; nulo até lá. */
+    planoIniciadoEm: timestamp("plano_iniciado_em", tz),
+    /** Quando a migração de dados do plano rodou (uma vez por usuário). */
+    planoMigradoEm: timestamp("plano_migrado_em", tz),
+    /** Horários e durações dos blocos de estudo; nulo usa os padrões do app. */
+    blocosPlano: jsonb("blocos_plano").$type<BlocosPlanoAjustes>(),
+    /** Hora (HH:MM) da pergunta "Hoje tem folga no estágio?". */
+    perguntaFolga: text("pergunta_folga").notNull().default("07:40"),
+    /** Minutos de antecedência do aviso de cada bloco. */
+    avisoBlocosMin: integer("aviso_blocos_min").notNull().default(5),
+    areasNoFeed: areaEnum("areas_no_feed")
+      .array()
+      .notNull()
+      .default(sql`ARRAY['aulas','provas','estudos','estagio','pessoal']::area_id[]`),
+    tema: text("tema").notNull().default("auto"),
+    /** Sem uso desde o Pentagon Glass; a coluna sai do banco no plano 2 (migrations rodam antes do código novo). */
+    movimentoFundo: boolean("movimento_fundo").notNull().default(true),
+    corDestaque: text("cor_destaque").notNull().default("azul"),
+    /** Minutos de estudo que fecham o eixo Estudos do pentágono no dia. */
+    metaEstudoMin: smallint("meta_estudo_min").notNull().default(120),
+    notifMeta: boolean("notif_meta").notNull().default(true),
+    notifProvas3d: boolean("notif_provas_3d").notNull().default(true),
+    silencioAula: boolean("silencio_aula").notNull().default(false),
+    assistenteAtalho: boolean("assistente_atalho").notNull().default(true),
+    assistenteMostrarFeito: boolean("assistente_mostrar_feito").notNull().default(true),
+    /** Quando o seed da Meta rodou (uma vez por usuário que recebe o conteúdo pessoal). */
+    metaSemeadaEm: timestamp("meta_semeada_em", tz),
+    /** Aviso único da Meta Hoje: a Academia antiga foi mantida porque o usuário a tinha alterado. */
+    metaAvisoAcademia: text("meta_aviso_academia"),
+    updatedAt: atualizadoEm(),
+  },
+  (t) => [
+    check("settings_tema", noConjunto(t.tema, temas)),
+    check("settings_cor_destaque", noConjunto(t.corDestaque, coresDestaque)),
+    check("settings_meta_estudo_min", sql`${t.metaEstudoMin} BETWEEN 15 AND 600`),
+  ],
+);
 
 /** Feriado: cancela as ocorrências das áreas escolhidas naquele dia (por padrão, aulas e estágio). */
 export const holidays = pgTable(
@@ -782,6 +829,12 @@ export const entidadesDoAssistente = [
   "avaliacao",
   "falta",
   "item_plano",
+  // Meta: cada ferramenta de voz grava a linha que mexeu (o desfazer volta a ela).
+  "meta_refeicao_log",
+  "meta_dia",
+  "meta_serie",
+  "meta_pesagem",
+  "meta_sessao",
 ] as const;
 export const assistantEntityEnum = pgEnum("assistant_entity", entidadesDoAssistente);
 
@@ -790,6 +843,8 @@ export type DescricaoDaAcao = {
   areaId: AreaIdDominio | null;
   titulo: string;
   campos: { rotulo: string; antes: string | null; depois: string | null }[];
+  /** Só nas ações da Meta: dá o tile, o resumo e o link do painel. */
+  meta?: AcaoMeta;
 };
 
 export type ConflitoDaAcao = {
@@ -1018,4 +1073,296 @@ export const arquivamentos = pgTable(
     arquivadoEm: timestamp("arquivado_em", tz).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.tipo, t.chave] })],
+);
+
+// ---------------------------------------------------------------- Meta (dieta, treino e peso)
+
+/** Perfil e metas (uma linha por usuário). Os ajustes aplicados somam às metas do plano. */
+export const metaPerfil = pgTable(
+  "meta_perfil",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    alturaCm: smallint("altura_cm").notNull(),
+    pesoInicialKg: numeric("peso_inicial_kg", { precision: 5, scale: 2 }).notNull(),
+    dataInicial: date("data_inicial").notNull(),
+    meta1Kg: numeric("meta1_kg", { precision: 5, scale: 2 }).notNull(),
+    meta1Data: date("meta1_data").notNull(),
+    meta2Kg: numeric("meta2_kg", { precision: 5, scale: 2 }).notNull(),
+    ritmo2Min: numeric("ritmo2_min", { precision: 3, scale: 2 }).notNull(),
+    ritmo2Max: numeric("ritmo2_max", { precision: 3, scale: 2 }).notNull(),
+    kcalDia: integer("kcal_dia").notNull(),
+    proteinaG: integer("proteina_g").notNull(),
+    carboG: integer("carbo_g").notNull(),
+    gorduraG: integer("gordura_g").notNull(),
+    aguaMl: integer("agua_ml").notNull(),
+    creatinaG: smallint("creatina_g").notNull(),
+    ajusteKcalAplicado: integer("ajuste_kcal_aplicado").notNull().default(0),
+    ajusteCarboAplicado: integer("ajuste_carbo_aplicado").notNull().default(0),
+    limiarBaixo: numeric("limiar_baixo", { precision: 3, scale: 2 }).notNull().default("0.25"),
+    limiarAlto: numeric("limiar_alto", { precision: 3, scale: 2 }).notNull().default("0.60"),
+    kcalSomar: integer("kcal_somar").notNull().default(250),
+    kcalTirar: integer("kcal_tirar").notNull().default(200),
+    lembretePesagemAtivo: boolean("lembrete_pesagem_ativo").notNull().default(true),
+    lembretePesagemHorario: time("lembrete_pesagem_horario").notNull().default("06:30"),
+    lembreteCreatinaAtivo: boolean("lembrete_creatina_ativo").notNull().default(true),
+    lembreteCreatinaHorario: time("lembrete_creatina_horario").notNull().default("12:30"),
+    createdAt: criadoEm(),
+    updatedAt: atualizadoEm(),
+  },
+  (t) => [
+    // O total aplicado nunca foge da faixa: um ajuste errado não leva a meta para um valor absurdo.
+    check(
+      "meta_perfil_ajuste_kcal",
+      sql`${t.ajusteKcalAplicado} BETWEEN -${sql.raw(String(LIMITES_AJUSTE.acumuladoKcal))} AND ${sql.raw(String(LIMITES_AJUSTE.acumuladoKcal))}`,
+    ),
+    check(
+      "meta_perfil_ajuste_carbo",
+      sql`${t.ajusteCarboAplicado} BETWEEN -${sql.raw(String(LIMITES_AJUSTE.acumuladoCarboG))} AND ${sql.raw(String(LIMITES_AJUSTE.acumuladoCarboG))}`,
+    ),
+  ],
+);
+
+/** Macros por refeição ficam em décimos (kcal inclusive), para o total do dia fechar com a soma. */
+export const metaRefeicoes = pgTable(
+  "meta_refeicoes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    chave: text("chave").notNull(),
+    ordem: smallint("ordem").notNull(),
+    nome: text("nome").notNull(),
+    horario: time("horario").notNull(),
+    itens: jsonb("itens").$type<ItemRefeicao[]>().notNull().default([]),
+    kcal: numeric("kcal", { precision: 6, scale: 1 }).notNull(),
+    proteinaG: numeric("proteina_g", { precision: 6, scale: 1 }).notNull(),
+    carboG: numeric("carbo_g", { precision: 6, scale: 1 }).notNull(),
+    gorduraG: numeric("gordura_g", { precision: 6, scale: 1 }).notNull(),
+    substituicoes: jsonb("substituicoes").$type<string[]>().notNull().default([]),
+    ativo: boolean("ativo").notNull().default(true),
+    lembreteAtivo: boolean("lembrete_ativo").notNull().default(true),
+    lembreteHorario: time("lembrete_horario"),
+    createdAt: criadoEm(),
+  },
+  (t) => [
+    uniqueIndex("meta_refeicoes_user_chave_uq").on(t.userId, t.chave),
+    check("meta_refeicoes_chave", noConjunto(t.chave, chavesRefeicao)),
+  ],
+);
+
+export const metaRefeicaoLog = pgTable(
+  "meta_refeicao_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    data: date("data").notNull(),
+    refeicaoId: uuid("refeicao_id")
+      .notNull()
+      .references(() => metaRefeicoes.id, { onDelete: "cascade" }),
+    feito: boolean("feito").notNull().default(true),
+    marcadoEm: timestamp("marcado_em", tz),
+    createdAt: criadoEm(),
+  },
+  (t) => [
+    uniqueIndex("meta_refeicao_log_user_data_refeicao_uq").on(t.userId, t.data, t.refeicaoId),
+  ],
+);
+
+/** Água, suplementos e peso opcional de um dia. `aguaHistorico` guarda as variações, para desfazer. */
+export const metaDia = pgTable(
+  "meta_dia",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    data: date("data").notNull(),
+    aguaMl: integer("agua_ml").notNull().default(0),
+    aguaHistorico: jsonb("agua_historico").$type<number[]>().notNull().default([]),
+    creatina: boolean("creatina").notNull().default(false),
+    whey: boolean("whey").notNull().default(false),
+    pesoOpcionalKg: numeric("peso_opcional_kg", { precision: 5, scale: 2 }),
+    createdAt: criadoEm(),
+    updatedAt: atualizadoEm(),
+  },
+  (t) => [
+    uniqueIndex("meta_dia_user_data_uq").on(t.userId, t.data),
+    check("meta_dia_agua", sql`${t.aguaMl} BETWEEN 0 AND 10000`),
+  ],
+);
+
+export const metaTreinos = pgTable(
+  "meta_treinos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    letra: text("letra").notNull(),
+    nome: text("nome").notNull(),
+    /** 0 = domingo ... 6 = sábado. */
+    diaSemana: smallint("dia_semana").notNull(),
+    horarioInicio: time("horario_inicio").notNull(),
+    horarioFim: time("horario_fim").notNull(),
+    lembreteAtivo: boolean("lembrete_ativo").notNull().default(true),
+    createdAt: criadoEm(),
+  },
+  (t) => [
+    uniqueIndex("meta_treinos_user_letra_uq").on(t.userId, t.letra),
+    check("meta_treinos_letra", noConjunto(t.letra, letrasTreino)),
+    check("meta_treinos_dia", sql`${t.diaSemana} BETWEEN 0 AND 6`),
+  ],
+);
+
+export const metaExercicios = pgTable(
+  "meta_exercicios",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    treinoId: uuid("treino_id")
+      .notNull()
+      .references(() => metaTreinos.id, { onDelete: "cascade" }),
+    ordem: smallint("ordem").notNull(),
+    nome: text("nome").notNull(),
+    series: smallint("series").notNull(),
+    repsMin: smallint("reps_min").notNull(),
+    repsMax: smallint("reps_max").notNull(),
+    porPerna: boolean("por_perna").notNull().default(false),
+    descansoS: smallint("descanso_s").notNull(),
+    incrementoKg: numeric("incremento_kg", { precision: 4, scale: 2 }).notNull(),
+    variantes: text("variantes")
+      .array()
+      .notNull()
+      .default(sql`ARRAY[]::text[]`),
+    /** Outros nomes que a voz entende (ex.: "agacha"). */
+    apelidos: text("apelidos")
+      .array()
+      .notNull()
+      .default(sql`ARRAY[]::text[]`),
+    /** Inativo: saiu do plano importado, mas tem séries registradas, então fica só no histórico. */
+    ativo: boolean("ativo").notNull().default(true),
+    createdAt: criadoEm(),
+  },
+  (t) => [uniqueIndex("meta_exercicios_user_treino_ordem_uq").on(t.userId, t.treinoId, t.ordem)],
+);
+
+/** Uma ida à academia. No máximo uma sessão aberta por treino e dia; concluir é um ato explícito. */
+export const metaSessoes = pgTable(
+  "meta_sessoes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    data: date("data").notNull(),
+    // Sem cascade: apagar um treino com sessões tem de falhar (o histórico é do usuário). `no action`
+    // confere ao fim do comando, então apagar o usuário inteiro continua levando tudo junto.
+    treinoId: uuid("treino_id")
+      .notNull()
+      .references(() => metaTreinos.id, { onDelete: "no action" }),
+    iniciadoEm: timestamp("iniciado_em", tz).notNull().defaultNow(),
+    concluidoEm: timestamp("concluido_em", tz),
+  },
+  (t) => [
+    index("meta_sessoes_user_treino_idx").on(t.userId, t.treinoId, t.concluidoEm),
+    uniqueIndex("meta_sessoes_aberta_uq")
+      .on(t.userId, t.treinoId, t.data)
+      .where(sql`${t.concluidoEm} IS NULL`),
+  ],
+);
+
+/** Uma série. `chaveIdem` vem do cliente: reenviar a mesma chave (fila offline) não duplica. */
+export const metaSeriesLog = pgTable(
+  "meta_series_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    sessaoId: uuid("sessao_id")
+      .notNull()
+      .references(() => metaSessoes.id, { onDelete: "cascade" }),
+    // Sem cascade, como em `meta_sessoes.treino_id`: exercício com série registrada não se apaga.
+    exercicioId: uuid("exercicio_id")
+      .notNull()
+      .references(() => metaExercicios.id, { onDelete: "no action" }),
+    numero: smallint("numero").notNull(),
+    cargaKg: numeric("carga_kg", { precision: 6, scale: 2 }).notNull(),
+    reps: smallint("reps").notNull(),
+    concluida: boolean("concluida").notNull().default(true),
+    variante: text("variante"),
+    registradoEm: timestamp("registrado_em", tz).notNull().defaultNow(),
+    chaveIdem: text("chave_idem").notNull(),
+  },
+  (t) => [
+    uniqueIndex("meta_series_log_user_chave_uq").on(t.userId, t.chaveIdem),
+    uniqueIndex("meta_series_log_serie_uq").on(t.userId, t.sessaoId, t.exercicioId, t.numero),
+    index("meta_series_log_exercicio_idx").on(t.userId, t.exercicioId),
+  ],
+);
+
+/** Pesagem. Uma oficial por semana (segunda a domingo) é regra do serviço; o índice só barra duas no mesmo dia. */
+export const metaPesagens = pgTable(
+  "meta_pesagens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    data: date("data").notNull(),
+    pesoKg: numeric("peso_kg", { precision: 5, scale: 2 }).notNull(),
+    oficial: boolean("oficial").notNull().default(false),
+    origem: text("origem").notNull().default("app"),
+    createdAt: criadoEm(),
+  },
+  (t) => [
+    index("meta_pesagens_user_data_idx").on(t.userId, t.data),
+    uniqueIndex("meta_pesagens_oficial_dia_uq")
+      .on(t.userId, t.data)
+      .where(sql`${t.oficial}`),
+    // A pesagem opcional da tela Hoje é uma por dia e nunca oficial.
+    uniqueIndex("meta_pesagens_hoje_dia_uq")
+      .on(t.userId, t.data)
+      .where(sql`${t.origem} = 'hoje'`),
+    check("meta_pesagens_origem", noConjunto(t.origem, origensPesagem)),
+    check("meta_pesagens_hoje_nao_oficial", sql`NOT (${t.origem} = 'hoje' AND ${t.oficial})`),
+  ],
+);
+
+export const metaMedidas = pgTable(
+  "meta_medidas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    data: date("data").notNull(),
+    bracoCm: numeric("braco_cm", { precision: 4, scale: 1 }),
+    peitoCm: numeric("peito_cm", { precision: 4, scale: 1 }),
+    cinturaCm: numeric("cintura_cm", { precision: 4, scale: 1 }),
+    coxaCm: numeric("coxa_cm", { precision: 4, scale: 1 }),
+    createdAt: criadoEm(),
+  },
+  (t) => [uniqueIndex("meta_medidas_user_data_uq").on(t.userId, t.data)],
+);
+
+/** Sugestão de ajuste de calorias. `kcal` e `carboG` são sempre positivos; o `tipo` dá o sinal. */
+export const metaAjustes = pgTable(
+  "meta_ajustes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: dono(),
+    data: date("data").notNull(),
+    tipo: text("tipo").notNull(),
+    kcal: integer("kcal").notNull(),
+    carboG: integer("carbo_g").notNull(),
+    status: text("status").notNull().default("pendente"),
+    decididoEm: timestamp("decidido_em", tz),
+    pesagemBaseId: uuid("pesagem_base_id").references(() => metaPesagens.id, {
+      onDelete: "set null",
+    }),
+    createdAt: criadoEm(),
+  },
+  (t) => [
+    index("meta_ajustes_user_data_idx").on(t.userId, t.data),
+    // Nunca duas sugestões pendentes ao mesmo tempo.
+    uniqueIndex("meta_ajustes_pendente_uq")
+      .on(t.userId)
+      .where(sql`${t.status} = 'pendente'`),
+    check("meta_ajustes_tipo", noConjunto(t.tipo, tiposAjuste)),
+    check("meta_ajustes_status", noConjunto(t.status, statusAjuste)),
+    check(
+      "meta_ajustes_valores",
+      sql`${t.kcal} BETWEEN ${sql.raw(String(LIMITES_AJUSTE.kcal.min))} AND ${sql.raw(String(LIMITES_AJUSTE.kcal.max))} AND ${t.carboG} BETWEEN ${sql.raw(String(LIMITES_AJUSTE.carboG.min))} AND ${sql.raw(String(LIMITES_AJUSTE.carboG.max))}`,
+    ),
+  ],
 );

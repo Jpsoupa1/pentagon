@@ -44,6 +44,12 @@ import {
 } from "../servicos/lembretes";
 import { consultarPlano, proporConclusao } from "./plano";
 import {
+  DESCRICOES_META,
+  ehFerramentaMeta,
+  esquemasMeta,
+  executarFerramentaMeta,
+} from "./ferramentas-meta";
+import {
   chaveExcecao,
   descricao,
   diasTexto,
@@ -61,6 +67,8 @@ export type Execucao = {
   agora: Date;
   /** Respostas do plano montadas pelo app nesta execução (a tela mostra estas, não o resumo da IA). */
   consultasDoPlano: string[];
+  /** O pedido falado, para as regras que dependem do que o usuário disse (pesagem oficial). */
+  texto?: string;
 };
 
 // ---------------------------------------------------------------- Identificadores dos itens
@@ -144,6 +152,8 @@ export async function dadosDoIntervalo(userId: string, de: string, ate: string, 
 // ---------------------------------------------------------------- Esquemas das ferramentas
 
 const area = z.enum(areaIds);
+// A área Meta vem do treino e das refeições: itens da agenda criados ou editados não a usam.
+const areaDoItem = area.exclude(["meta"]);
 const textoCurto = (max: number) => z.string().trim().min(1).max(max);
 
 export const esquemas = {
@@ -153,7 +163,7 @@ export const esquemas = {
   }),
   criar_compromisso: z.object({
     titulo: textoCurto(120),
-    area,
+    area: areaDoItem,
     data: dataSchema.describe("Dia do compromisso (ou da primeira vez, se repetir)"),
     hora: horaSchema.describe("Hora de início, HH:MM"),
     duracao_min: z.number().int().min(5).max(1440).describe("Duração em minutos"),
@@ -181,7 +191,7 @@ export const esquemas = {
     data: dataSchema,
     hora: horaSchema,
     repetir: z.enum(repeticoes).optional(),
-    area: area.optional(),
+    area: areaDoItem.optional(),
   }),
   concluir_lembrete: z.object({ item: z.string().describe("Chave `lembrete:<id>`") }),
   consultar_plano: z.object({
@@ -221,6 +231,7 @@ export const esquemas = {
       .optional()
       .describe("Para compromissos: só aquele dia ou o compromisso inteiro"),
   }),
+  ...esquemasMeta,
   responder: z.object({
     tipo: z.enum(["acoes", "consulta", "fora_do_escopo"]),
     resumo: z.string().max(300).describe("Uma frase curta para o registro"),
@@ -261,6 +272,7 @@ export const DESCRICOES: Record<NomeFerramenta, string> = {
   marcar_falta: "Registra falta numa disciplina num dia.",
   propor_exclusao:
     "Propõe apagar um compromisso (um dia ou todos), lembrete ou avaliação. Nada é apagado: o usuário confirma na tela.",
+  ...DESCRICOES_META,
   responder:
     "Termina o pedido. Chame sempre, uma única vez, depois das outras ferramentas. tipo: `acoes` (algo foi feito ou proposto), `consulta` (pergunta sobre a agenda, com a janela, ou sobre o plano, depois de consultar_plano) ou `fora_do_escopo`.",
 };
@@ -338,6 +350,7 @@ export async function executarFerramenta(
   entrada: unknown,
 ): Promise<Saida> {
   const { userId, runId, fuso } = ex;
+  if (ehFerramentaMeta(nome)) return executarFerramentaMeta(ex, nome, entrada);
   switch (nome) {
     case "listar_agenda": {
       const { de, ate } = esquemas.listar_agenda.parse(entrada);

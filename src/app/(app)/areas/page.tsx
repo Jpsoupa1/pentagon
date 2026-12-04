@@ -18,6 +18,7 @@ const DESTINO: Record<AreaId, string> = {
   estudos: "/estudos",
   estagio: "/estagio",
   pessoal: "/agenda",
+  meta: "/meta",
 };
 
 export default async function Areas() {

@@ -85,6 +85,55 @@
       "when": 1795551916391,
       "tag": "0011_avisos_por_usuario",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796212384559,
+      "tag": "0012_meta_dieta_treino_peso",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796215170755,
+      "tag": "0013_avisos_meta",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796216352762,
+      "tag": "0014_faulty_payback",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796219674711,
+      "tag": "0015_exercicio_ativo",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796222029844,
+      "tag": "0016_historico_sem_cascade",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796249070159,
+      "tag": "0017_meta_estudo_destaque_grafite",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796253188925,
+      "tag": "0018_indice_sessoes_feitas",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,7 @@ import { ocorrenciasDeBlocos, planoDeHoje } from "./blocos";
 import { tarefaDaSeguranca } from "../estudos/seguranca";
 import { idDaTrilhaSeguranca, ocorrenciasDeEstudo, sessoesPendentes } from "./estudos";
 import { lembretesDeHoje } from "./lembretes";
+import { ocorrenciasDeTreino } from "./meta-agenda";
 import { proximosPrazos } from "./prazos";
 
 /**
@@ -89,14 +90,25 @@ async function prazosNoIntervalo(userId: string, intervalo: Intervalo, fuso: str
     .orderBy(asc(assessments.entregaEm));
 }
 
-/** Tudo que a Agenda precisa para um intervalo: ocorrências, prazos e horas por área. */
+/**
+ * Tudo que a Agenda precisa para um intervalo: ocorrências, prazos e horas por área.
+ * O treino do dia vem à parte (`treinos`): só a tela da Agenda o desenha, e as horas por área seguem as de antes.
+ */
 export async function agenda(userId: string, intervalo: Intervalo) {
   const { fuso } = await obterAjustes(userId);
-  const [lista, prazos] = await Promise.all([
+  const [lista, treinos, prazos] = await Promise.all([
     ocorrencias(userId, intervalo),
+    ocorrenciasDeTreino(userId, intervalo, fuso),
     prazosNoIntervalo(userId, intervalo, fuso),
   ]);
-  return { intervalo, fuso, ocorrencias: lista, prazos, minutosPorArea: minutosPorArea(lista) };
+  return {
+    intervalo,
+    fuso,
+    ocorrencias: lista,
+    treinos,
+    prazos,
+    minutosPorArea: minutosPorArea(lista),
+  };
 }
 
 export function semanaDe(data: string): Intervalo {
@@ -106,7 +118,16 @@ export function semanaDe(data: string): Intervalo {
 
 /** Dados da tela Hoje. */
 export async function painelHoje(userId: string, agora = new Date()) {
-  const { fuso, limiteCards } = await obterAjustes(userId);
+  return (await painelHojeComAjustes(userId, agora)).painel;
+}
+
+/**
+ * O painel da Hoje junto com os ajustes que ele leu, para quem monta a página não ler de novo.
+ * Os ajustes ficam fora de `painelHoje` porque ele é a resposta da API.
+ */
+export async function painelHojeComAjustes(userId: string, agora = new Date()) {
+  const ajustes = await obterAjustes(userId);
+  const { fuso, limiteCards } = ajustes;
   const hoje = hojeLocal(agora, fuso);
   const semana = semanaDe(hoje);
   const [daSemana, prazos, lembretes, pendentes, cards, plano] = await Promise.all([
@@ -128,17 +149,20 @@ export async function painelHoje(userId: string, agora = new Date()) {
     agora,
   );
   return {
-    hoje,
-    fuso,
-    agora: agora.toISOString(),
-    atual,
-    proximo,
-    doDia,
-    minutosPorArea: minutosPorArea(daSemana),
-    prazos,
-    lembretes,
-    pendentes,
-    cards,
-    plano,
+    ajustes,
+    painel: {
+      hoje,
+      fuso,
+      agora: agora.toISOString(),
+      atual,
+      proximo,
+      doDia,
+      minutosPorArea: minutosPorArea(daSemana),
+      prazos,
+      lembretes,
+      pendentes,
+      cards,
+      plano,
+    },
   };
 }

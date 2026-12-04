@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NovoLembrete } from "@/components/telas/Acoes";
+import { LembretesMeta } from "@/components/telas/LembretesMeta";
 import { ListaLembretes } from "@/components/telas/ListaLembretes";
 import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
@@ -8,6 +9,7 @@ import { dataCurta, hojeLocal, horaLocal, partesLocais } from "@/lib/tempo";
 import { exigirUsuario } from "@/server/sessao";
 import { obterAjustes } from "@/server/servicos/ajustes";
 import { listarLembretes } from "@/server/servicos/lembretes";
+import { listarLembretesDaMeta, usaMeta } from "@/server/servicos/meta-lembretes";
 
 export const metadata: Metadata = { title: "Lembretes" };
 
@@ -22,6 +24,7 @@ export default async function Lembretes() {
   const usuario = await exigirUsuario();
   const { fuso } = await obterAjustes(usuario.id);
   const todos = await listarLembretes(usuario.id);
+  const meta = (await usaMeta(usuario.id)) ? await listarLembretesDaMeta(usuario.id) : [];
   const hoje = hojeLocal(new Date(), fuso);
   const formatar = (l: (typeof todos)[number]) => {
     const data = partesLocais(l.quando, fuso).data;
@@ -65,6 +68,16 @@ export default async function Lembretes() {
           )}
         </Cartao>
       </div>
+      {meta.length > 0 && (
+        <Cartao>
+          <CartaoCabeca titulo="Meta" />
+          <p className={layout.meta} style={{ marginBottom: 8 }}>
+            Refeição já marcada no dia não avisa. Para receber, ligue as notificações da Meta em
+            Ajustes.
+          </p>
+          <LembretesMeta inicial={meta} />
+        </Cartao>
+      )}
     </>
   );
 }

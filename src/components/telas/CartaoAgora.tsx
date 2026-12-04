@@ -63,7 +63,7 @@ export function CartaoAgora({
           Adicione aulas, estágio ou estudos e eles aparecem aqui na hora certa.
         </p>
         <div className={s.acoes}>
-          <Botao variante="claro" onClick={() => abrir()}>
+          <Botao variante="primario" onClick={() => abrir()}>
             Novo item
           </Botao>
         </div>
@@ -130,7 +130,7 @@ export function CartaoAgora({
       {item.detalhe && <p className={s.detalhe}>{item.detalhe}</p>}
       {atual ? (
         <>
-          <BarraProgresso valor={progresso} rotulo="Andamento" escura />
+          <BarraProgresso valor={progresso} rotulo="Andamento" />
           <p className={`${s.meta} mono`}>termina em {duracaoTexto(restante)}</p>
         </>
       ) : (
@@ -138,17 +138,17 @@ export function CartaoAgora({
       )}
       <div className={s.acoes}>
         {ehBloco && (
-          <BotaoLink variante="claro" href="/plano">
+          <BotaoLink variante="fantasma" className={s.acao} href="/plano">
             Abrir o plano
           </BotaoLink>
         )}
         {!ehSessao && !ehBloco && (
-          <Botao variante="claro" onClick={adiar} disabled={ocupado}>
+          <Botao variante="fantasma" className={s.acao} onClick={adiar} disabled={ocupado}>
             Adiar {ADIAR_MIN} min
           </Botao>
         )}
         {(atual || ehSessao) && !ehBloco && (
-          <Botao variante="claro" onClick={concluir} disabled={ocupado} className={s.concluir}>
+          <Botao variante="primario" onClick={concluir} disabled={ocupado}>
             Concluir
           </Botao>
         )}

@@ -1,0 +1,75 @@
+/* "A seguir": lista agrupada com horário em coluna de 52 px, título, subtítulo e ponto de 9 px. */
+.secao {
+  min-width: 0;
+}
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-cartao);
+  background: var(--cell);
+}
+.linha {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 0 var(--margem);
+}
+/* O fio de 0,5 px começa no texto: 16 de recuo, 52 da coluna e 14 de respiro. */
+.linha + .linha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 82px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.hora {
+  flex: none;
+  width: 52px;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Em andamento: "Agora" na cor de texto da área. */
+.linha[data-agora] .hora {
+  color: var(--area-text);
+}
+.texto {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.titulo {
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.subtitulo {
+  font-size: var(--fs-small);
+  color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ponto {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--area);
+}
+.vazio {
+  margin: 0;
+  padding: 18px var(--margem);
+  border-radius: var(--r-cartao);
+  background: var(--cell);
+  color: var(--label-2);
+}

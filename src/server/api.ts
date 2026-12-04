@@ -4,12 +4,14 @@ import { z, ZodError } from "zod";
 import { auth } from "./auth";
 import {
   Conflito,
+  CorpoGrandeDemais,
   EntradaInvalida,
   LimiteExcedido,
   NaoEncontrado,
   Proibido,
   SemCreditos,
 } from "./erros";
+import { resumoDoErroParaLog } from "./log-erro";
 
 type Contexto<P> = { userId: string; req: NextRequest; params: P };
 
@@ -45,6 +47,18 @@ export function rota<P = Record<string, never>>(
   };
 }
 
+type ErroPg = { code: string; constraint?: string; message: string };
+
+function erroDoPostgres(erro: unknown): ErroPg | null {
+  for (let e = erro, i = 0; e instanceof Error && i < 3; e = e.cause, i++) {
+    const code = (e as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) {
+      return { code, constraint: (e as { constraint?: string }).constraint, message: e.message };
+    }
+  }
+  return null;
+}
+
 export function respostaDeErro(erro: unknown) {
   if (erro instanceof ZodError) {
     return NextResponse.json(
@@ -55,6 +69,8 @@ export function respostaDeErro(erro: unknown) {
   if (erro instanceof EntradaInvalida) {
     return NextResponse.json({ erro: erro.message, detalhes: erro.detalhes }, { status: 400 });
   }
+  if (erro instanceof CorpoGrandeDemais)
+    return NextResponse.json({ erro: erro.message }, { status: 413 });
   if (erro instanceof Proibido) return NextResponse.json({ erro: erro.message }, { status: 403 });
   if (erro instanceof NaoEncontrado)
     return NextResponse.json({ erro: erro.message }, { status: 404 });
@@ -70,7 +86,16 @@ export function respostaDeErro(erro: unknown) {
     return NextResponse.json({ erro: erro.message, codigo: "sem_creditos" }, { status: 503 });
   if (erro instanceof SyntaxError)
     return NextResponse.json({ erro: "JSON inválido." }, { status: 400 });
-  console.error(erro);
+  // O Drizzle embrulha o erro do pg em `cause`. O `detail` do pg traz a linha inteira (dado pessoal):
+  // não vai para o log nem para a resposta.
+  const pg = erroDoPostgres(erro);
+  if (pg?.code === "23514")
+    return NextResponse.json({ erro: "Valor não aceito." }, { status: 400 });
+  console.error(
+    "API falhou",
+    ...resumoDoErroParaLog(erro),
+    ...(pg?.constraint ? [`constraint ${pg.constraint}`] : []),
+  );
   return NextResponse.json({ erro: "Erro interno. Tente de novo." }, { status: 500 });
 }
 

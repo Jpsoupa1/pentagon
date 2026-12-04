@@ -2,10 +2,12 @@ import { z } from "zod";
 import {
   areaIds,
   assessmentKinds,
+  coresDestaque,
   modosCard,
   origensCard,
   repeticoes,
   resultadosCard,
+  temas,
 } from "./dominio";
 import { CHAVES_TURNO } from "./estudos";
 import { blocosPlano } from "./plano";
@@ -24,6 +26,8 @@ const textoOpcional = (max: number) =>
 export const dataSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida (AAAA-MM-DD)");
 export const horaSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida (HH:MM)");
 export const areaSchema = z.enum(areaIds);
+/** Área de um evento ou lembrete criado pelo usuário: a Meta vem do treino e das refeições, nunca daqui. */
+export const areaDoItemSchema = areaSchema.exclude(["meta"]);
 const minutosAntes = z
   .number()
   .int()
@@ -35,7 +39,7 @@ const minutosAntes = z
 export const eventoSchema = z
   .object({
     titulo: texto(120),
-    areaId: areaSchema,
+    areaId: areaDoItemSchema,
     subjectId: z
       .uuid()
       .nullish()
@@ -127,7 +131,7 @@ export const lembreteSchema = z.object({
   data: dataSchema,
   hora: horaSchema,
   repetir: z.enum(repeticoes).default("nunca"),
-  areaId: areaSchema.nullish().transform((v) => v ?? null),
+  areaId: areaDoItemSchema.nullish().transform((v) => v ?? null),
   concluido: z.boolean().optional(),
 });
 
@@ -172,6 +176,18 @@ export const ajustesSchema = z
     avisoBlocosMin: z.number().int().min(0).max(1440),
     areasNoFeed: z.array(areaSchema),
     limiteCards: z.number().int().min(1, "No mínimo 1 card").max(500, "No máximo 500 cards"),
+    tema: z.enum(temas),
+    corDestaque: z.enum(coresDestaque),
+    metaEstudoMin: z
+      .number()
+      .int()
+      .min(15, "No mínimo 15 minutos")
+      .max(600, "No máximo 600 minutos"),
+    notifMeta: z.boolean(),
+    notifProvas3d: z.boolean(),
+    silencioAula: z.boolean(),
+    assistenteAtalho: z.boolean(),
+    assistenteMostrarFeito: z.boolean(),
   })
   .partial()
   .refine((a) => !a.periodoInicio || !a.periodoFim || a.periodoFim >= a.periodoInicio, {
@@ -213,7 +229,7 @@ export const intervaloSchema = z
 export const feriadoSchema = z.object({
   data: dataSchema,
   nome: texto(80),
-  areasCanceladas: z.array(areaSchema).max(5).default(["aulas", "estagio"]),
+  areasCanceladas: z.array(areaSchema).max(areaIds.length).default(["aulas", "estagio"]),
 });
 
 export const feriadosNacionaisSchema = z.object({ ano: z.number().int().min(2024).max(2100) });

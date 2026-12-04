@@ -44,6 +44,16 @@ export async function criarSessaoDeTeste(url: string) {
       "flashcards",
       "roadmap_requirement_progress",
       "roadmap_practice_progress",
+      // O plano da Meta: treinos e refeições levam junto exercícios, sessões, séries e registros.
+      "meta_series_log",
+      "meta_sessoes",
+      "meta_treinos",
+      "meta_refeicoes",
+      "meta_dia",
+      "meta_pesagens",
+      "meta_medidas",
+      "meta_ajustes",
+      "meta_perfil",
     ]) {
       await pool.query(`delete from ${t} where user_id = $1`, [userId]);
     }

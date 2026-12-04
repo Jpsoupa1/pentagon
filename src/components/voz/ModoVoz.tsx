@@ -21,10 +21,9 @@ import {
   type PropostaDoPlano,
 } from "@/lib/assistente";
 import { AREA_POR_ID } from "@/lib/areas";
-import { DIAS_CURTOS, MESES, partesLocais } from "@/lib/tempo";
-import { pontos, verticesPentagono } from "@/components/ui/geometria";
-import { AREAS } from "@/lib/areas";
+import { Icone } from "@/components/shell/icones";
 import { useReconhecimento, vozDisponivel } from "./reconhecimento";
+import { tileDaAcao } from "./tile";
 import s from "./ModoVoz.module.css";
 
 type Fase =
@@ -34,6 +33,12 @@ type Fase =
   | { nome: "pensando"; texto: string }
   | { nome: "resultado"; execucao: ExecucaoVisivel; avisos: string[] }
   | { nome: "erro"; texto: string; mensagem: string };
+
+type Decisao = "desfazer" | "confirmar" | "mover" | "manter";
+
+type Agir = (acao: AcaoVisivel, o: Decisao, corpo?: Record<string, unknown>) => void;
+
+const ESCOPO = "Só ações dentro do Pentagon";
 
 /** GET sem corpo; POST com corpo. A API do assistente nunca entra na fila offline. */
 async function chamar<T>(url: string, corpo?: unknown): Promise<T> {
@@ -52,92 +57,53 @@ async function chamar<T>(url: string, corpo?: unknown): Promise<T> {
   return json as T;
 }
 
-const assinarMinuto = (avisar: () => void) => {
-  const t = setInterval(avisar, 15_000);
-  return () => clearInterval(t);
-};
-const minutoAtual = () => Math.floor(Date.now() / 60_000);
 const nada = () => () => {};
 
-function Relogio({ fuso }: { fuso: string }) {
-  const minuto = useSyncExternalStore(assinarMinuto, minutoAtual, () => null);
-  if (minuto === null) return <span className={s.relogio}>&nbsp;</span>;
-  const agora = new Date(minuto * 60_000);
-  const p = partesLocais(agora, fuso);
-  const [, m, d] = p.data.split("-").map(Number);
+/** Sheet de vidro que sobe do rodapé. Fica montada entre as fases: a subida acontece uma vez. */
+function Folha({ children }: { children: ReactNode }) {
   return (
-    <time className={s.relogio} dateTime={agora.toISOString()}>
-      {`${DIAS_CURTOS[p.diaSemana]}, ${d} ${MESES[m - 1].slice(0, 3)} · ${p.hora}`.toUpperCase()}
-    </time>
-  );
-}
-
-const Svg = ({ children, tamanho = 22 }: { children: ReactNode; tamanho?: number }) => (
-  <svg
-    width={tamanho}
-    height={tamanho}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.8}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden
-  >
-    {children}
-  </svg>
-);
-const IconeFechar = () => (
-  <Svg>
-    <path d="M6 6l12 12M18 6 6 18" />
-  </Svg>
-);
-const IconeMicrofone = ({ tamanho = 40 }: { tamanho?: number }) => (
-  <Svg tamanho={tamanho}>
-    <rect x="9" y="3" width="6" height="11" rx="3" />
-    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-  </Svg>
-);
-const IconeCheck = () => (
-  <Svg tamanho={18}>
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </Svg>
-);
-
-/** Pentágono com cada lado na cor de uma área e o microfone no centro. */
-function Pentagono({ children }: { children: ReactNode }) {
-  const v = verticesPentagono(115, 118, 104);
-  return (
-    <div className={s.pentagono}>
-      <svg viewBox="0 0 230 230" width={230} height={230} aria-hidden className={s.pentagonoSvg}>
-        <polygon points={pontos(v)} className={s.pentagonoFundo} />
-        {v.map(([x, y], i) => {
-          const [x2, y2] = v[(i + 1) % 5];
-          return (
-            <line
-              key={AREAS[i].id}
-              x1={x}
-              y1={y}
-              x2={x2}
-              y2={y2}
-              stroke={AREAS[i].cor}
-              strokeWidth={4}
-              strokeLinecap="round"
-            />
-          );
-        })}
-      </svg>
-      {children}
+    <div className={s.tela}>
+      <section className={`${s.folha} glass--sheet`} aria-label="Assistente Pentagon">
+        <span className={s.alca} aria-hidden />
+        <header className={s.cabeca}>
+          <span className="tx-secao">Assistente Pentagon</span>
+          <Link href="/" className={s.fechar} aria-label="Fechar e voltar para Hoje">
+            <Icone nome="mais" tamanho={18} className={s.iconeFechar} />
+          </Link>
+        </header>
+        {children}
+      </section>
     </div>
   );
 }
 
+/** Barras de onda. Só existem enquanto escuta; com movimento reduzido ficam paradas. */
 function Onda() {
+  const alturas = [20, 32, 26, 36, 22, 30];
   return (
     <div className={s.onda} aria-hidden>
-      {Array.from({ length: 24 }, (_, i) => (
-        <span key={i} style={{ animationDelay: `${(i % 6) * 0.11}s` }} />
+      {alturas.map((h, i) => (
+        <span key={i} style={{ height: h, animationDelay: `${-0.2 * i}s` }} />
       ))}
+    </div>
+  );
+}
+
+/** Linha de baixo: onda (só ouvindo), botão redondo de 64 px com anel e a frase do escopo. */
+function Controle({
+  onda,
+  legenda,
+  children,
+}: {
+  onda?: boolean;
+  legenda: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={s.controle}>
+      {onda ? <Onda /> : <span className={s.ondaVazia} aria-hidden />}
+      {children}
+      <span className={s.legenda}>{legenda}</span>
     </div>
   );
 }
@@ -158,9 +124,9 @@ function Sugestoes({ aoEscolher }: { aoEscolher: (t: string) => void }) {
 
 function VocePediu({ texto }: { texto: string }) {
   return (
-    <section className={s.pedido} aria-label="Você pediu">
-      <h2 className={s.rotulo}>Você pediu</h2>
-      <p>“{texto}”</p>
+    <section aria-label="Você pediu">
+      <h2 className={`tx-secao ${s.rotulo}`}>Você pediu</h2>
+      <p className={s.fala}>“{texto}”</p>
     </section>
   );
 }
@@ -169,17 +135,11 @@ function ChipArea({ areaId }: { areaId: AcaoVisivel["areaId"] }) {
   const area = areaId ? AREA_POR_ID[areaId] : null;
   return (
     <span className={s.chip}>
-      <span className={s.ponto} style={{ background: area?.cor ?? "#9AA0AD" }} />
+      <span className={s.ponto} style={{ background: area?.cor ?? "var(--faint)" }} />
       {area?.curto ?? "Lembrete"}
     </span>
   );
 }
-
-type Agir = (
-  acao: AcaoVisivel,
-  o: "desfazer" | "confirmar" | "mover" | "manter",
-  corpo?: Record<string, unknown>,
-) => void;
 
 /**
  * Concluir conteúdo do plano: escolha entre os atuais quando a trilha não ficou definida e, em
@@ -277,7 +237,7 @@ function ConclusaoDoPlano({
         </button>
         <button
           type="button"
-          className={s.fantasma}
+          className={s.secundario}
           disabled={ocupado}
           onClick={() => aoAgir(acao, "desfazer")}
         >
@@ -299,104 +259,127 @@ function CartaoAcao({
 }) {
   const inativa = acao.status === "desfeita" || acao.status === "descartada";
   const proposta = acao.status === "proposta";
+  const tile = tileDaAcao(acao);
   return (
-    <>
-      <article className={s.acao} data-inativa={inativa || undefined} aria-label={acao.titulo}>
-        <div className={s.acaoTopo}>
-          <span className={s.tipo} data-tipo={acao.tipo}>
-            {proposta ? (acao.plano ? "CONCLUIR?" : "APAGAR?") : ROTULO_DA_ACAO[acao.tipo]}
+    <article className={s.acao} data-inativa={inativa || undefined} aria-label={acao.titulo}>
+      <div className={s.acaoLinha}>
+        {tile.icone && (
+          <span className={s.tile} style={{ background: tile.cor }} data-tile={tile.variante}>
+            <Icone nome={tile.icone} tamanho={15} strokeWidth={2.6} />
           </span>
-          <ChipArea areaId={acao.areaId} />
-          <span className={s.acaoBotoes}>
-            {acao.status === "feita" && (
-              <button
-                type="button"
-                className={s.desfazer}
-                disabled={ocupado}
-                onClick={() => aoAgir(acao, "desfazer")}
-              >
-                Desfazer
-              </button>
-            )}
-            {acao.status === "desfeita" && <span className={s.estado}>Desfeito</span>}
-            {acao.status === "descartada" && <span className={s.estado}>Mantido</span>}
-          </span>
-        </div>
-        <h3 className={s.acaoTitulo}>{acao.titulo}</h3>
-        {acao.campos.map((c) => (
-          <p key={c.rotulo} className={s.campo}>
-            <span className={s.campoRotulo}>{c.rotulo}</span>
-            {c.antes && <del className={s.antes}>{c.antes}</del>}
-            {c.antes && c.depois && <span aria-hidden> → </span>}
-            {c.depois && <span className={s.depois}>{c.depois}</span>}
-          </p>
-        ))}
-        {proposta && acao.plano && (
-          <ConclusaoDoPlano acao={acao} plano={acao.plano} ocupado={ocupado} aoAgir={aoAgir} />
         )}
-        {proposta && !acao.plano && (
-          <div className={s.linhaBotoes}>
+        <div className={s.acaoCorpo}>
+          {/* Ação antiga mantém o selo de texto; proposta de apagar sempre o mostra. */}
+          {(!tile.meta || proposta) && (
+            <div className={s.acaoTopo}>
+              <span className={s.tipo} data-tipo={acao.tipo}>
+                {proposta ? (acao.plano ? "CONCLUIR?" : "APAGAR?") : ROTULO_DA_ACAO[acao.tipo]}
+              </span>
+              <ChipArea areaId={acao.areaId} />
+            </div>
+          )}
+          <h3 className={s.acaoTitulo}>{acao.titulo}</h3>
+          {acao.campos.map((c) => (
+            <p key={c.rotulo} className={s.campo}>
+              <span className={s.campoRotulo}>{c.rotulo}</span>
+              {c.antes && <del className={s.antes}>{c.antes}</del>}
+              {c.antes && c.depois && <span aria-hidden> → </span>}
+              {c.depois && <span className={s.depois}>{c.depois}</span>}
+            </p>
+          ))}
+        </div>
+        <span className={s.acaoEstado}>
+          {acao.status === "feita" && (
             <button
               type="button"
-              className={s.perigo}
-              disabled={ocupado}
-              onClick={() => aoAgir(acao, "confirmar")}
-            >
-              Confirmar
-            </button>
-            <button
-              type="button"
-              className={s.fantasma}
+              className={s.desfazer}
               disabled={ocupado}
               onClick={() => aoAgir(acao, "desfazer")}
             >
-              Não apagar
+              Desfazer
+            </button>
+          )}
+          {acao.status === "desfeita" && <span className={s.estado}>Desfeito</span>}
+          {acao.status === "descartada" && <span className={s.estado}>Mantido</span>}
+        </span>
+      </div>
+      {proposta && acao.plano && (
+        <ConclusaoDoPlano acao={acao} plano={acao.plano} ocupado={ocupado} aoAgir={aoAgir} />
+      )}
+      {proposta && !acao.plano && (
+        <div className={s.linhaBotoes}>
+          <button
+            type="button"
+            className={s.perigo}
+            disabled={ocupado}
+            onClick={() => aoAgir(acao, "confirmar")}
+          >
+            Confirmar
+          </button>
+          <button
+            type="button"
+            className={s.secundario}
+            disabled={ocupado}
+            onClick={() => aoAgir(acao, "desfazer")}
+          >
+            Não apagar
+          </button>
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** Choques de horário de uma ação feita. Ficam visíveis mesmo com a lista "O que eu fiz" oculta. */
+function Conflitos({
+  acao,
+  ocupado,
+  aoAgir,
+}: {
+  acao: AcaoVisivel;
+  ocupado: boolean;
+  aoAgir: (acao: AcaoVisivel, o: Decisao) => void;
+}) {
+  if (acao.status !== "feita") return null;
+  return acao.conflitos.map((c, i) => (
+    <aside key={i} className={s.conflito} aria-label="Conflito de horário">
+      <h3>Choque de horário</h3>
+      <p>
+        Não mexi em <strong>{c.titulo}</strong> ({c.horario}): continua no mesmo horário e agora
+        coincide com {acao.titulo}.
+      </p>
+      {acao.conflitoDecisao ? (
+        <p className={s.decisao}>
+          {acao.conflitoDecisao === "movido"
+            ? "Resolvido: movi como você pediu (veja abaixo)."
+            : "Ficou assim, como você escolheu."}
+        </p>
+      ) : (
+        i === 0 && (
+          <div className={s.linhaBotoes}>
+            {c.correcao && (
+              <button
+                type="button"
+                className={s.laranja}
+                disabled={ocupado}
+                onClick={() => aoAgir(acao, "mover")}
+              >
+                {c.correcao}
+              </button>
+            )}
+            <button
+              type="button"
+              className={s.secundario}
+              disabled={ocupado}
+              onClick={() => aoAgir(acao, "manter")}
+            >
+              Deixar assim
             </button>
           </div>
-        )}
-      </article>
-      {acao.status === "feita" &&
-        acao.conflitos.map((c, i) => (
-          <aside key={i} className={s.conflito} aria-label="Conflito de horário">
-            <h3>Choque de horário</h3>
-            <p>
-              Não mexi em <strong>{c.titulo}</strong> ({c.horario}): continua no mesmo horário e
-              agora coincide com {acao.titulo}.
-            </p>
-            {acao.conflitoDecisao ? (
-              <p className={s.decisao}>
-                {acao.conflitoDecisao === "movido"
-                  ? "Resolvido: movi como você pediu (veja abaixo)."
-                  : "Ficou assim, como você escolheu."}
-              </p>
-            ) : (
-              i === 0 && (
-                <div className={s.linhaBotoes}>
-                  {c.correcao && (
-                    <button
-                      type="button"
-                      className={s.laranja}
-                      disabled={ocupado}
-                      onClick={() => aoAgir(acao, "mover")}
-                    >
-                      {c.correcao}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={s.fantasma}
-                    disabled={ocupado}
-                    onClick={() => aoAgir(acao, "manter")}
-                  >
-                    Deixar assim
-                  </button>
-                </div>
-              )
-            )}
-          </aside>
-        ))}
-    </>
-  );
+        )
+      )}
+    </aside>
+  ));
 }
 
 function tituloDoResultado(e: ExecucaoVisivel) {
@@ -408,13 +391,14 @@ function tituloDoResultado(e: ExecucaoVisivel) {
 }
 
 export function ModoVoz({
-  fuso,
   textoInicial,
   execucaoInicial,
+  mostrarFeito,
 }: {
-  fuso: string;
   textoInicial: string | null;
   execucaoInicial: ExecucaoVisivel | null;
+  /** Ajuste `assistente_mostrar_feito`: desligado, a lista "O que eu fiz" não aparece. */
+  mostrarFeito: boolean;
 }) {
   const [fase, setFase] = useState<Fase>(
     execucaoInicial
@@ -518,10 +502,10 @@ export function ModoVoz({
     }
   }
 
-  const fechar = (
-    <Link href="/" className={s.redondo} aria-label="Fechar e voltar para Hoje">
-      <IconeFechar />
-    </Link>
+  const botaoMicrofone = (rotulo: string, aoClicar: () => void) => (
+    <button type="button" className={s.microfone} onClick={aoClicar} aria-label={rotulo}>
+      <Icone nome="microfone" tamanho={26} />
+    </button>
   );
 
   // ---------------------------------------------------------------- Resultado
@@ -529,34 +513,26 @@ export function ModoVoz({
   if (fase.nome === "resultado") {
     const e = fase.execucao;
     const podeDesfazer = e.acoes.some((a) => a.status === "feita" || a.status === "proposta");
+    const feitas = e.acoes.some((a) => a.status === "feita" || a.status === "desfeita");
+    // Com "mostrar o que fiz" desligado só ficam as propostas: elas esperam uma decisão.
+    const visiveis = e.acoes.filter((a) => mostrarFeito || a.status === "proposta");
+    const daMeta = e.acoes.some((a) => tileDaAcao(a).meta);
+    const todasDaMeta = daMeta && e.acoes.every((a) => tileDaAcao(a).meta);
     return (
-      <div className={s.tela}>
-        <header className={s.topo}>
-          {fechar}
-          {e.tipo === "acoes" && podeDesfazer && (
-            <button
-              type="button"
-              className={s.desfazerTudo}
-              disabled={ocupado}
-              onClick={desfazerTudo}
-            >
-              Desfazer tudo
-            </button>
-          )}
-        </header>
+      <Folha>
         <main className={s.conteudo}>
           {e.tipo === "fora_do_escopo" ? (
             <>
-              <h1 className={s.titulo}>Isso eu não faço.</h1>
               <VocePediu texto={e.texto} />
-              <p className={s.recusa}>{MENSAGEM_FORA_DO_ESCOPO}</p>
-              <h2 className={s.rotulo}>Experimente</h2>
+              <h1 className={s.status}>Isso eu não faço.</h1>
+              <p className={s.texto}>{MENSAGEM_FORA_DO_ESCOPO}</p>
+              <h2 className={`tx-secao ${s.rotulo}`}>Experimente</h2>
               <Sugestoes aoEscolher={enviar} />
             </>
           ) : e.tipo === "consulta" && e.respostaDoPlano ? (
             <>
-              <h1 className={s.titulo}>Plano de estudos</h1>
               <VocePediu texto={e.texto} />
+              <h1 className={s.status}>Plano de estudos</h1>
               {e.respostaDoPlano.map((r) => (
                 <p key={r} className={s.nota}>
                   {r}
@@ -565,15 +541,17 @@ export function ModoVoz({
             </>
           ) : e.tipo === "consulta" && e.consulta ? (
             <>
-              <h1 className={s.titulo}>{e.consulta.titulo}</h1>
               <VocePediu texto={e.texto} />
+              <h1 className={s.status}>{e.consulta.titulo}</h1>
               {e.consulta.itens.length ? (
                 <ul className={s.lista}>
                   {e.consulta.itens.map((i) => (
                     <li key={i.chave} className={s.itemConsulta} data-feito={i.feito || undefined}>
                       <span
                         className={s.ponto}
-                        style={{ background: i.areaId ? AREA_POR_ID[i.areaId].cor : "#9AA0AD" }}
+                        style={{
+                          background: i.areaId ? AREA_POR_ID[i.areaId].cor : "var(--faint)",
+                        }}
                       />
                       <span className={s.itemTexto}>
                         <strong>{i.titulo}</strong>
@@ -583,22 +561,22 @@ export function ModoVoz({
                   ))}
                 </ul>
               ) : (
-                <p className={s.recusa}>Nada na agenda nesse período.</p>
+                <p className={s.texto}>Nada na agenda nesse período.</p>
               )}
             </>
           ) : (
             <>
-              <h1 className={s.titulo}>
-                {e.acoes.some((a) => a.status === "feita" || a.status === "desfeita") && (
+              <VocePediu texto={e.texto} />
+              <h1 className={s.status}>
+                {feitas && (
                   <span className={s.ok}>
-                    <IconeCheck />
+                    <Icone nome="check" tamanho={14} strokeWidth={3} />
                   </span>
                 )}
                 {e.tipo === "erro" && !e.acoes.length && !e.falhas.length
                   ? "Não entendi o pedido."
                   : tituloDoResultado(e)}
               </h1>
-              <VocePediu texto={e.texto} />
               {e.ignorouParte && <p className={s.nota}>{MENSAGEM_PARTE_IGNORADA}</p>}
               {e.respostaDoPlano?.map((r) => (
                 <p key={r} className={s.nota}>
@@ -610,11 +588,17 @@ export function ModoVoz({
                   {a}
                 </p>
               ))}
-              <div className={s.acoes}>
-                {e.acoes.map((a) => (
-                  <CartaoAcao key={a.id} acao={a} ocupado={ocupado} aoAgir={agir} />
-                ))}
-              </div>
+              {visiveis.length > 0 && (
+                <section className={s.feito} aria-label="O que eu fiz">
+                  <h2 className={s.rotuloSecao}>O que eu fiz</h2>
+                  {visiveis.map((a) => (
+                    <CartaoAcao key={a.id} acao={a} ocupado={ocupado} aoAgir={agir} />
+                  ))}
+                </section>
+              )}
+              {e.acoes.map((a) => (
+                <Conflitos key={a.id} acao={a} ocupado={ocupado} aoAgir={agir} />
+              ))}
               {!e.acoes.length && e.falhas.length > 0 && (
                 <ul className={s.falhas}>
                   {[...new Set(e.falhas)].map((f) => (
@@ -623,7 +607,7 @@ export function ModoVoz({
                 </ul>
               )}
               {e.tipo === "erro" && !e.acoes.length && !e.falhas.length && (
-                <p className={s.recusa}>Tente dizer de outro jeito, com o dia e o horário.</p>
+                <p className={s.texto}>Tente dizer de outro jeito, com o dia e o horário.</p>
               )}
             </>
           )}
@@ -633,81 +617,66 @@ export function ModoVoz({
             </p>
           )}
         </main>
-        <footer className={s.rodape}>
-          <Link href="/agenda" className={s.botaoBranco}>
-            Ver na agenda
-          </Link>
-          <button
-            type="button"
-            className={s.redondoGrande}
-            aria-label="Falar de novo"
-            onClick={() => {
-              window.history.replaceState(null, "", "/voz");
-              falar();
-            }}
-          >
-            <IconeMicrofone tamanho={24} />
-          </button>
-        </footer>
-      </div>
+        <div className={s.botoes}>
+          {e.tipo === "acoes" && podeDesfazer && (
+            <button
+              type="button"
+              className={s.secundario}
+              disabled={ocupado}
+              onClick={desfazerTudo}
+            >
+              Desfazer tudo
+            </button>
+          )}
+          {daMeta && (
+            <Link href="/meta" className={s.primario} data-destaque="verde">
+              Ver na Meta
+            </Link>
+          )}
+          {!todasDaMeta && (
+            <Link href="/agenda" className={s.primario}>
+              Ver na agenda
+            </Link>
+          )}
+        </div>
+        <Controle legenda={ESCOPO}>
+          {botaoMicrofone("Falar de novo", () => {
+            window.history.replaceState(null, "", "/voz");
+            falar();
+          })}
+        </Controle>
+      </Folha>
     );
   }
 
   // ---------------------------------------------------------------- Pronto, ouvindo, digitando, pensando
 
-  const ouvindo = fase.nome === "ouvindo";
   return (
-    <div className={s.tela}>
-      <header className={s.topo}>
-        {fechar}
-        <Relogio fuso={fuso} />
-        <span className={s.espaco} />
-      </header>
-      <main className={s.conteudo} data-centro>
+    <Folha>
+      <main className={s.conteudo}>
         {fase.nome === "pronto" && (
           <>
-            <h1 className={s.titulo}>O que você quer fazer?</h1>
-            <p className={s.subtitulo}>
+            <h1 className={s.fala}>O que você quer fazer?</h1>
+            <p className={s.texto}>
               Fale do seu jeito. Antes de você sair, eu mostro tudo o que mudei.
             </p>
-            <Pentagono>
-              <button
-                type="button"
-                className={s.microfone}
-                onClick={falar}
-                aria-label="Toque para falar"
-              >
-                <IconeMicrofone />
-              </button>
-            </Pentagono>
-            <p className={s.legenda}>Toque para falar</p>
             <Sugestoes aoEscolher={enviar} />
             {aviso && <p className={s.nota}>{aviso}</p>}
           </>
         )}
 
-        {ouvindo && (
+        {fase.nome === "ouvindo" && (
           <>
-            <p className={s.ouvindo} role="status">
-              <span className={s.pontoLaranja} /> Ouvindo
+            <p className={`tx-secao ${s.rotulo}`} role="status">
+              Ouvindo
             </p>
-            <p className={s.transcricao} aria-live="polite">
+            <p className={s.fala} aria-live="polite">
               {escuta.final}
               <span className={s.provisorio}>{escuta.provisorio}</span>
               {!escuta.final && !escuta.provisorio && (
                 <span className={s.provisorio}>Pode falar…</span>
               )}
             </p>
-            <Onda />
-            <button
-              type="button"
-              className={s.parar}
-              onClick={escuta.parar}
-              aria-label="Toque para terminar"
-            >
-              <span />
-            </button>
-            <p className={s.legenda}>Toque para terminar</p>
           </>
         )}
 
@@ -719,9 +688,9 @@ export function ModoVoz({
               void enviar(rascunho);
             }}
           >
-            <h1 className={s.titulo}>O que você quer fazer?</h1>
+            <h1 className={s.fala}>O que você quer fazer?</h1>
             {aviso && <p className={s.nota}>{aviso}</p>}
-            <label htmlFor="pedido" className={s.rotulo}>
+            <label htmlFor="pedido" className={`tx-secao ${s.rotulo}`}>
               {comVoz ? "Digite o pedido" : "Toque no microfone do teclado para ditar, ou digite"}
             </label>
             <textarea
@@ -741,7 +710,7 @@ export function ModoVoz({
                 }
               }}
             />
-            <button type="submit" className={s.botaoBranco} disabled={!rascunho.trim()}>
+            <button type="submit" className={s.primario} disabled={!rascunho.trim()}>
               Enviar
             </button>
             <Sugestoes aoEscolher={enviar} />
@@ -750,42 +719,55 @@ export function ModoVoz({
 
         {fase.nome === "pensando" && (
           <>
-            <p className={s.ouvindo} role="status">
-              <span className={s.pontoLaranja} data-pulsa /> Organizando
+            <p className={`tx-secao ${s.rotulo}`} role="status">
+              <span className={s.pulso} aria-hidden /> Organizando
             </p>
-            <p className={s.transcricao}>{fase.texto}</p>
+            <p className={s.fala}>{fase.texto}</p>
           </>
         )}
 
         {fase.nome === "erro" && (
           <>
-            <h1 className={s.titulo}>Não deu certo.</h1>
             <VocePediu texto={fase.texto} />
+            <h1 className={s.status}>Não deu certo.</h1>
             <p className={s.erro} role="alert">
               {fase.mensagem}
             </p>
-            <div className={s.linhaBotoes}>
-              <button type="button" className={s.botaoBranco} onClick={() => enviar(fase.texto)}>
-                Tentar de novo
-              </button>
-            </div>
+            <button type="button" className={s.primario} onClick={() => enviar(fase.texto)}>
+              Tentar de novo
+            </button>
           </>
         )}
       </main>
-      {(fase.nome === "pronto" || fase.nome === "erro") && (
-        <footer className={s.rodapeSimples}>
-          <button
-            type="button"
-            className={s.link}
-            onClick={() => {
-              escuta.cancelar();
-              setFase({ nome: "digitando" });
-            }}
-          >
-            Digitar em vez de falar
-          </button>
-        </footer>
+
+      {(fase.nome === "pronto" || fase.nome === "ouvindo") && (
+        <Controle onda={fase.nome === "ouvindo"} legenda={ESCOPO}>
+          {fase.nome === "ouvindo" ? (
+            <button
+              type="button"
+              className={s.microfone}
+              onClick={escuta.parar}
+              aria-label="Toque para terminar"
+            >
+              <span className={s.parar} aria-hidden />
+            </button>
+          ) : (
+            botaoMicrofone("Toque para falar", falar)
+          )}
+        </Controle>
       )}
-    </div>
+      {(fase.nome === "pronto" || fase.nome === "erro") && (
+        <button
+          type="button"
+          className={s.link}
+          onClick={() => {
+            escuta.cancelar();
+            setFase({ nome: "digitando" });
+          }}
+        >
+          Digitar em vez de falar
+        </button>
+      )}
+    </Folha>
   );
 }

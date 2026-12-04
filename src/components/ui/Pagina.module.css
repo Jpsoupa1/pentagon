@@ -3,22 +3,98 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 14px 16px;
+  margin-bottom: 14px;
+  padding: 0 4px;
 }
+/* Linha própria do grupo de vidro, alinhado à direita; o texto sobe 6 px para ficar junto dele. */
+.linhaBotoes {
+  display: flex;
+  justify-content: flex-end;
+  flex-basis: calc(100% + 8px); /* sai do respiro lateral de 4 px do cabeçalho */
+  margin: 0 -4px;
+}
+.linhaBotoes + .textos {
+  margin-top: -6px;
+}
+/* Sobretítulo (a data): 15 px, 600, em --label-2, sem caixa alta */
 .sobre {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-2);
-  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label-2);
+  margin-bottom: 2px;
 }
+/* Large title: 34 px, 700 */
 .titulo {
-  font-size: var(--fs-page);
+  font-size: var(--fs-grande);
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.1;
+}
+/* Grupo de botões do topo: uma cápsula de vidro, botões de 44 px (o vidro vem de .glass). */
+.grupo {
+  display: inline-flex;
+  align-items: center;
+  height: var(--touch);
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+}
+/* Marca para o BordaDeRolagem: sem altura, logo abaixo do título. */
+.marca {
+  display: block;
+  height: 0;
+}
+/*
+  Borda de rolagem (portal no body, fora de qualquer ancestral com transform): a faixa de desfoque
+  some para baixo pela máscara. O desfoque só existe com a faixa visível. Só opacity anima.
+*/
+.borda {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 15;
+  height: calc(var(--safe-top) + 44px + 12px);
+  padding-top: var(--safe-top);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-toque) linear;
+}
+.borda::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.borda[data-visivel] {
+  opacity: 1;
+}
+.borda[data-visivel]::before {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.bordaTitulo {
+  position: relative;
+  display: block;
+  height: 44px;
+  padding: 0 72px;
+  line-height: 44px;
+  text-align: center;
+  font-size: var(--fs-cabeca);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Com a barra lateral (900 px ou mais) o topo já tem o título à vista. */
+@media (min-width: 900px) {
+  .borda {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .borda {
+    transition-duration: 0.01ms;
+  }
 }
 .acoes {
   display: flex;
@@ -26,7 +102,16 @@
   gap: 8px;
 }
 
-/* Colunas que quebram conforme a largura disponível */
+/*
+  Grades de conteúdo. A coluna nunca fica abaixo de 260 px: se não cabe, quebra para a linha de baixo.
+  O limite de 1400 px é do contêiner do app (Shell.module.css).
+*/
+.grade {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  align-items: start;
+}
 .pilha {
   display: grid;
   gap: 16px;
@@ -52,6 +137,9 @@
   .duas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .grade {
+    gap: 20px;
+  }
 }
 @media (min-width: 1024px) {
   .colunas {
@@ -63,29 +151,25 @@
     align-items: start;
   }
 }
-@media (max-width: 767px) {
-  .titulo {
-    font-size: 28px;
-  }
-}
 
+/* Lista sem divisória: o respiro e o hover separam as linhas. */
 .lista {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.lista > li + li {
-  border-top: 1px solid var(--line-soft);
+  display: grid;
+  gap: 2px;
 }
 .itemLink {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  padding: 10px 4px;
+  padding: 10px 8px;
   color: inherit;
   text-decoration: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
+  transition: background-color 0.15s;
 }
 .itemLink:hover {
   background: var(--sidebar);
@@ -114,12 +198,12 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   background: var(--area-bg, var(--active));
   color: var(--area-text, var(--ink));
-  font-family: var(--font-mono);
   font-size: var(--fs-small);
-  font-weight: 600;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .numeros {
   display: grid;
@@ -131,11 +215,10 @@
   gap: 4px;
   padding: 14px;
   border-radius: var(--r-md);
-  background: var(--sidebar);
-  border: 1px solid var(--line-soft);
+  background: var(--surface);
 }
 .numero strong {
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }

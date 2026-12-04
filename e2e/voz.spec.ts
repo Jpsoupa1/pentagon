@@ -43,6 +43,26 @@ test.describe("Assistente de voz", () => {
     ).toBeVisible();
   });
 
+  test("com 'mostrar o que fiz' desligado, esconde a lista mas mantém o desfazer geral", async ({
+    page,
+    request,
+  }) => {
+    await request.patch("/api/ajustes", { data: { assistenteMostrarFeito: false } });
+    try {
+      await page.goto("/voz");
+      await page.getByRole("button", { name: "Digitar em vez de falar" }).click();
+      await page.getByRole("textbox").fill("Me lembra de revisar Cálculo amanhã às três");
+      await page.getByRole("button", { name: "Enviar" }).click();
+      await expect(page.getByRole("heading", { name: "Pronto. Fiz 1 alteração." })).toBeVisible();
+      await expect(page.getByRole("article")).toHaveCount(0);
+      await expect(page.getByText("O que eu fiz")).toHaveCount(0);
+      await page.getByRole("button", { name: "Desfazer tudo" }).click();
+      await expect(page.getByRole("button", { name: "Desfazer tudo" })).toHaveCount(0);
+    } finally {
+      await request.patch("/api/ajustes", { data: { assistenteMostrarFeito: true } });
+    }
+  });
+
   test("fora do escopo mostra a recusa fixa do app", async ({ page }) => {
     await page.goto(`/voz?texto=${encodeURIComponent("quem descobriu o Brasil?")}`);
     await expect(
@@ -68,13 +88,13 @@ test.describe("Assistente de voz", () => {
   });
 });
 
-test("Assistente: no celular, abre pelo topo de Hoje e pela página Áreas", async ({ page }) => {
+test("Assistente: no celular, abre pela barra de abas e pela página Áreas", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Abrir o assistente de voz" }).click();
+  await page.locator("#barra-menu").getByRole("link", { name: "Assistente de voz" }).click();
   await expect(page).toHaveURL(/\/voz$/);
   await page.goto("/areas");
-  await page.getByRole("link", { name: "Assistente" }).click();
+  await page.getByRole("link", { name: "Assistente", exact: true }).click();
   await expect(page.getByRole("heading", { name: "O que você quer fazer?" })).toBeVisible();
 });
 

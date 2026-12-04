@@ -25,7 +25,12 @@ import {
   desfazerExecucao,
   executarAssistente,
 } from "@/server/assistente/executar";
-import { FERRAMENTAS, INSTRUCOES } from "@/server/assistente/instrucoes";
+import {
+  FERRAMENTAS,
+  FERRAMENTAS_SEM_META,
+  INSTRUCOES,
+  INSTRUCOES_SEM_META,
+} from "@/server/assistente/instrucoes";
 import { visaoDaExecucao } from "@/server/assistente/visao";
 import {
   AGORA,
@@ -135,12 +140,12 @@ describe("pedido com duas ações e conflito", () => {
     expect(sessaoDepois[0].horaInicio).toBeNull();
     expect(sessaoDepois[0].status).toBe(sessaoAntes[0].status);
 
-    // Instruções e ferramentas vão com cache e não há ferramenta fora do app.
+    // Instruções e ferramentas vão com cache; este usuário não é o dono, então sem a Meta.
     expect(chamadas[0].system).toEqual([
-      { type: "text", text: INSTRUCOES, cache_control: { type: "ephemeral" } },
+      { type: "text", text: INSTRUCOES_SEM_META, cache_control: { type: "ephemeral" } },
     ]);
     expect(chamadas[0].tools!.map((t) => (t as { name: string }).name).sort()).toEqual(
-      FERRAMENTAS.map((t) => t.name).sort(),
+      FERRAMENTAS_SEM_META.map((t) => t.name).sort(),
     );
     expect(chamadas[0].tools!.every((t) => !("type" in t) || t.type === "custom")).toBe(true);
   });

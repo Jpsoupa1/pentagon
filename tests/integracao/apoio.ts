@@ -4,7 +4,11 @@ import { db } from "@/server/db";
 import { recusarBancoDeProducao } from "@/server/db/url";
 import { users } from "@/server/db/schema";
 import { semearTrilha } from "@/server/estudos/seed";
+import { importarPlano } from "@/server/meta/importar";
+import { validarPlano } from "@/server/meta/plano-schema";
 import { semearRotina } from "@/server/rotina/seed";
+import { semearAcademiaAntiga } from "../academia-antiga";
+import { PLANO_EXEMPLO } from "../plano-exemplo";
 import type { ClienteClaude } from "@/server/assistente/executar";
 
 export const EMAIL = "assistente-teste@pentagon.local";
@@ -24,7 +28,19 @@ export async function usuarioDeTeste() {
     .returning();
   await semearTrilha(db(), u.id);
   await semearRotina(db(), u.id, AGORA);
+  await semearAcademiaAntiga(db(), u.id, AGORA);
   return u.id;
+}
+
+/** O plano de exemplo (fictício) importado como o dono faria. `plano` troca o exemplo, se o teste precisar. */
+export async function importarPlanoDeExemplo(
+  userId: string,
+  agora = new Date(),
+  plano: unknown = PLANO_EXEMPLO,
+) {
+  const lido = validarPlano(plano);
+  if (!lido.ok) throw new Error(`O plano de exemplo é inválido: ${JSON.stringify(lido.problemas)}`);
+  return importarPlano(db(), userId, lido.plano, { agora });
 }
 
 export async function apagarUsuarioDeTeste() {

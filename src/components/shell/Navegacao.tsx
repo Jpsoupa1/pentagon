@@ -2,244 +2,229 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { AreaId } from "@/lib/dominio";
-import { AREAS } from "@/lib/areas";
-import { duracaoTexto } from "@/lib/tempo";
-import { Logo } from "../ui/Logo";
+import { useRef, useState, type CSSProperties } from "react";
+import { FolhaInferior } from "../ui/FolhaInferior";
+import { LogoSelo } from "../ui/Logo";
+import { classesVidro } from "../ui/Vidro";
 import { Icone } from "./icones";
-import { ativo, MENU, menuDe, type Contadores } from "./navegacao";
+import {
+  ativo,
+  destinosDaPilula,
+  HREF_ASSISTENTE,
+  itensDaLateral,
+  restoDoMenu,
+  type Contadores,
+  type ItemNav,
+} from "./navegacao";
+import { useCasca } from "./Casca";
 import { useNovoItem } from "./NovoItemProvider";
 import s from "./Shell.module.css";
+import { useAtalhoApple } from "./useImersao";
 
 type Props = {
-  contadores: Contadores;
-  /** Calculado no servidor: quem não é dono não vê a entrada do plano. */
+  /** Calculado no servidor: quem não é dono não vê Meta nem Plano. */
   dono: boolean;
-  minutosPorArea: Record<AreaId, number>;
-  usuario: { nome: string; email: string; imagem: string | null };
+  /** Calculado no servidor: a Meta só abre com OWNER_EMAILS definido e a conta dentro dele. */
+  podeMeta: boolean;
+  contadores: Contadores;
 };
 
-/** Notebook: barra lateral de 220 px. */
-export function BarraLateral({ contadores, dono, minutosPorArea, usuario }: Props) {
+const contagemDe = (item: ItemNav, contadores: Contadores) =>
+  item.contador ? contadores[item.contador] : 0;
+
+/** Só o pentágono de Hoje enche quando a aba está ativa (o CSS decide pelo aria-current). */
+const preenchivel = (item: ItemNav) => (item.icone === "hoje" ? { "data-preenchivel": "" } : {});
+
+/** O haltere da Meta é desenhado com traço de 1,8 (o dos demais ícones é 2). */
+const traco = (item: ItemNav) => (item.icone === "halter" ? { strokeWidth: 1.8 } : {});
+
+/** A partir de 900 px: barra lateral de vidro com o menu inteiro e o assistente no rodapé. */
+export function BarraLateral({ dono, podeMeta, contadores }: Props) {
   const pathname = usePathname();
   const { abrir } = useNovoItem();
+  const { ligada, ligar } = useCasca();
+  const apple = useAtalhoApple();
   return (
-    <nav className={s.lateral} aria-label="Principal">
-      <Link href="/" className={s.lateralLogo} aria-label="Pentagon, ir para Hoje">
-        <Logo comNome />
-      </Link>
-      <button type="button" className={s.lateralNovo} onClick={() => abrir()}>
-        <Icone nome="mais" tamanho={18} /> Novo item
-      </button>
-      <ul className={s.lateralMenu}>
-        {menuDe(dono).map((item) => {
-          const atual = ativo(pathname, item.href);
-          const n = item.contador ? contadores[item.contador] : 0;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className={s.lateralItem}
-                aria-current={atual ? "page" : undefined}
-              >
-                <Icone nome={item.icone} tamanho={19} />
-                <span>{item.rotulo}</span>
-                {n > 0 && <span className={`${s.contador} mono`}>{n}</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className={s.lateralHoras}>
-        <span className={s.lateralRotulo}>Horas da semana</span>
-        <ul>
-          {AREAS.map((a) => (
-            <li key={a.id} data-area={a.id}>
-              <span className={s.pontoArea} aria-hidden />
-              <span>{a.curto}</span>
-              <span className="mono">{duracaoTexto(minutosPorArea[a.id])}</span>
-            </li>
-          ))}
+    <div className={s.vao} id="vao-menu">
+      <nav
+        className={classesVidro("regular", { extra: s.lateral })}
+        aria-label="Principal"
+        inert={ligada}
+        aria-hidden={ligada || undefined}
+      >
+        <Link href="/" className={s.lateralLogo} aria-label="Pentagon, ir para Hoje">
+          <LogoSelo comNome />
+        </Link>
+        <button type="button" className={`${s.lateralNovo} toque`} onClick={() => abrir()}>
+          <Icone nome="mais" tamanho={18} /> Novo item
+        </button>
+        <ul className={s.lateralLista}>
+          {itensDaLateral(dono, podeMeta).map((item) => {
+            const n = contagemDe(item, contadores);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  prefetch={item.emBreve ? false : undefined}
+                  className={s.lateralItem}
+                  aria-current={ativo(pathname, item.href) ? "page" : undefined}
+                >
+                  <Icone nome={item.icone} tamanho={20} {...preenchivel(item)} />
+                  <span>{item.rotulo}</span>
+                  {n > 0 && <span className={s.contador}>{n}</span>}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-      </div>
-      <Link href="/ajustes" className={s.usuario}>
-        {usuario.imagem ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={usuario.imagem} alt="" width={34} height={34} className={s.avatar} />
-        ) : (
-          <span className={s.avatar} aria-hidden>
-            {usuario.nome.slice(0, 1)}
-          </span>
-        )}
-        <span className={s.usuarioTexto}>
-          <strong>{usuario.nome}</strong>
-          <span>Estagiário na Codevasf</span>
-        </span>
-      </Link>
-    </nav>
+        <Link href={HREF_ASSISTENTE} className={`${s.lateralAssistente} glass-tinted toque`}>
+          <Icone nome="microfone" tamanho={18} />
+          Falar com o assistente
+        </Link>
+        <button
+          type="button"
+          className={`${s.lateralImersao} toque`}
+          data-imersao-origem="lateral"
+          aria-keyshortcuts={apple ? "Meta+\\" : "Control+\\"}
+          onClick={(e) => ligar(e.currentTarget)}
+        >
+          <Icone nome="quatroCantos" tamanho={18} />
+          Modo imersão
+          <kbd className={s.atalho}>{apple ? "⌘ \\" : "Ctrl \\"}</kbd>
+        </button>
+      </nav>
+    </div>
   );
 }
 
-/** iPad horizontal: trilho de ícones de 76 px com "Novo" no pé. */
-export function Trilho({ contadores, dono }: Pick<Props, "contadores" | "dono">) {
+/**
+ * Abaixo de 900 px: barra de abas flutuante. A cápsula de vidro leva os destinos fixos e o "Mais"
+ * (folha espessa com o resto do menu); o microfone é um círculo à parte, à direita. Toda aba mostra
+ * o ícone e o nome, e a atual ganha a pílula de fundo.
+ */
+export function PilulaFlutuante({ dono, podeMeta, contadores }: Props) {
   const pathname = usePathname();
   const { abrir } = useNovoItem();
+  const { ligada, escondida, ligar, desligar, mostrar } = useCasca();
+  const [maisAberto, setMaisAberto] = useState(false);
+  const botaoMais = useRef<HTMLButtonElement>(null);
+  const resto = restoDoMenu(dono, podeMeta);
+  const destinos = destinosDaPilula(dono, podeMeta);
+  const maisAtivo = resto.some((i) => ativo(pathname, i.href));
+  // Posição da pílula --sel: a aba atual ou o Mais (a última). Fora das duas, a pílula some.
+  const noDestino = destinos.findIndex((i) => ativo(pathname, i.href));
+  const posicao = noDestino >= 0 ? noDestino : maisAtivo ? destinos.length : -1;
+  const fechar = () => setMaisAberto(false);
   return (
-    <nav className={s.trilho} aria-label="Principal">
-      <Link href="/" className={s.trilhoLogo} aria-label="Pentagon, ir para Hoje">
-        <Logo tamanho={30} />
-      </Link>
-      <ul>
-        {menuDe(dono).map((item) => {
-          const n = item.contador ? contadores[item.contador] : 0;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className={s.trilhoItem}
-                aria-current={ativo(pathname, item.href) ? "page" : undefined}
-              >
-                <Icone nome={item.icone} />
-                <span>{item.curto}</span>
-                {n > 0 && <span className={`${s.trilhoContador} mono`}>{n}</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <button type="button" className={s.trilhoNovo} onClick={() => abrir()}>
-        <Icone nome="mais" />
-        <span>Novo</span>
-      </button>
-    </nav>
-  );
-}
-
-const abasIpad = (dono: boolean) =>
-  ["/", "/agenda", "/aulas", "/provas", dono ? "/plano" : "/estudos", "/lembretes"].map((href) =>
-    MENU.find((i) => i.href === href)!,
-  );
-
-/** iPad vertical: barra de abas flutuante centralizada. */
-export function AbasFlutuantes({ dono }: Pick<Props, "dono">) {
-  const pathname = usePathname();
-  const { abrir } = useNovoItem();
-  return (
-    <nav className={s.flutuante} aria-label="Principal">
-      <ul>
-        {abasIpad(dono).map((item) => (
-          <li key={item.href}>
+    <>
+      <div className={s.barra} id="barra-menu" inert={ligada || escondida} onFocus={mostrar}>
+        <nav className={classesVidro("regular", { extra: s.pilula })} aria-label="Principal">
+          <span
+            className={s.indicador}
+            style={
+              { "--abas": destinos.length + 1, "--ativa": Math.max(posicao, 0) } as CSSProperties
+            }
+            data-sem={posicao < 0 || undefined}
+            aria-hidden
+          />
+          {destinos.map((item) => (
             <Link
+              key={item.href}
               href={item.href}
-              className={s.aba}
+              prefetch={item.emBreve ? false : undefined}
+              className={`${s.destino} toque`}
               aria-current={ativo(pathname, item.href) ? "page" : undefined}
             >
-              <Icone nome={item.icone} />
-              <span>{item.curto}</span>
+              <Icone nome={item.icone} tamanho={24} {...preenchivel(item)} {...traco(item)} />
+              <span className={s.destinoRotulo}>{item.curto}</span>
             </Link>
-          </li>
-        ))}
-        <li>
-          <Link
-            href="/areas"
-            className={s.aba}
-            aria-current={
-              ativo(pathname, "/areas") ||
-              ativo(pathname, "/cards") ||
-              ativo(pathname, "/trilhas") ||
-              ativo(pathname, "/estagio") ||
-              ativo(pathname, "/ajustes")
-                ? "page"
-                : undefined
-            }
-          >
-            <Icone nome="areas" />
-            <span>Mais</span>
-          </Link>
-        </li>
-        <li>
+          ))}
           <button
+            ref={botaoMais}
+            data-imersao-origem="mais"
             type="button"
-            className={s.abaNovo}
-            onClick={() => abrir()}
-            aria-label="Novo item"
+            className={`${s.destino} toque`}
+            aria-haspopup="dialog"
+            aria-expanded={maisAberto}
+            data-atual={maisAtivo || undefined}
+            onClick={() => setMaisAberto(true)}
           >
-            <Icone nome="mais" />
+            <Icone nome="reticencias" tamanho={24} />
+            <span className={s.destinoRotulo}>Mais</span>
           </button>
-        </li>
-      </ul>
-    </nav>
-  );
-}
+        </nav>
+        <Link
+          href={HREF_ASSISTENTE}
+          className={classesVidro("regular", { toque: true, extra: s.microfone })}
+          aria-label="Assistente de voz"
+        >
+          <Icone nome="microfone" tamanho={24} />
+        </Link>
+      </div>
 
-/** iPhone: abas fixas com o "+" no centro (Lembretes fica em Áreas). */
-export function AbasIphone({ dono }: Pick<Props, "dono">) {
-  const pathname = usePathname();
-  const { abrir } = useNovoItem();
-  const areasAtivo = [
-    "/areas",
-    "/aulas",
-    "/provas",
-    "/estudos",
-    "/trilhas",
-    "/cards",
-    "/estagio",
-    "/lembretes",
-    "/ajustes",
-  ].some((h) => ativo(pathname, h));
-  const itens = [
-    { href: "/", rotulo: "Hoje", icone: "hoje" as const, atual: ativo(pathname, "/") },
-    {
-      href: "/agenda",
-      rotulo: "Agenda",
-      icone: "agenda" as const,
-      atual: ativo(pathname, "/agenda"),
-    },
-    null,
-    dono
-      ? {
-          href: "/plano",
-          rotulo: "Plano",
-          icone: "plano" as const,
-          atual: ativo(pathname, "/plano"),
-        }
-      : {
-          href: "/trilhas",
-          rotulo: "Trilhas",
-          icone: "trilhas" as const,
-          atual: ativo(pathname, "/trilhas"),
-        },
-    { href: "/areas", rotulo: "Áreas", icone: "areas" as const, atual: areasAtivo },
-  ];
-  return (
-    <nav className={s.abas} aria-label="Principal">
-      <ul>
-        {itens.map((item) =>
-          item ? (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className={s.aba}
-                aria-current={item.atual ? "page" : undefined}
-              >
-                <Icone nome={item.icone} />
-                <span>{item.rotulo}</span>
-              </Link>
-            </li>
-          ) : (
-            <li key="novo">
-              <button
-                type="button"
-                className={s.abaNovo}
-                onClick={() => abrir()}
-                aria-label="Novo item"
-              >
-                <Icone nome="mais" />
-              </button>
-            </li>
-          ),
-        )}
-      </ul>
-    </nav>
+      <button
+        type="button"
+        className={classesVidro("regular", { extra: s.botaoPentagon })}
+        data-imersao-logo="botao"
+        aria-label="Mostrar o menu"
+        aria-expanded={false}
+        aria-controls="barra-menu"
+        inert={!(ligada || escondida)}
+        onClick={ligada ? desligar : mostrar}
+      >
+        <LogoSelo decorativo />
+      </button>
+
+      <FolhaInferior aberta={maisAberto} aoFechar={fechar} titulo="Mais">
+        <button
+          type="button"
+          className={`${s.maisNovo} glass-tinted toque`}
+          onClick={() => {
+            fechar();
+            abrir();
+          }}
+        >
+          <Icone nome="mais" tamanho={18} /> Novo item
+        </button>
+        <ul className={s.mais}>
+          {resto.map((item) => {
+            const n = contagemDe(item, contadores);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  prefetch={item.emBreve ? false : undefined}
+                  className={`${s.maisItem} toque`}
+                  data-area={item.area}
+                  aria-current={ativo(pathname, item.href) ? "page" : undefined}
+                  onClick={fechar}
+                >
+                  <span className={s.maisIcone}>
+                    <Icone nome={item.icone} tamanho={20} />
+                  </span>
+                  <span className={s.maisRotulo}>{item.curto}</span>
+                  {n > 0 && <span className={s.contador}>{n}</span>}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              type="button"
+              className={`${s.maisItem} ${s.maisImersao} toque`}
+              onClick={() => {
+                fechar();
+                ligar(botaoMais.current);
+              }}
+            >
+              <span className={s.maisIcone}>
+                <Icone nome="quatroCantos" tamanho={20} />
+              </span>
+              <span className={s.maisRotulo}>Modo imersão</span>
+            </button>
+          </li>
+        </ul>
+      </FolhaInferior>
+    </>
   );
 }

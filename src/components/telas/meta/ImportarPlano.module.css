@@ -1,0 +1,71 @@
+/* Importar o plano da Meta: o estado vazio e o cartão de trocar o plano nos Ajustes. */
+
+.json {
+  min-height: 220px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.arquivo {
+  font-size: var(--fs-small);
+}
+.apoio {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.mensagens {
+  display: grid;
+  gap: 8px;
+}
+.mensagens:empty {
+  display: none;
+}
+.problemas {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.problemas code {
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.sucesso {
+  color: var(--ink);
+  font-weight: 600;
+}
+.confirmar {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Estado vazio da Meta: o título e o cartão de vidro com o formulário. */
+.vazio {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  padding: 20px;
+  border-radius: var(--r-cartao);
+}
+.vazio h2 {
+  font-size: var(--fs-card);
+  font-weight: 700;
+}
+.vazio > p {
+  color: var(--text-2);
+  line-height: 1.45;
+}

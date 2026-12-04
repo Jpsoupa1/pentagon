@@ -236,7 +236,7 @@ export async function confirmarConclusao(
 ) {
   const falha: { recusa?: Conflito } = {};
   await naTransacao(async () => {
-    const a = await obterAcao(userId, id, true);
+    const a = await obterAcao(userId, id, { travar: true });
     if (a.status !== "proposta") throw new Conflito("Essa proposta não está mais aberta.");
     const definido = a.entidadeId !== ESCOLHER_CONTEUDO;
     const codigo = definido ? a.entidadeId : escolha.codigo;

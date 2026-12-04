@@ -12,18 +12,33 @@ import {
   avisosDeSessoes,
   diferencaAvisos,
   JANELA_MS,
+  semAvisosEmAula,
   textoDaPerguntaDaFolga,
   textoDoAvisoDeBloco,
   type AlvoAviso,
 } from "../avisos/planejar";
+import { avisosDaMeta } from "../avisos/planejar-meta";
 import { criarAgendador, type Agendador } from "../avisos/agendador";
 import { enviarPush, type MensagemPush } from "../avisos/push";
 import { db } from "../db";
-import { assessments, notifications, pushSubscriptions, reminders, subjects } from "../db/schema";
+import {
+  assessments,
+  metaDia,
+  metaPerfil,
+  metaRefeicaoLog,
+  metaRefeicoes,
+  metaTreinos,
+  notifications,
+  pushSubscriptions,
+  reminders,
+  settings,
+  subjects,
+} from "../db/schema";
 import { obterAjustes } from "./ajustes";
 import { compromissos } from "./agenda";
 import { planoParaAvisos } from "./blocos";
 import { ocorrenciasDeEstudo } from "./estudos";
+import { entradaDeAvisosDaMeta, usaMeta } from "./meta-lembretes";
 
 const URL_DO_ALVO: Record<AlvoAviso, string> = {
   sessao: "/estudos",
@@ -32,6 +47,7 @@ const URL_DO_ALVO: Record<AlvoAviso, string> = {
   lembrete: "/lembretes",
   bloco: "/",
   folga: "/",
+  meta: "/meta",
 };
 
 export async function listarInscricoes(userId: string) {
@@ -47,7 +63,8 @@ async function avisosDesejados(userId: string, agora: Date) {
   const intervalo = { de: hoje, ate: addDias(hoje, 3) };
   const fimJanela = new Date(agora.getTime() + JANELA_MS);
 
-  const [c, estudo, avaliacoes, lembretes, plano] = await Promise.all([
+  const datasDaMeta = Array.from({ length: 3 }, (_, i) => addDias(hoje, i));
+  const [c, estudo, avaliacoes, lembretes, plano, meta] = await Promise.all([
     compromissos(userId, intervalo),
     areas.has("estudos") ? ocorrenciasDeEstudo(userId, intervalo) : Promise.resolve([]),
     areas.has("provas")
@@ -67,7 +84,8 @@ async function avisosDesejados(userId: string, agora: Date) {
               eq(assessments.userId, userId),
               isNull(assessments.concluidaEm),
               gt(assessments.entregaEm, agora),
-              lt(assessments.entregaEm, new Date(fimJanela.getTime() + 24 * 60 * 60_000)),
+              // Até 3 dias além da janela: a véspera e o aviso de 3 dias antes da prova.
+              lt(assessments.entregaEm, new Date(fimJanela.getTime() + 72 * 60 * 60_000)),
             ),
           )
       : Promise.resolve([]),
@@ -83,10 +101,11 @@ async function avisosDesejados(userId: string, agora: Date) {
         ),
       ),
     planoParaAvisos(userId, intervalo, agora),
+    ajustes.notifMeta ? entradaDeAvisosDaMeta(userId, datasDaMeta) : Promise.resolve(null),
   ]);
 
   const datas = Array.from({ length: 4 }, (_, i) => addDias(hoje, i));
-  return [
+  const avisos = [
     ...(plano
       ? [
           ...avisosDeBlocos(plano.blocos, ajustes.avisoBlocosMin, agora, ajustes.fuso),
@@ -111,9 +130,16 @@ async function avisosDesejados(userId: string, agora: Date) {
       avaliacoes.map((a) => ({ ...a, tipo: TIPO_AVALIACAO_NOME[a.tipo] })),
       agora,
       hora,
+      ajustes.notifProvas3d,
     ),
     ...avisosDeLembretes(lembretes, agora),
+    ...(meta ? avisosDaMeta(meta, hoje, agora, ajustes.fuso) : []),
   ];
+  if (!ajustes.silencioAula) return avisos;
+  const aulas = c.ocorrencias.filter(
+    (o) => o.origem === "evento" && o.areaId === "aulas" && !o.diaInteiro,
+  );
+  return semAvisosEmAula(avisos, aulas);
 }
 
 /**
@@ -201,12 +227,69 @@ async function enviarParaAparelhos(userId: string, m: MensagemPush) {
 }
 
 /**
+ * Aviso da Meta no instante do envio: não toca se a Meta ou as notificações dela foram desligadas,
+ * se o lembrete (relido do próprio usuário) foi desligado, se a refeição já foi marcada ou se a
+ * creatina já foi tomada. É a segunda barreira: ao marcar, a
+ * reconciliação já cancela o envio no QStash, e isto cobre a mensagem que já estava em trânsito.
+ */
+async function aindaVale(aviso: typeof notifications.$inferSelect) {
+  const [tipo, ...resto] = aviso.alvoId.split(":");
+  const data = resto[resto.length - 1];
+  const [pref] = await db()
+    .select({ notifMeta: settings.notifMeta })
+    .from(settings)
+    .where(eq(settings.userId, aviso.userId));
+  if (!pref?.notifMeta || !(await usaMeta(aviso.userId))) return false;
+  const [perfil] = await db().select().from(metaPerfil).where(eq(metaPerfil.userId, aviso.userId));
+  if (!perfil) return false;
+  if (tipo === "pesagem") return perfil.lembretePesagemAtivo;
+  if (tipo === "treino") {
+    const [t] = await db()
+      .select({ ativo: metaTreinos.lembreteAtivo })
+      .from(metaTreinos)
+      .where(and(eq(metaTreinos.id, resto[0]), eq(metaTreinos.userId, aviso.userId)));
+    return !!t?.ativo;
+  }
+  if (tipo === "refeicao") {
+    const [r] = await db()
+      .select({ ativo: metaRefeicoes.ativo, lembrete: metaRefeicoes.lembreteAtivo })
+      .from(metaRefeicoes)
+      .where(and(eq(metaRefeicoes.id, resto[0]), eq(metaRefeicoes.userId, aviso.userId)));
+    if (!r?.ativo || !r.lembrete) return false;
+    const [feita] = await db()
+      .select({ id: metaRefeicaoLog.id })
+      .from(metaRefeicaoLog)
+      .where(
+        and(
+          eq(metaRefeicaoLog.userId, aviso.userId),
+          eq(metaRefeicaoLog.refeicaoId, resto[0]),
+          eq(metaRefeicaoLog.data, data),
+          eq(metaRefeicaoLog.feito, true),
+        ),
+      );
+    return !feita;
+  }
+  if (tipo === "creatina") {
+    if (!perfil.lembreteCreatinaAtivo) return false;
+    const [tomada] = await db()
+      .select({ id: metaDia.id })
+      .from(metaDia)
+      .where(
+        and(eq(metaDia.userId, aviso.userId), eq(metaDia.data, data), eq(metaDia.creatina, true)),
+      );
+    return !tomada;
+  }
+  return true;
+}
+
+/**
  * Texto de `bloco` e `folga` no instante do envio, ou nulo se o aviso não vale mais (bloco feito
  * ou fora do dia, folga respondida, plano não iniciado, conta sem plano, área estudos fora).
  * Os demais tipos seguem com o texto gravado.
  */
 async function textoAtual(aviso: typeof notifications.$inferSelect, agora: Date) {
   const gravado = { titulo: aviso.titulo, corpo: aviso.corpo ?? "" };
+  if (aviso.alvoTipo === "meta") return (await aindaVale(aviso)) ? gravado : null;
   if (aviso.alvoTipo !== "bloco" && aviso.alvoTipo !== "folga") return gravado;
   const [data, bloco] = aviso.alvoId.split(":");
   const plano = await planoParaAvisos(aviso.userId, { de: data, ate: data }, agora);

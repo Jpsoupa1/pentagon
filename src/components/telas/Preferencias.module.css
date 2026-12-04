@@ -1,0 +1,116 @@
+/* Ajustes de aparência, estudos, notificações e assistente: linhas com ícone, rótulo e controle. */
+.pilha {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.grupo {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.titulo {
+  padding: 0 6px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.segmentado {
+  display: flex;
+}
+.segmentado > * {
+  flex: 1;
+}
+.linhas.linhas {
+  display: grid;
+  padding: 4px 16px;
+  border-radius: var(--r-lg);
+}
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 0;
+  font-size: var(--fs-body);
+}
+.icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--cor, var(--destaque-forte));
+  color: #ffffff;
+}
+.rotulo {
+  flex: 1;
+  min-width: 0;
+}
+.ajuda {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.cores {
+  display: flex;
+  gap: 6px;
+}
+/* Cada cor é um botão de 44 px de toque com a bolinha de 22 px no centro. */
+.cor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.cor i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--amostra);
+  transition: transform var(--t-toque) var(--mola);
+}
+.cor[aria-checked="true"] i {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--amostra);
+}
+.cor:active i {
+  transform: scale(var(--escala-toque));
+}
+/* 16 px ou mais: o Safari do iPhone dá zoom em campo menor que isso. */
+.campoMeta {
+  flex: none;
+  width: 84px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, var(--fs-body));
+  text-align: right;
+}
+.estado {
+  padding: 0 6px;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.erro {
+  color: var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cor:active i {
+    transform: none;
+  }
+}

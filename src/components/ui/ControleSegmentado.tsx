@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, type KeyboardEvent } from "react";
+import { estiloSeletor } from "./seletor";
+import { classeSegmentado, SeletorSegmentado, type VarianteSegmentado } from "./segmentado";
 import s from "./ui.module.css";
 
 type Opcao<T extends string> = { valor: T; rotulo: string };
@@ -11,15 +13,17 @@ export function ControleSegmentado<T extends string>({
   valor,
   aoMudar,
   rotulo,
+  variante = "vidro",
 }: {
   opcoes: Opcao<T>[];
   valor: T;
   aoMudar: (v: T) => void;
   rotulo: string;
+  variante?: VarianteSegmentado;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const indice = opcoes.findIndex((o) => o.valor === valor);
   function teclado(e: KeyboardEvent) {
-    const i = opcoes.findIndex((o) => o.valor === valor);
     const passo =
       e.key === "ArrowRight" || e.key === "ArrowDown"
         ? 1
@@ -28,18 +32,20 @@ export function ControleSegmentado<T extends string>({
           : 0;
     if (!passo) return;
     e.preventDefault();
-    const prox = (i + passo + opcoes.length) % opcoes.length;
+    const prox = (indice + passo + opcoes.length) % opcoes.length;
     aoMudar(opcoes[prox].valor);
     ref.current?.querySelectorAll<HTMLButtonElement>("button")[prox]?.focus();
   }
   return (
     <div
       ref={ref}
-      className={s.segmentado}
+      className={classeSegmentado(variante)}
+      style={estiloSeletor(indice, opcoes.length)}
       role="radiogroup"
       aria-label={rotulo}
       onKeyDown={teclado}
     >
+      <SeletorSegmentado indice={indice} total={opcoes.length} />
       {opcoes.map((o) => (
         <button
           key={o.valor}
