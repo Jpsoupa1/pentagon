@@ -131,13 +131,16 @@ for (const tela of TELAS) {
     const contexto = tela.foraDoPlano
       ? await browser.newContext({ storageState: ESTADO_AMIGO, locale: "pt-BR" })
       : null;
-    const page = contexto ? await contexto.newPage() : padrao;
-    await page.setViewportSize(CELULAR);
-    await page.goto(tela.caminho);
-    if (contexto) await expect(page).toHaveURL(/\/estudos$/);
-    await esperarTela(page, tela);
-    expect((await cartoesAntigos(page)).achados).toEqual([]);
-    await contexto?.close();
+    try {
+      const page = contexto ? await contexto.newPage() : padrao;
+      await page.setViewportSize(CELULAR);
+      await page.goto(tela.caminho);
+      if (contexto) await expect(page).toHaveURL(/\/estudos$/);
+      await esperarTela(page, tela);
+      expect((await cartoesAntigos(page)).achados).toEqual([]);
+    } finally {
+      await contexto?.close();
+    }
   });
 }
 
