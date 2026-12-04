@@ -66,7 +66,7 @@ function Folha({ children }: { children: ReactNode }) {
       <section className={`${s.folha} glass--sheet`} aria-label="Assistente Pentagon">
         <span className={s.alca} aria-hidden />
         <header className={s.cabeca}>
-          <span className="tx-secao">Assistente Pentagon</span>
+          <span className={s.titulo}>Assistente Pentagon</span>
           <Link href="/" className={s.fechar} aria-label="Fechar e voltar para Hoje">
             <Icone nome="mais" tamanho={18} className={s.iconeFechar} />
           </Link>
@@ -503,7 +503,12 @@ export function ModoVoz({
   }
 
   const botaoMicrofone = (rotulo: string, aoClicar: () => void) => (
-    <button type="button" className={s.microfone} onClick={aoClicar} aria-label={rotulo}>
+    <button
+      type="button"
+      className={`${s.microfone} glass-tinted`}
+      onClick={aoClicar}
+      aria-label={rotulo}
+    >
       <Icone nome="microfone" tamanho={26} />
     </button>
   );
@@ -629,12 +634,12 @@ export function ModoVoz({
             </button>
           )}
           {daMeta && (
-            <Link href="/meta" className={s.primario} data-destaque="verde">
+            <Link href="/meta" className={`${s.primario} glass-tinted`} data-destaque="verde">
               Ver na Meta
             </Link>
           )}
           {!todasDaMeta && (
-            <Link href="/agenda" className={s.primario}>
+            <Link href="/agenda" className={`${s.primario} glass-tinted`}>
               Ver na agenda
             </Link>
           )}
@@ -710,7 +715,11 @@ export function ModoVoz({
                 }
               }}
             />
-            <button type="submit" className={s.primario} disabled={!rascunho.trim()}>
+            <button
+              type="submit"
+              className={`${s.primario} glass-tinted`}
+              disabled={!rascunho.trim()}
+            >
               Enviar
             </button>
             <Sugestoes aoEscolher={enviar} />
@@ -733,7 +742,11 @@ export function ModoVoz({
             <p className={s.erro} role="alert">
               {fase.mensagem}
             </p>
-            <button type="button" className={s.primario} onClick={() => enviar(fase.texto)}>
+            <button
+              type="button"
+              className={`${s.primario} glass-tinted`}
+              onClick={() => enviar(fase.texto)}
+            >
               Tentar de novo
             </button>
           </>
@@ -745,7 +758,7 @@ export function ModoVoz({
           {fase.nome === "ouvindo" ? (
             <button
               type="button"
-              className={s.microfone}
+              className={`${s.microfone} glass-tinted`}
               onClick={escuta.parar}
               aria-label="Toque para terminar"
             >

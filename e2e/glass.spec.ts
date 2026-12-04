@@ -23,7 +23,7 @@ const TELAS = [
   { nome: "Lembretes", caminho: "/lembretes", pendente: false, comCartao: false },
   { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
   { nome: "Meta", caminho: "/meta", pendente: false, comCartao: false },
-  { nome: "Assistente", caminho: "/voz", pendente: true, comCartao: false },
+  { nome: "Assistente", caminho: "/voz", pendente: false, comCartao: false },
 ];
 
 /** O Assistente é rota própria, fora da navegação do app: espera o título em vez da barra. */
