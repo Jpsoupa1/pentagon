@@ -20,7 +20,7 @@
   padding: 12px 4px;
 }
 .bloco + .bloco {
-  border-top: 1px solid var(--line-soft);
+  border-top: 0.5px solid var(--sep);
 }
 .bloco[data-feito="true"] .titulo {
   color: var(--muted);

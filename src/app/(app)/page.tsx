@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CartaoAgora, type OcorrenciaCliente } from "@/components/telas/CartaoAgora";
 import { ListaLembretes } from "@/components/telas/ListaLembretes";
 import { ListaSessoes } from "@/components/telas/ListaSessoes";
@@ -8,10 +7,10 @@ import { LinhaDaMeta } from "@/components/telas/meta/LinhaDaMeta";
 import { PlanoNoHoje } from "@/components/telas/plano/PlanoNoHoje";
 import { CartaoCardsHoje } from "@/components/telas/cards/CartaoCardsHoje";
 import { BotaoLink } from "@/components/ui/Botao";
-import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
 import { Contagem } from "@/components/ui/Contagem";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { LinhaAgenda } from "@/components/ui/LinhaAgenda";
+import { CabecalhoSecao, Celula, Linha, ListaAgrupada } from "@/components/ui/Lista";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
 import { ASeguir } from "@/components/telas/hoje/ASeguir";
 import { BotoesDoTopo } from "@/components/telas/hoje/BotoesDoTopo";
@@ -158,57 +157,65 @@ export default async function Hoje() {
           />
           {meta && <CartaoMeta hoje={meta} minutosAgora={local.minutos} />}
           {p.plano?.iniciado === false && (
-            <Cartao aria-labelledby="comece-plano">
-              <CartaoCabeca titulo={<span id="comece-plano">Comece o plano</span>} />
-              <p className={layout.meta} style={{ marginBottom: 14 }}>
-                Marque o que você já concluiu e o plano libera o resto, um conteúdo de cada vez.
-              </p>
-              <BotaoLink href="/plano/inicio" variante="primario">
-                Comece o plano
-              </BotaoLink>
-            </Cartao>
+            <section aria-labelledby="comece-plano">
+              <CabecalhoSecao titulo={<span id="comece-plano">Comece o plano</span>} />
+              <Celula>
+                <p className={layout.meta} style={{ marginBottom: 14 }}>
+                  Marque o que você já concluiu e o plano libera o resto, um conteúdo de cada vez.
+                </p>
+                <BotaoLink href="/plano/inicio" variante="primario">
+                  Comece o plano
+                </BotaoLink>
+              </Celula>
+            </section>
           )}
           {p.plano?.iniciado && <PlanoNoHoje plano={p.plano} />}
           <CartaoCardsHoje inicial={p.cards} />
-          <Cartao aria-labelledby="linha-do-dia">
-            <CartaoCabeca
+          <section aria-labelledby="linha-do-dia">
+            <CabecalhoSecao
               titulo={<span id="linha-do-dia">Linha do dia</span>}
-              acao={<Link href="/agenda">Ver agenda</Link>}
+              acao={{ rotulo: "Ver agenda", href: "/agenda" }}
             />
-            {linhaDoDia.length ? (
-              <ul className={layout.lista}>
-                {linhaDoDia.map((x) => {
-                  if (x.origem === "meta") {
-                    return <LinhaDaMeta key={x.chave} item={x.i} passada={x.encerrado} />;
-                  }
-                  const o = x.o;
-                  return (
-                    <LinhaAgenda
-                      key={o.chave}
-                      hora={o.diaInteiro ? "dia" : horaLocal(o.inicio, p.fuso)}
-                      area={o.areaId}
-                      titulo={o.titulo}
-                      meta={
-                        o.diaInteiro
-                          ? "Dia inteiro"
-                          : `${horaLocal(o.inicio, p.fuso)} – ${horaLocal(o.fim, p.fuso)}${o.local ? ` · ${o.local}` : ""}${o.movida ? " · horário mudado hoje" : ""}${o.noEstagio ? " · no estágio" : ""}${o.feita ? " · feita" : ""}`
-                      }
-                      detalhe={o.detalhe}
-                      passada={o.fim < agora || o.feita}
-                      editar={alvoDeEdicao(o)}
-                    />
-                  );
-                })}
-              </ul>
-            ) : (
-              <EstadoVazio>Nada na agenda de hoje.</EstadoVazio>
-            )}
-          </Cartao>
+            <Celula>
+              {linhaDoDia.length ? (
+                <ul className={layout.lista}>
+                  {linhaDoDia.map((x) => {
+                    if (x.origem === "meta") {
+                      return <LinhaDaMeta key={x.chave} item={x.i} passada={x.encerrado} />;
+                    }
+                    const o = x.o;
+                    return (
+                      <LinhaAgenda
+                        key={o.chave}
+                        hora={o.diaInteiro ? "dia" : horaLocal(o.inicio, p.fuso)}
+                        area={o.areaId}
+                        titulo={o.titulo}
+                        meta={
+                          o.diaInteiro
+                            ? "Dia inteiro"
+                            : `${horaLocal(o.inicio, p.fuso)} – ${horaLocal(o.fim, p.fuso)}${o.local ? ` · ${o.local}` : ""}${o.movida ? " · horário mudado hoje" : ""}${o.noEstagio ? " · no estágio" : ""}${o.feita ? " · feita" : ""}`
+                        }
+                        detalhe={o.detalhe}
+                        passada={o.fim < agora || o.feita}
+                        editar={alvoDeEdicao(o)}
+                      />
+                    );
+                  })}
+                </ul>
+              ) : (
+                <EstadoVazio>Nada na agenda de hoje.</EstadoVazio>
+              )}
+            </Celula>
+          </section>
           {p.pendentes.total > 0 && (
-            <Cartao aria-labelledby="pendentes">
-              <CartaoCabeca
-                titulo={<span id="pendentes">Sessões pendentes</span>}
-                acao={<span className="mono">{p.pendentes.total}</span>}
+            <section aria-labelledby="pendentes">
+              <CabecalhoSecao
+                titulo={
+                  <>
+                    <span id="pendentes">Sessões pendentes</span>{" "}
+                    <span className={`${h.contagemTitulo} mono`}>{p.pendentes.total}</span>
+                  </>
+                }
               />
               <ListaSessoes
                 sessoes={p.pendentes.lista.map((x) => ({
@@ -218,65 +225,69 @@ export default async function Hoje() {
                   feita: false,
                 }))}
               />
-            </Cartao>
+            </section>
           )}
         </div>
         <div className={layout.pilha}>
-          <Cartao aria-labelledby="prazos">
-            <CartaoCabeca
+          <section aria-labelledby="prazos">
+            <CabecalhoSecao
               titulo={<span id="prazos">Próximos prazos</span>}
-              acao={<Link href="/provas">Ver todos</Link>}
+              acao={{ rotulo: "Ver todos", href: "/provas" }}
             />
             {p.prazos.length ? (
-              <ul className={layout.lista}>
+              <ListaAgrupada>
                 {p.prazos.map((a) => (
-                  <li key={a.chave}>
-                    <Link href={a.href} className={layout.itemLink} data-area={a.area}>
-                      <span className={layout.itemTexto}>
-                        <span className={layout.itemTitulo}>{a.titulo}</span>
-                        <span className={layout.meta}>
-                          {a.descricao} ·{" "}
-                          <span className="mono">
-                            {dataCurta(partesLocais(a.quando, p.fuso).data)}
-                          </span>
+                  <Linha
+                    key={a.chave}
+                    href={a.href}
+                    titulo={a.titulo}
+                    subtitulo={
+                      <>
+                        {a.descricao} ·{" "}
+                        <span className="mono">
+                          {dataCurta(partesLocais(a.quando, p.fuso).data)}
                         </span>
-                      </span>
-                      <Contagem alvo={a.quando} agora={agora} fuso={p.fuso} />
-                    </Link>
-                  </li>
+                      </>
+                    }
+                    fim={<Contagem alvo={a.quando} agora={agora} fuso={p.fuso} />}
+                  />
                 ))}
-              </ul>
+              </ListaAgrupada>
             ) : (
-              <EstadoVazio>Nenhum prazo pela frente.</EstadoVazio>
+              <Celula>
+                <EstadoVazio>Nenhum prazo pela frente.</EstadoVazio>
+              </Celula>
             )}
-          </Cartao>
-          <Cartao aria-labelledby="lembretes-hoje">
-            <CartaoCabeca
+          </section>
+          <section aria-labelledby="lembretes-hoje">
+            <CabecalhoSecao
               titulo={<span id="lembretes-hoje">Lembretes</span>}
-              acao={<Link href="/lembretes">Ver todos</Link>}
+              acao={{ rotulo: "Ver todos", href: "/lembretes" }}
             />
-            {p.lembretes.length ? (
-              <ListaLembretes
-                lembretes={p.lembretes.map((l) => ({
-                  id: l.id,
-                  texto: l.texto,
-                  hora: horaLocal(l.quando, p.fuso),
-                  concluido: l.concluido,
-                  atrasado: !l.concluido && partesLocais(l.quando, p.fuso).data < p.hoje,
-                }))}
-              />
-            ) : (
-              <EstadoVazio
-                acao={
-                  <BotaoLink href="/lembretes" pequeno>
-                    Criar lembrete
-                  </BotaoLink>
-                }
-              >
-                Nenhum lembrete para hoje.
-              </EstadoVazio>
-            )}
-          </Cartao>
+            <Celula>
+              {p.lembretes.length ? (
+                <ListaLembretes
+                  lembretes={p.lembretes.map((l) => ({
+                    id: l.id,
+                    texto: l.texto,
+                    hora: horaLocal(l.quando, p.fuso),
+                    concluido: l.concluido,
+                    atrasado: !l.concluido && partesLocais(l.quando, p.fuso).data < p.hoje,
+                  }))}
+                />
+              ) : (
+                <EstadoVazio
+                  acao={
+                    <BotaoLink href="/lembretes" pequeno>
+                      Criar lembrete
+                    </BotaoLink>
+                  }
+                >
+                  Nenhum lembrete para hoje.
+                </EstadoVazio>
+              )}
+            </Celula>
+          </section>
         </div>
       </div>
     </>
