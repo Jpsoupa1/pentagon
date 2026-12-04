@@ -99,6 +99,43 @@ describe("ajustes: cada usuário só lê e muda o seu", () => {
   });
 });
 
+// Transição do DROP de movimento_fundo (spec glass-outras-telas, Suposição 1): o esquema do código já
+// não tem a coluna, mas o banco ainda tem. O PR do DROP apaga este bloco.
+describe("ajustes: a coluna movimento_fundo ainda existe no banco", () => {
+  const coluna = async (id: string) =>
+    (await db().execute(sql`SELECT movimento_fundo FROM settings WHERE user_id = ${id}`)).rows;
+
+  it("o código novo lê e grava settings com a coluna presente", async () => {
+    await obterAjustes(idA);
+    await db().execute(sql`UPDATE settings SET movimento_fundo = false WHERE user_id = ${idA}`);
+    const lido = await obterAjustes(idA);
+    expect("movimentoFundo" in lido).toBe(false);
+    expect((await patch(idA, { corDestaque: "verde", metaEstudoMin: 60 })).status).toBe(200);
+    expect((await obterAjustes(idA)).metaEstudoMin).toBe(60);
+    // O código novo não toca na coluna: o valor do banco fica como estava.
+    expect(await coluna(idA)).toEqual([{ movimento_fundo: false }]);
+  });
+
+  it("a coluna fica com o padrão do banco em quem nasce com o código novo", async () => {
+    await obterAjustes(idB);
+    expect(await coluna(idB)).toEqual([{ movimento_fundo: true }]);
+  });
+
+  it("o PATCH de B não toca a linha de A, nem na coluna fora do esquema", async () => {
+    await obterAjustes(idA);
+    await obterAjustes(idB);
+    await patch(idA, { corDestaque: "laranja", metaEstudoMin: 75 });
+    await db().execute(sql`UPDATE settings SET movimento_fundo = false WHERE user_id = ${idA}`);
+    expect((await patch(idB, { corDestaque: "grafite", metaEstudoMin: 30 })).status).toBe(200);
+    const a = await obterAjustes(idA);
+    expect([a.corDestaque, a.metaEstudoMin]).toEqual(["laranja", 75]);
+    expect(await coluna(idA)).toEqual([{ movimento_fundo: false }]);
+    const b = await obterAjustes(idB);
+    expect([b.corDestaque, b.metaEstudoMin]).toEqual(["grafite", 30]);
+    expect(await coluna(idB)).toEqual([{ movimento_fundo: true }]);
+  });
+});
+
 describe("migration do destaque", () => {
   it("o update da migration converte roxo em azul e mantém as outras cores", async () => {
     // Faz DDL: só em banco local ou no CI, e dentro de uma transação desfeita no fim.

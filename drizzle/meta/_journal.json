@@ -134,6 +134,13 @@
       "when": 1796253188925,
       "tag": "0018_indice_sessoes_feitas",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796380990497,
+      "tag": "0019_movimento_fundo_fora_do_esquema",
+      "breakpoints": true
     }
   ]
 }
