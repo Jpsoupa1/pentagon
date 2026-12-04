@@ -174,6 +174,28 @@ describe("tokens.css", () => {
       },
     );
 
+    it("o texto da linha de prova selecionada (--label) passa 4,5:1 sobre --sel composta em --cell", () => {
+      const linha = compor(tema.get("--sel")!, tema.get("--cell")!);
+      expect(contraste(tema.get("--label")!, linha)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("o texto dos chips de opção (--label) passa 4,5:1 sobre --fill e --sel compostos em --bg e --cell", () => {
+      for (const fundo of ["--bg", "--cell"]) {
+        for (const camada of ["--fill", "--sel"]) {
+          const chip = compor(tema.get(camada)!, tema.get(fundo)!);
+          expect(
+            contraste(tema.get("--label")!, chip),
+            `${camada} sobre ${fundo}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+
+    it("o ícone branco sobre --cinza-icone passa 3:1", () => {
+      expect(contraste("#ffffff", claro.get("--cinza-icone")!)).toBeGreaterThanOrEqual(3);
+      expect(escuro.has("--cinza-icone"), "o escuro herda o do :root").toBe(false);
+    });
+
     it("toda cor de área em texto (-txt) passa 4,5:1 sobre --bg e sobre --cell", () => {
       for (const area of AREAS) {
         const cor = tema.get(`--${area}-txt`)!;

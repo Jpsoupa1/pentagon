@@ -176,7 +176,7 @@ export function Preferencias({ inicial }: { inicial: PreferenciasIniciais }) {
         <ListaAgrupada>
           {linha("notifMeta", "Refeições e treino", "lembretes", "var(--lembretes)")}
           {linha("notifProvas3d", "Provas 3 dias antes", "provas", "var(--provas)")}
-          {linha("silencioAula", "Silêncio durante a aula", "aulas", "var(--label-2)")}
+          {linha("silencioAula", "Silêncio durante a aula", "aulas", "var(--cinza-icone)")}
         </ListaAgrupada>
       </SecaoAjustes>
 

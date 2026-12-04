@@ -78,16 +78,17 @@ textarea.entrada {
   padding: 0 14px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--text-2);
+  background: var(--fill);
+  color: var(--label);
   font-size: var(--fs-small);
   font-weight: 600;
   cursor: pointer;
 }
+/* Selecionado: o texto não muda de cor (4,5:1 nos dois temas); o sinal é o fundo --sel e o anel na cor da área. */
 .chipOpcao input:checked + span {
-  background: var(--area-bg);
+  background: var(--sel);
   border-color: var(--area);
-  color: var(--area-text);
+  box-shadow: inset 0 0 0 1px var(--area);
 }
 .chipOpcao input:focus-visible + span,
 .dia input:focus-visible + span {

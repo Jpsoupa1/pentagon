@@ -19,7 +19,7 @@
 }
 .hora {
   flex: none;
-  width: 52px;
+  width: 68px;
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
   font-size: 15px;
@@ -28,7 +28,7 @@
 /* Campo de horário da Meta: sem a caixa de formulário, só o número. */
 .horaCampo {
   flex: none;
-  width: 52px;
+  width: 68px;
   min-height: var(--touch);
   padding: 0;
   border: 0;
@@ -39,6 +39,10 @@
   font-variant-numeric: tabular-nums;
   font-size: 15px;
   font-weight: 600;
+}
+/* O ícone do seletor tomava o espaço e o Chromium cortava o horário em "06:"; tocar no campo abre o seletor do mesmo jeito. */
+.horaCampo::-webkit-calendar-picker-indicator {
+  display: none;
 }
 .horaCampo:focus-visible {
   outline: 2px solid var(--tint-txt);
