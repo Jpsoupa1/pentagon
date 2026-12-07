@@ -19,9 +19,8 @@ export default async function PaginaPlano() {
   const { fuso } = await obterAjustes(usuario.id);
   const hoje = hojeLocal(new Date(), fuso);
   return (
-    <>
-      <Plano inicial={plano} />
+    <Plano inicial={plano}>
       <CadernoNoPlano erros={await errosVencidos(usuario.id, hoje)} hoje={hoje} />
-    </>
+    </Plano>
   );
 }

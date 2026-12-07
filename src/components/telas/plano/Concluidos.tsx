@@ -2,7 +2,7 @@ import { Botao } from "@/components/ui/Botao";
 import { diaDeConclusao, rotuloDe, type TrilhaDoPlano } from "./comum";
 import s from "./Plano.module.css";
 
-/** Lista recolhida do que já foi concluído. O desfazer só aparece quando o servidor permite. */
+/** Célula recolhida do que já foi concluído. O desfazer só aparece quando o servidor permite. */
 export function Concluidos({
   concluidos,
   fuso,
@@ -18,17 +18,16 @@ export function Concluidos({
   return (
     <details className={s.recolhivel}>
       <summary>Concluídos ({concluidos.length})</summary>
-      <ul className={s.linhas}>
+      <ul className={s.itens}>
         {concluidos.map((c) => (
-          <li key={c.codigo}>
+          <li key={c.codigo} className={s.item}>
             <span>
               {rotuloDe(c)}
               <span className={s.meta}>concluído em {diaDeConclusao(c.concluidoEm, fuso)}</span>
             </span>
             {c.desfazivel && (
               <Botao
-                variante="fantasma"
-                pequeno
+                variante="secundario"
                 disabled={ocupado}
                 onClick={() => aoDesfazer(c.codigo)}
                 aria-label={`Desfazer ${rotuloDe(c)}`}
