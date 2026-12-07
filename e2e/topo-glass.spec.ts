@@ -19,8 +19,9 @@ async function abrirPeloGrupo(page: Page, botao: string, exato: boolean, dialogo
   await expect(grupo).toHaveCount(1);
   const novo: Locator = grupo.getByRole("button", { name: botao, exact: exato });
   const caixa = await novo.boundingBox();
-  expect(Math.round(caixa?.width ?? 0)).toBeGreaterThanOrEqual(44);
-  expect(Math.round(caixa?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  // O 0.01 é só tolerância de subpixel, sem arredondar a medida.
+  expect(caixa?.width ?? 0).toBeGreaterThanOrEqual(44 - 0.01);
+  expect(caixa?.height ?? 0).toBeGreaterThanOrEqual(44 - 0.01);
   await expect(async () => {
     await novo.click();
     await expect(page.getByRole("dialog", { name: dialogo })).toBeVisible({ timeout: 1000 });

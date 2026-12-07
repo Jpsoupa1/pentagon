@@ -223,6 +223,7 @@ for (const tela of TELAS) {
   });
 }
 
+// /cards é provisório: a T-035 troca a sanidade do detector.
 test("Vidro: o detector de Cartao antigo acha o Cartao numa tela que ainda o usa", async ({
   page,
 }) => {
