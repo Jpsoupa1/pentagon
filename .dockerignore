@@ -1,0 +1,17 @@
+.git
+.github
+.next
+.vercel
+node_modules
+test-results
+playwright-report
+coverage
+e2e/.auth
+public/sw*
+public/swe-worker*
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+Dockerfile
+docker-compose*.yml

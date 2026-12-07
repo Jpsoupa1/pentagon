@@ -193,6 +193,19 @@ Os testes e2e criam um usuário e uma sessão direto no banco local (`e2e/sessao
 
 O OAuth App do GitHub aceita um único callback: `https://<domínio de produção>/api/auth/callback/github`. Para entrar nos previews, defina no ambiente Preview `AUTH_REDIRECT_PROXY_URL=https://<domínio de produção>/api/auth` (o Auth.js faz o login pela produção e devolve ao preview; o `AUTH_SECRET` precisa ser o mesmo nos dois ambientes).
 
+## Deploy (Docker / Portainer)
+
+Hoje não há servidor próprio: o app roda na Vercel. A imagem Docker é publicada a cada merge na `main` e a stack do Portainer fica pronta no repositório para o dia em que houver servidor.
+
+A imagem (`Dockerfile`) roda o servidor `standalone` do Next em `node:24-alpine`, sem root. Ao iniciar, o contêiner aplica as migrações e confere os seeds (`MIGRAR_NO_INICIO=false` desliga) e só então sobe na porta 3000. O build da imagem não roda migração nem recebe segredo.
+
+1. O workflow `Imagem Docker` publica `ghcr.io/jpsoupa1/pentagon` a cada push na `main` (`latest` e `sha-<commit>`) e nas tags `v*`. Em pull request ele só constrói a imagem, sem login nem push. Se o pacote ficar privado no GHCR, cadastre o registro no Portainer (Registries) com um token `read:packages`.
+2. No Portainer: **Stacks > Add stack**, cole `docker-compose.portainer.yml` (ou aponte para o repositório) e preencha as variáveis a partir de `docker/portainer.env.example`.
+3. A stack traz o Postgres (volume `pentagon-db`) e um contêiner `cron` que chama `/api/cron/reconciliar` às 06:00 UTC, no lugar do cron da Vercel.
+4. `APP_URL` precisa ser o endereço público com HTTPS (proxy reverso na frente da porta `PENTAGON_PORT`): o login do GitHub usa o callback `${APP_URL}/api/auth/callback/github`, o QStash entrega os avisos nele e o service worker só registra em HTTPS.
+
+Para testar a imagem localmente: `docker build -t pentagon .` e `PENTAGON_IMAGE=pentagon docker compose --env-file <arquivo> -f docker-compose.portainer.yml up`.
+
 ## Instalar no iPhone
 
 1. Abra o endereço de produção no Safari e entre com o GitHub.
