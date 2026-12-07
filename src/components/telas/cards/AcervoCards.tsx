@@ -102,6 +102,7 @@ export function AcervoCards() {
                   <span className="mono">{c.chave}</span> · {c.tema} · {situacaoDe(c)}
                 </>
               }
+              fim={c.suspenso ? "Suspenso" : undefined}
               aoClicar={() => setAbertoId(c.id)}
             />
           ))}
