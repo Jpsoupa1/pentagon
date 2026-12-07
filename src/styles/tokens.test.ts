@@ -158,6 +158,27 @@ describe("tokens.css", () => {
     });
 
     it.each(["azul", "verde", "laranja", "grafite"])(
+      "o item ativo da barra lateral (%s) passa 4,5:1 sobre a pílula --sel no vidro, mesmo com --cell por trás",
+      (destaque) => {
+        const escopo =
+          nome === "claro"
+            ? `[data-destaque="${destaque}"]`
+            : `:root[data-tema="escuro"] [data-destaque="${destaque}"]`;
+        const txt = variaveis(regra(escopo)).get("--tint-txt")!;
+        const cor = txt.startsWith("var(") ? tema.get("--label")! : txt;
+        // Pior caso: o vidro da lateral (--glass) sobre uma célula sólida, e a pílula sobre o vidro.
+        const vidro = compor(tema.get("--glass")!, tema.get("--cell")!);
+        const pilula = compor(tema.get("--sel")!, vidro);
+        expect(contraste(cor, pilula), `sobre ${pilula}`).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it("o chevron decorativo (--seta) passa 3:1 sobre --cell", () => {
+      const seta = tema.get("--seta") ?? claro.get("--seta")!;
+      expect(contraste(seta, tema.get("--cell")!)).toBeGreaterThanOrEqual(3);
+    });
+
+    it.each(["azul", "verde", "laranja", "grafite"])(
       "o destaque %s passa 4,5:1 em texto sobre --bg, --cell e a pílula --sel",
       (destaque) => {
         const escopo =

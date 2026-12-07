@@ -28,6 +28,22 @@ for (const t of TELAS) {
   });
 }
 
+test("dono, 1024: Ajustes e Falar com o assistente não se sobrepõem na barra lateral", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/agenda");
+  const menu = page.getByRole("navigation", { name: "Principal" }).filter({ visible: true });
+  const ajustes = menu.getByRole("link", { name: /^Ajustes/ });
+  const assistente = menu.getByRole("link", { name: "Falar com o assistente" });
+  await expect(ajustes).toBeVisible();
+  const [a, b] = [await ajustes.boundingBox(), await assistente.boundingBox()];
+  expect(a).not.toBeNull();
+  expect(b).not.toBeNull();
+  // Sem arredondar: a base de Ajustes fica acima do topo do assistente (folga de subpixel de 0,5 px).
+  expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y + 0.5);
+});
+
 test("dono, iPhone: a página Áreas lista Plano e Cards, sem Trilhas", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/areas");

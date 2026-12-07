@@ -24,7 +24,8 @@
   --cell: #ffffff;
   --label: #000000;
   --label-2: #6c6c70; /* texto secundário: 4,5:1 sobre --bg e --cell */
-  --label-3: #c7c7cc; /* só chevrons e anéis vazios, nunca texto */
+  --label-3: #c7c7cc; /* só anéis vazios e trilhos, nunca texto */
+  --seta: #8e8e93; /* chevron decorativo: 3:1 sobre --cell nos dois temas */
   --sep: rgba(60, 60, 67, 0.16);
   --cinza-icone: #636366; /* fundo do ícone cinza de Ajustes: ícone branco 3:1 nos dois temas */
   --fill: rgba(120, 120, 128, 0.14); /* trilhas de barra, campos, botão secundário */
@@ -261,7 +262,7 @@
 
   /* Destaque padrão (azul) no escuro. */
   --tint: #0a84ff;
-  --tint-txt: #409cff;
+  --tint-txt: #6cb2ff;
   --tint-fill: #0a6fe0;
   --on-tint: #ffffff;
 }
@@ -289,7 +290,7 @@
 :root[data-tema="escuro"][data-destaque="azul"],
 :root[data-tema="escuro"] [data-destaque="azul"] {
   --tint: #0a84ff;
-  --tint-txt: #409cff;
+  --tint-txt: #6cb2ff;
   --tint-fill: #0a6fe0;
   --on-tint: #ffffff;
 }
@@ -340,7 +341,7 @@
 
     /* Destaque padrão (azul) no escuro. */
     --tint: #0a84ff;
-    --tint-txt: #409cff;
+    --tint-txt: #6cb2ff;
     --tint-fill: #0a6fe0;
     --on-tint: #ffffff;
   }
@@ -368,7 +369,7 @@
   :root[data-tema="auto"][data-destaque="azul"],
   :root[data-tema="auto"] [data-destaque="azul"] {
     --tint: #0a84ff;
-    --tint-txt: #409cff;
+    --tint-txt: #6cb2ff;
     --tint-fill: #0a6fe0;
     --on-tint: #ffffff;
   }
