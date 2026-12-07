@@ -70,12 +70,20 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
       SENHA_APP: ${POSTGRES_APP_PASSWORD:?defina POSTGRES_APP_PASSWORD}
     entrypoint: ["sh", "-ec"]
+    # A senha do app entra pelo ambiente (\getenv), não pelo argv do psql, e precisa ser hex:
+    # ela vai crua no DATABASE_URL e um "@" ou "/" mudaria o host da conexão.
     command:
       - |
-        psql -v ON_ERROR_STOP=1 -v senha="$$SENHA_APP" <<'SQL'
+        case "$$SENHA_APP" in ''|*[!0-9a-f]*) echo "POSTGRES_APP_PASSWORD precisa ser hex (openssl rand -hex 24)" >&2; exit 1;; esac
+        psql -v ON_ERROR_STOP=1 <<'SQL'
+        \getenv senha SENHA_APP
         SELECT 'CREATE ROLE pentagon_app LOGIN'
          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'pentagon_app')\gexec
-        ALTER ROLE pentagon_app WITH LOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS PASSWORD :'senha';
+        ALTER ROLE pentagon_app WITH LOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS
+          CONNECTION LIMIT -1 VALID UNTIL 'infinity' PASSWORD :'senha';
+        ALTER ROLE pentagon_app RESET ALL;
+        SELECT format('REVOKE %I FROM pentagon_app GRANTED BY %I', m.roleid::regrole, m.grantor::regrole)
+          FROM pg_auth_members m WHERE m.member = 'pentagon_app'::regrole\gexec
         ALTER DATABASE pentagon OWNER TO pentagon_app;
         ALTER SCHEMA public OWNER TO pentagon_app;
         SQL
