@@ -8,6 +8,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
     # Só no loopback: o acesso externo passa pelo proxy reverso com HTTPS.
     ports:
       - "127.0.0.1:${PENTAGON_PORT:-3000}:3000"
@@ -38,28 +40,49 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
 
   db:
-    # postgres:17-alpine
-    image: postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     restart: unless-stopped
     environment:
       POSTGRES_USER: pentagon
-      # Superusuário só aqui dentro; o app usa o papel pentagon_app (docker/initdb).
+      # Superusuário só aqui dentro e no db-init; o app usa o papel pentagon_app.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
-      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?defina POSTGRES_APP_PASSWORD}
       POSTGRES_DB: pentagon
     volumes:
       - pentagon-db:/var/lib/postgresql/data
-      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pentagon"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  # Cria ou corrige o papel do app a cada subida (idempotente, serve para volume novo e existente).
+  # Sem superusuário, sem CREATEROLE: só dono do banco e do schema public, o que as migrações pedem.
+  db-init:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: pentagon
+      PGDATABASE: pentagon
+      PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      SENHA_APP: ${POSTGRES_APP_PASSWORD:?defina POSTGRES_APP_PASSWORD}
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        psql -v ON_ERROR_STOP=1 -v senha="$$SENHA_APP" <<'SQL'
+        SELECT 'CREATE ROLE pentagon_app LOGIN'
+         WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'pentagon_app')\gexec
+        ALTER ROLE pentagon_app WITH LOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS PASSWORD :'senha';
+        ALTER DATABASE pentagon OWNER TO pentagon_app;
+        ALTER SCHEMA public OWNER TO pentagon_app;
+        SQL
+
   # Substitui o cron da Vercel: 06:00 UTC (03:00 em São Paulo) chama a reconciliação dos avisos.
   cron:
-    # alpine:3.22
-    image: alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
     restart: unless-stopped
     depends_on: [app]
     environment:
