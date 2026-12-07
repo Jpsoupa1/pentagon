@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import s from "@/components/telas/aulas/Aulas.module.css";
+import { LinhaDeHorario } from "@/components/telas/aulas/LinhaDeHorario";
 import { BotaoApagar, NovaDisciplina, RegistrarFalta } from "@/components/telas/Acoes";
-import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
 import { Contagem } from "@/components/ui/Contagem";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
-import { LinhaAgenda } from "@/components/ui/LinhaAgenda";
+import { Celula, CabecalhoSecao, Linha, ListaAgrupada } from "@/components/ui/Lista";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
 import { TIPO_AVALIACAO_NOME } from "@/lib/dominio";
 import { dataCurta, DIAS, DIAS_CURTOS, horaLocal, partesLocais } from "@/lib/tempo";
@@ -38,36 +39,36 @@ export default async function Aulas({ searchParams }: PageProps<"/aulas">) {
       <CabecalhoPagina
         titulo="Aulas"
         sobre={`${disciplinas.length} disciplinas`}
-        acoes={<NovaDisciplina />}
+        botoes={<NovaDisciplina noTopo />}
       />
       {!disciplinas.length ? (
-        <Cartao>
+        <Celula>
           <EstadoVazio centro>Nenhuma aula cadastrada. Adicione a primeira.</EstadoVazio>
-        </Cartao>
+        </Celula>
       ) : (
         <div className={layout.listaDetalhe}>
-          <Cartao aria-label="Disciplinas">
-            <ul className={layout.lista}>
+          <section aria-label="Disciplinas">
+            <ListaAgrupada>
               {disciplinas.map((x) => (
-                <li key={x.id}>
+                <li key={x.id} className={s.linha}>
                   <Link
                     href={`/aulas?d=${x.id}`}
-                    className={layout.itemLink}
+                    className={s.corpo}
                     aria-current={x.id === selecionada?.id ? "page" : undefined}
                     data-area="aulas"
                   >
-                    <span className={layout.iniciais}>{x.sigla.slice(0, 4)}</span>
-                    <span className={layout.itemTexto}>
-                      <span className={layout.itemTitulo}>{x.nome}</span>
-                      <span className={`${layout.meta} mono`}>
+                    <span className={s.rotulo}>{x.sigla.slice(0, 4)}</span>
+                    <span className={s.texto}>
+                      <span className={s.titulo}>{x.nome}</span>
+                      <span className={s.detalhe}>
                         {horarioCurto(grade.filter((g) => g.subjectId === x.id)) || "Sem horário"}
                       </span>
                     </span>
                   </Link>
                 </li>
               ))}
-            </ul>
-          </Cartao>
+            </ListaAgrupada>
+          </section>
           {selecionada && (
             <Detalhe userId={usuario.id} id={selecionada.id} fuso={fuso} grade={grade} />
           )}
@@ -99,123 +100,121 @@ async function Detalhe({
 
   return (
     <div className={layout.pilha}>
-      <Cartao>
-        <CartaoCabeca
-          titulo={disciplina.nome}
-          acao={
-            <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <RegistrarFalta disciplinaId={disciplina.id} />
-              <NovaDisciplina editar={disciplina} />
-            </span>
-          }
-        />
-        <p className={layout.meta}>
+      <Celula aria-label={disciplina.nome}>
+        <div className={s.topo}>
+          <h2 className={s.nome}>{disciplina.nome}</h2>
+          <span className={s.acoes}>
+            <RegistrarFalta disciplinaId={disciplina.id} />
+            <NovaDisciplina editar={disciplina} />
+          </span>
+        </div>
+        <p className={s.apoio}>
           {disciplina.professor || "Professor não informado"} ·{" "}
           {disciplina.sala || "Sala não informada"}
         </p>
-        <div className={layout.numeros} style={{ marginTop: 14 }}>
-          <div className={layout.numero}>
-            <span className={layout.meta}>Faltas</span>
+        <div className={s.numeros}>
+          <div className={s.numero}>
+            <span>Faltas</span>
             <strong>
               {det.faltasUsadas}/{disciplina.limiteFaltas || "—"}
             </strong>
           </div>
-          <div className={layout.numero}>
-            <span className={layout.meta}>Média parcial</span>
+          <div className={s.numero}>
+            <span>Média parcial</span>
             <strong>{det.media === null ? "—" : det.media.toFixed(1).replace(".", ",")}</strong>
           </div>
-          <div className={layout.numero}>
-            <span className={layout.meta}>Próxima avaliação</span>
-            <strong style={{ fontSize: 15 }}>
+          <div className={s.numero}>
+            <span>Próxima avaliação</span>
+            <strong className={s.textoNumero}>
               {proximaAvaliacao ? <Contagem alvo={proximaAvaliacao.entregaEm} fuso={fuso} /> : "—"}
             </strong>
           </div>
         </div>
-      </Cartao>
+      </Celula>
       {det.faltas.length > 0 && (
-        <Cartao>
-          <CartaoCabeca titulo="Faltas registradas" nivel={3} />
-          <ul className={layout.lista}>
+        <section aria-label="Faltas registradas">
+          <CabecalhoSecao titulo="Faltas registradas" nivel={3} />
+          <ListaAgrupada>
             {det.faltas.map((x) => (
-              <li key={x.id} className={layout.itemLink}>
-                <span className={layout.itemTexto}>
-                  <span className={`${layout.itemTitulo} mono`}>{dataCurta(x.data)}</span>
-                  <span className={layout.meta}>
-                    {x.quantidade} {x.quantidade === 1 ? "aula" : "aulas"}
-                  </span>
-                </span>
-                <BotaoApagar
-                  url={`/api/faltas/${x.id}`}
-                  rotulo={`Apagar falta de ${dataCurta(x.data)}`}
-                />
-              </li>
+              <Linha
+                key={x.id}
+                titulo={dataCurta(x.data)}
+                subtitulo={`${x.quantidade} ${x.quantidade === 1 ? "aula" : "aulas"}`}
+                fim={
+                  <BotaoApagar
+                    url={`/api/faltas/${x.id}`}
+                    rotulo={`Apagar falta de ${dataCurta(x.data)}`}
+                  />
+                }
+              />
             ))}
-          </ul>
-        </Cartao>
+          </ListaAgrupada>
+        </section>
       )}
       <div className={layout.duas}>
-        <Cartao>
-          <CartaoCabeca titulo="Próximas aulas" nivel={3} />
+        <section aria-label="Próximas aulas">
+          <CabecalhoSecao titulo="Próximas aulas" nivel={3} />
           {proximas.length ? (
-            <ul className={layout.lista}>
+            <ListaAgrupada>
               {proximas.map((o) => (
-                <LinhaAgenda
+                <LinhaDeHorario
                   key={o.chave}
-                  hora={dataCurta(partesLocais(o.inicio, fuso).data)}
-                  area="aulas"
-                  titulo={`${DIAS[partesLocais(o.inicio, fuso).diaSemana]}, ${horaLocal(o.inicio, fuso)}`}
-                  meta={o.local ?? undefined}
+                  dia={dataCurta(partesLocais(o.inicio, fuso).data)}
+                  horario={`${DIAS[partesLocais(o.inicio, fuso).diaSemana]}, ${horaLocal(o.inicio, fuso)}`}
+                  local={o.local ?? undefined}
                   editar={alvoDeEdicao(o)}
                 />
               ))}
-            </ul>
+            </ListaAgrupada>
           ) : (
-            <EstadoVazio>Nenhuma aula marcada nas próximas semanas.</EstadoVazio>
+            <Celula>
+              <EstadoVazio>Nenhuma aula marcada nas próximas semanas.</EstadoVazio>
+            </Celula>
           )}
-        </Cartao>
-        <Cartao>
-          <CartaoCabeca titulo="Grade da semana" nivel={3} />
+        </section>
+        <section aria-label="Grade da semana">
+          <CabecalhoSecao titulo="Grade da semana" nivel={3} />
           {daDisciplina.length ? (
-            <ul className={layout.lista}>
+            <ListaAgrupada>
               {daDisciplina.map((g, i) => (
-                <LinhaAgenda
+                <LinhaDeHorario
                   key={i}
-                  hora={DIAS_CURTOS[g.diaSemana]}
-                  area="aulas"
-                  titulo={`${g.inicio} – ${g.fim}`}
-                  meta={g.local ?? undefined}
+                  dia={DIAS_CURTOS[g.diaSemana]}
+                  horario={`${g.inicio} – ${g.fim}`}
+                  local={g.local ?? undefined}
                 />
               ))}
-            </ul>
+            </ListaAgrupada>
           ) : (
-            <EstadoVazio>
-              Sem horário. Crie um compromisso de Aulas ligado a esta disciplina.
-            </EstadoVazio>
+            <Celula>
+              <EstadoVazio>
+                Sem horário. Crie um compromisso de Aulas ligado a esta disciplina.
+              </EstadoVazio>
+            </Celula>
           )}
-        </Cartao>
+        </section>
       </div>
-      <Cartao>
-        <CartaoCabeca titulo="Avaliações" nivel={3} />
+      <section aria-label="Avaliações">
+        <CabecalhoSecao titulo="Avaliações" nivel={3} />
         {det.avaliacoes.length ? (
-          <ul className={layout.lista}>
+          <ListaAgrupada>
             {det.avaliacoes.map((a) => (
-              <li key={a.id}>
-                <Link href={`/provas?item=${a.id}`} className={layout.itemLink}>
-                  <span className={layout.itemTexto}>
-                    <span className={layout.itemTitulo}>{a.titulo}</span>
-                    <span className={layout.meta}>
-                      {TIPO_AVALIACAO_NOME[a.tipo]} · peso {a.peso ?? "—"} · nota {a.nota ?? "—"}
-                    </span>
-                  </span>
-                  <Contagem alvo={a.entregaEm} fuso={fuso} />
-                </Link>
-              </li>
+              <Linha
+                key={a.id}
+                href={`/provas?item=${a.id}`}
+                titulo={a.titulo}
+                subtitulo={`${TIPO_AVALIACAO_NOME[a.tipo]} · peso ${a.peso ?? "—"} · nota ${a.nota ?? "—"}`}
+                fim={<Contagem alvo={a.entregaEm} fuso={fuso} />}
+                chevron
+              />
             ))}
-          </ul>
+          </ListaAgrupada>
         ) : (
-          <EstadoVazio>Nenhuma avaliação desta disciplina.</EstadoVazio>
+          <Celula>
+            <EstadoVazio>Nenhuma avaliação desta disciplina.</EstadoVazio>
+          </Celula>
         )}
-      </Cartao>
+      </section>
     </div>
   );
 }
