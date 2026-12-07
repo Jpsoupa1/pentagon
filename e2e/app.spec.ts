@@ -310,8 +310,8 @@ test.describe("etapa 2: trilha, avisos e calendário", () => {
     await expect(page.getByLabel("Duração de Dias úteis: Projeto em minutos")).toHaveValue("80");
     await expect(page.getByLabel("Hora da pergunta da folga")).toHaveValue("07:40");
     await expect(page.getByLabel("Avisar quantos minutos antes dos blocos")).toHaveValue("5");
-    await expect(page.getByRole("checkbox", { name: "Sábado: Teoria" })).not.toBeChecked();
-    await expect(page.getByRole("checkbox", { name: "Domingo: Projeto" })).not.toBeChecked();
+    await expect(page.getByRole("switch", { name: "Sábado: Teoria" })).not.toBeChecked();
+    await expect(page.getByRole("switch", { name: "Domingo: Projeto" })).not.toBeChecked();
   });
 
   test("Hoje mostra o bloco Ciber e SecOps com a tarefa do dia", async ({ page }) => {
