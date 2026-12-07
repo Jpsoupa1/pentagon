@@ -12,6 +12,7 @@
   font-weight: 600;
   font-size: var(--fs-small);
   color: var(--estudos-txt);
+  min-width: 0;
 }
 .chip {
   padding: 3px 12px;
@@ -19,6 +20,9 @@
   background: var(--fill);
   font-size: var(--fs-small);
   font-weight: 600;
+  /* "1 h 30" fica numa linha só, mesmo com o rótulo ao lado em 390 px. */
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .titulo {
   font-size: var(--fs-titulo);
