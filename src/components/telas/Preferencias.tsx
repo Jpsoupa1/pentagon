@@ -10,6 +10,7 @@ import { ControleSegmentado } from "../ui/ControleSegmentado";
 import { Interruptor } from "../ui/Interruptor";
 import { Celula, Linha, ListaAgrupada } from "../ui/Lista";
 import { IconeAjuste } from "./ajustes/IconeAjuste";
+import type { AreaId } from "@/lib/dominio";
 import { SecaoAjustes } from "./ajustes/SecaoAjustes";
 import s from "./Preferencias.module.css";
 
@@ -94,9 +95,9 @@ export function Preferencias({ inicial }: { inicial: PreferenciasIniciais }) {
     if (!(await mudar("metaEstudoMin", n))) setMetaTexto(String(valores.metaEstudoMin));
   }
 
-  const linha = (chave: ChaveInterruptor, rotulo: string, icone: NomeIcone, cor: string) => (
+  const linha = (chave: ChaveInterruptor, rotulo: string, icone: NomeIcone, area?: AreaId) => (
     <Linha
-      icone={<IconeAjuste nome={icone} cor={cor} />}
+      icone={<IconeAjuste nome={icone} area={area} />}
       titulo={<span id={`pref-${chave}`}>{rotulo}</span>}
       fim={
         <Interruptor
@@ -120,7 +121,7 @@ export function Preferencias({ inicial }: { inicial: PreferenciasIniciais }) {
             opcoes={TEMAS}
           />
           <div className={s.linhaCor}>
-            <IconeAjuste nome="agenda" cor="var(--aulas)" />
+            <IconeAjuste nome="agenda" area="aulas" />
             <span className={s.rotuloCor} id="pref-cor">
               Cor de destaque
             </span>
@@ -147,7 +148,7 @@ export function Preferencias({ inicial }: { inicial: PreferenciasIniciais }) {
       <SecaoAjustes id="pref-estudo" titulo="Estudos">
         <ListaAgrupada>
           <Linha
-            icone={<IconeAjuste nome="timer" cor="var(--estudos)" />}
+            icone={<IconeAjuste nome="timer" area="estudos" />}
             titulo={<label htmlFor={idMeta}>Meta de estudo diária</label>}
             subtitulo={`Em minutos, de ${META_MIN} a ${META_MAX}`}
             fim={
@@ -174,16 +175,16 @@ export function Preferencias({ inicial }: { inicial: PreferenciasIniciais }) {
 
       <SecaoAjustes id="pref-notificacoes" titulo="Notificações">
         <ListaAgrupada>
-          {linha("notifMeta", "Refeições e treino", "lembretes", "var(--lembretes)")}
-          {linha("notifProvas3d", "Provas 3 dias antes", "provas", "var(--provas)")}
-          {linha("silencioAula", "Silêncio durante a aula", "aulas", "var(--cinza-icone)")}
+          {linha("notifMeta", "Refeições e treino", "lembretes", "pessoal")}
+          {linha("notifProvas3d", "Provas 3 dias antes", "provas", "provas")}
+          {linha("silencioAula", "Silêncio durante a aula", "aulas")}
         </ListaAgrupada>
       </SecaoAjustes>
 
       <SecaoAjustes id="pref-assistente" titulo="Assistente">
         <ListaAgrupada>
-          {linha("assistenteAtalho", "Atalho na tela bloqueada", "microfone", "var(--aulas)")}
-          {linha("assistenteMostrarFeito", "Mostrar o que foi feito", "check", "var(--meta)")}
+          {linha("assistenteAtalho", "Atalho na tela bloqueada", "microfone", "aulas")}
+          {linha("assistenteMostrarFeito", "Mostrar o que foi feito", "check", "meta")}
         </ListaAgrupada>
       </SecaoAjustes>
       {erro && (

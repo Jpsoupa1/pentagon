@@ -13,15 +13,16 @@
   color: var(--label-2);
 }
 
-/* Quadrado de 29 px, raio 7, ícone branco. Dentro do slot de 30 px de Linha. */
+/* Quadrado de 29 px, raio 7. Fundo na variante -txt da área (data-area) ou no cinza; o ícone inverte
+   com o tema (branco no claro, preto no escuro): 3:1 ou mais em toda área, nos dois temas. */
 .quadrado {
   display: grid;
   place-items: center;
   width: 29px;
   height: 29px;
   border-radius: 7px;
-  background: var(--cor, var(--tint-fill));
-  color: #ffffff;
+  background: var(--area-text, var(--cinza-icone));
+  color: light-dark(#fff, #000);
 }
 
 /* ---------- Célula de perfil */
