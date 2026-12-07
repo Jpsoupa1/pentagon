@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Botao } from "@/components/ui/Botao";
+import { Linha, ListaAgrupada } from "@/components/ui/Lista";
 import { CabecalhoPagina } from "@/components/ui/Pagina";
 import { enviar } from "@/lib/cliente/api";
 import { formatarHoras, slugsTrilha } from "@/lib/plano";
@@ -26,7 +26,14 @@ import { SecaoTrilha } from "./SecaoTrilha";
  * estado e chama as rotas; o estado devolvido em cada escrita substitui o da tela, sem
  * atualização otimista, e uma recusa do servidor vira mensagem.
  */
-export function Plano({ inicial }: { inicial: PlanoIniciado }) {
+export function Plano({
+  inicial,
+  children,
+}: {
+  inicial: PlanoIniciado;
+  /** O que a página acrescenta depois das trilhas (o caderno de erros, que vem do servidor). */
+  children?: ReactNode;
+}) {
   const [plano, setPlano] = useState(inicial);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -149,7 +156,7 @@ export function Plano({ inicial }: { inicial: PlanoIniciado }) {
         </div>
       )}
 
-      <div className={s.pilha}>
+      <div className={s.trilhas}>
         {trilhas.map((trilha) => (
           <SecaoTrilha
             key={trilha.slug}
@@ -176,9 +183,11 @@ export function Plano({ inicial }: { inicial: PlanoIniciado }) {
         )}
       </div>
 
-      <p className={s.discreto}>
-        <Link href="/plano/arquivadas">Trilhas arquivadas</Link>
-      </p>
+      <ListaAgrupada>
+        <Linha titulo="Trilhas arquivadas" href="/plano/arquivadas" chevron />
+      </ListaAgrupada>
+
+      {children}
 
       <FolhaConclusao
         item={itemAberto}
