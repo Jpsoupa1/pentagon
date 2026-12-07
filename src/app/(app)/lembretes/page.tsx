@@ -6,6 +6,7 @@ import { CabecalhoSecao, ListaAgrupada, RodapeSecao } from "@/components/ui/List
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
 import { PERIODOS, periodoDoHorario, periodoDoInstante } from "@/lib/lembretes-periodo";
+import { pluralizar } from "@/lib/plural";
 import { dataCurta, hojeLocal, horaLocal, partesLocais } from "@/lib/tempo";
 import { exigirUsuario } from "@/server/sessao";
 import { obterAjustes } from "@/server/servicos/ajustes";
@@ -58,7 +59,7 @@ export default async function Lembretes() {
     <>
       <CabecalhoPagina
         titulo="Lembretes"
-        sobre={`${abertos.length} abertos`}
+        sobre={pluralizar(abertos.length, "aberto", "abertos")}
         acoes={<NovoLembrete />}
       />
       <div className={layout.pilha}>
