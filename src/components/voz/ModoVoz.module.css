@@ -129,7 +129,7 @@
   flex: none;
   border-radius: 50%;
   background: var(--meta-txt);
-  color: #fff;
+  color: light-dark(#fff, #000);
 }
 .pulso {
   width: 9px;
