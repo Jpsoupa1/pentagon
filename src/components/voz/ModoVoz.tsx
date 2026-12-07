@@ -263,7 +263,7 @@ function CartaoAcao({
   return (
     <article className={s.acao} data-inativa={inativa || undefined} aria-label={acao.titulo}>
       <div className={s.acaoLinha}>
-        <span className={s.tile} style={{ background: tile.cor }} data-tile={tile.variante}>
+        <span className={s.tile} data-area={tile.area} data-tile={tile.variante}>
           <Icone nome={tile.icone} tamanho={15} strokeWidth={2.6} />
         </span>
         <div className={s.acaoCorpo}>

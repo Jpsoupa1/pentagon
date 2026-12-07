@@ -9,27 +9,27 @@ export type TileDaAcao = {
   variante: TipoMeta | "padrao";
   /** Ação da Meta: ganha o botão "Ver na Meta". */
   meta: boolean;
-  /** Cor de fundo do tile (token de área). */
-  cor: string;
+  /** Área que dá a cor do tile (o CSS lê por `data-area`; nada de cor inline). */
+  area: AreaId;
   icone: NomeIcone;
 };
 
-/** Ícone e cor (token) de cada área para as ações que não são da Meta. `null` na ação é o lembrete. */
-const TILES_POR_AREA: Record<AreaId, Pick<TileDaAcao, "cor" | "icone">> = {
-  aulas: { cor: "var(--aulas)", icone: "aulas" },
-  provas: { cor: "var(--provas)", icone: "provas" },
-  estudos: { cor: "var(--estudos)", icone: "estudos" },
-  estagio: { cor: "var(--estagio)", icone: "estagio" },
-  pessoal: { cor: "var(--lembretes)", icone: "lembretes" },
-  meta: { cor: "var(--meta)", icone: "meta" },
+/** Ícone de cada área para as ações que não são da Meta. `null` na ação é o lembrete. */
+const ICONE_DA_AREA: Record<AreaId, NomeIcone> = {
+  aulas: "aulas",
+  provas: "provas",
+  estudos: "estudos",
+  estagio: "estagio",
+  pessoal: "lembretes",
+  meta: "meta",
 };
 
-const TILES: Record<TipoMeta, Omit<TileDaAcao, "variante" | "meta">> = {
-  refeicao: { cor: "var(--meta)", icone: "check" },
-  agua: { cor: "var(--estagio)", icone: "gota" },
-  carga: { cor: "var(--lembretes)", icone: "halter" },
-  peso: { cor: "var(--meta)", icone: "meta" },
-  treino: { cor: "var(--meta)", icone: "meta" },
+const TILES: Record<TipoMeta, Pick<TileDaAcao, "area" | "icone">> = {
+  refeicao: { area: "meta", icone: "check" },
+  agua: { area: "estagio", icone: "gota" },
+  carga: { area: "pessoal", icone: "halter" },
+  peso: { area: "meta", icone: "meta" },
+  treino: { area: "meta", icone: "meta" },
 };
 
 /** Sem `categoria` nem `tipo` da Meta, deriva pelo nome da ferramenta. */
@@ -65,7 +65,8 @@ export function tileDaAcao(acao: EntradaDoTile): TileDaAcao {
         : null;
   if (!tipo) {
     const area = areaId(acao.areaId);
-    return { variante: "padrao", meta: false, ...TILES_POR_AREA[area ?? "pessoal"] };
+    const doTile = area ?? "pessoal";
+    return { variante: "padrao", meta: false, area: doTile, icone: ICONE_DA_AREA[doTile] };
   }
   return { variante: tipo, meta: true, ...TILES[tipo] };
 }
