@@ -21,19 +21,21 @@
 .rotuloCor {
   flex: 1;
   min-width: 0;
+  white-space: nowrap;
 }
 .cores {
   display: flex;
-  gap: 6px;
+  gap: 2px;
 }
-/* Cada cor é um botão de 44 px de toque com a bolinha de 22 px no centro. */
+/* Cada cor é um botão de 44 px de toque com a bolinha de 22 px no centro. As áreas de toque se
+   encostam (passo de 34 px) para o rótulo caber em uma linha em 390 px. */
 .cor {
   position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: -6px -4px;
+  margin: 0 -5px;
   padding: 0;
   border: 0;
   background: transparent;
