@@ -6,12 +6,15 @@ node_modules
 test-results
 playwright-report
 coverage
-e2e/.auth
 public/sw*
 public/swe-worker*
 *.tsbuildinfo
 next-env.d.ts
-.env*
+**/.env*
 !.env.example
+.claude
+**/node_modules
+e2e
+*.log
 Dockerfile
 docker-compose*.yml

@@ -24,12 +24,14 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
-COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=build --chown=nextjs:nodejs /app/public ./public
-COPY --from=build --chown=nextjs:nodejs /app/migrar.mjs ./migrar.mjs
-COPY --from=build --chown=nextjs:nodejs /app/drizzle ./drizzle
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
+COPY --from=build /app/migrar.mjs ./migrar.mjs
+COPY --from=build /app/drizzle ./drizzle
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+# Código só leitura para o usuário da aplicação; só o cache do Next é gravável.
+RUN mkdir -p .next/cache && chown nextjs:nodejs .next/cache
 USER nextjs
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \

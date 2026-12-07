@@ -3,13 +3,20 @@
 # "Environment variables" do Portainer; veja docker/portainer.env.example.
 services:
   app:
-    image: ${PENTAGON_IMAGE:-ghcr.io/jpsoupa1/pentagon:latest}
+    image: ${PENTAGON_IMAGE:?defina PENTAGON_IMAGE (ghcr.io/jpsoupa1/pentagon:sha-<commit>)}
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+    # Só no loopback: o acesso externo passa pelo proxy reverso com HTTPS.
     ports:
-      - "${PENTAGON_PORT:-3000}:3000"
+      - "127.0.0.1:${PENTAGON_PORT:-3000}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - "no-new-privileges:true"
     environment:
       DATABASE_URL: postgres://pentagon:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@db:5432/pentagon
       AUTH_SECRET: ${AUTH_SECRET:?defina AUTH_SECRET}
@@ -52,11 +59,15 @@ services:
     depends_on: [app]
     environment:
       CRON_SECRET: ${CRON_SECRET}
+    # O segredo vai para um arquivo 0400 e o curl lê o header dele (@arquivo): fica fora do crontab e do argv.
     command:
       - sh
       - -c
       - |
-        echo "0 6 * * * wget -q -O- --header 'Authorization: Bearer $$CRON_SECRET' http://app:3000/api/cron/reconciliar" > /etc/crontabs/root
+        apk add --no-cache curl >/dev/null
+        umask 277
+        printf 'Authorization: Bearer %s\n' "$$CRON_SECRET" > /root/cron-header
+        echo "0 6 * * * curl -fsS -H @/root/cron-header http://app:3000/api/cron/reconciliar" > /etc/crontabs/root
         exec crond -f -l 8
 
 volumes:
