@@ -29,6 +29,12 @@ test.describe("Assistente de voz", () => {
     await expect(page.getByRole("heading", { name: "Pronto. Fiz 1 alteração." })).toBeVisible();
     const cartao = page.getByRole("article", { name: "Revisar Cálculo" });
     await expect(cartao.getByText("CRIADO")).toBeVisible();
+    // Ícone em círculo de 30 px na cor da área e "Desfazer" com alvo de 44 px.
+    const caixa = await cartao.locator("[data-tile]").boundingBox();
+    expect(Math.round(caixa?.width ?? 0)).toBe(30);
+    expect(Math.round(caixa?.height ?? 0)).toBe(30);
+    const desfazer = await cartao.getByRole("button", { name: "Desfazer" }).boundingBox();
+    expect(desfazer?.height ?? 0).toBeGreaterThanOrEqual(44);
     await expect(page).toHaveURL(/\/voz\?execucao=/);
 
     await page.goto("/lembretes");
@@ -71,6 +77,8 @@ test.describe("Assistente de voz", () => {
       ),
     ).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(0);
+    // Pedido recusado não leva à agenda.
+    await expect(page.getByRole("link", { name: "Ver na agenda" })).toHaveCount(0);
   });
 
   test("consulta é respondida com os dados do app", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { BarraProgresso } from "@/components/ui/BarraProgresso";
-import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
+import { CabecalhoSecao, Celula, ListaAgrupada } from "@/components/ui/Lista";
 import { formatarHoras } from "@/lib/plano";
 import { Concluidos } from "./Concluidos";
 import { rotuloDe, type GrupoDeChecks, type PlanoIniciado, type TrilhaDoPlano } from "./comum";
@@ -36,12 +36,10 @@ export function SecaoTrilha({
       ? plano.fases.find((f) => f.numero === atual.fase)
       : undefined;
   return (
-    <Cartao aria-labelledby={`trilha-${trilha.slug}`}>
-      <CartaoCabeca
-        titulo={<span id={`trilha-${trilha.slug}`}>{trilha.nome}</span>}
-        acao={<span className={s.meta}>{ROTULO_DO_BLOCO[trilha.bloco]}</span>}
-      />
-      <div className={s.progresso}>
+    <section aria-labelledby={`trilha-${trilha.slug}`} className={s.secao}>
+      <CabecalhoSecao titulo={<span id={`trilha-${trilha.slug}`}>{trilha.nome}</span>} />
+      <Celula className={s.progresso}>
+        <span className={s.meta}>{ROTULO_DO_BLOCO[trilha.bloco]}</span>
         <BarraProgresso
           valor={progresso.total ? progresso.concluidos / progresso.total : 0}
           rotulo={`Progresso: ${trilha.nome}`}
@@ -50,15 +48,19 @@ export function SecaoTrilha({
           {progresso.concluidos} de {progresso.total} concluídos. Faltam{" "}
           {formatarHoras(trilha.horasRestantes)}.
         </p>
-      </div>
+      </Celula>
 
-      {!atual && <p>Trilha concluída.</p>}
+      {!atual && (
+        <Celula>
+          <p>Trilha concluída.</p>
+        </Celula>
+      )}
       {atual && trilha.estado === "aguardando" && (
-        <div className={s.aguardando}>
+        <Celula className={s.aguardando}>
           <p>Aguardando: {pendentesDe(trilha)}</p>
           <p className={s.meta}>O bloco desta trilha usa o plano B no lugar.</p>
           <p className={s.meta}>Em seguida: {rotuloDe(atual)}</p>
-        </div>
+        </Celula>
       )}
       {atual && trilha.estado === "disponivel" && (
         <ItemAtual
@@ -76,13 +78,15 @@ export function SecaoTrilha({
       )}
 
       {trilha.proximos.length > 0 && (
-        <div>
-          <h3 className={s.rotuloBloco}>Próximos</h3>
-          <ol className={s.linhas}>
+        <div className={s.grupo}>
+          <h3 className={s.rotulo}>Próximos</h3>
+          <ListaAgrupada>
             {trilha.proximos.map((p) => (
-              <li key={p.codigo}>{rotuloDe(p)}</li>
+              <li key={p.codigo} className={s.item}>
+                <span>{rotuloDe(p)}</span>
+              </li>
             ))}
-          </ol>
+          </ListaAgrupada>
         </div>
       )}
 
@@ -92,7 +96,7 @@ export function SecaoTrilha({
         ocupado={ocupado}
         aoDesfazer={acoes.aoDesfazer}
       />
-    </Cartao>
+    </section>
   );
 }
 

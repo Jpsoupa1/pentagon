@@ -1,0 +1,19 @@
+/* O título da linha clipa o texto (reticências); o link solta o clip no pai e reticencia ele mesmo,
+   para o alvo de 44 px caber sem aumentar a linha (a margem negativa devolve o espaço). */
+span:has(> .alvo) {
+  overflow: visible;
+}
+.alvo {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin-block: calc((1.45em - var(--touch)) / 2);
+  color: inherit;
+  text-decoration: none;
+}
+.texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

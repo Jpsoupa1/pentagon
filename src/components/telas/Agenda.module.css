@@ -3,6 +3,8 @@
   display: grid;
   gap: 16px;
   min-width: 0;
+  /* Mesma largura de leitura das listas (Plano): faixa, filtro e lista terminam na mesma borda em 1440. */
+  max-width: 820px;
 }
 .secao {
   display: grid;

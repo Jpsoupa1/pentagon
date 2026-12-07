@@ -1,14 +1,14 @@
-import type { CSSProperties } from "react";
 import { Icone, type NomeIcone } from "../../shell/icones";
+import type { AreaId } from "@/lib/dominio";
 import s from "./Ajustes.module.css";
 
 /**
- * Quadrado colorido do app Ajustes do iOS: 29 px, raio 7, ícone branco. Só a tela de Ajustes usa;
- * `cor` é um token de área ou de texto (por exemplo "var(--lembretes)").
+ * Quadrado colorido do app Ajustes do iOS: 29 px, raio 7. Só a tela de Ajustes usa. `area` escolhe
+ * a cor pela variante -txt da área (`data-area`); sem `area`, o quadrado é cinza.
  */
-export function IconeAjuste({ nome, cor }: { nome: NomeIcone; cor: string }) {
+export function IconeAjuste({ nome, area }: { nome: NomeIcone; area?: AreaId }) {
   return (
-    <span className={s.quadrado} style={{ "--cor": cor } as CSSProperties} aria-hidden>
+    <span className={s.quadrado} data-area={area} aria-hidden>
       <Icone nome={nome} tamanho={18} />
     </span>
   );

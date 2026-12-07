@@ -1,6 +1,7 @@
-import { Cartao, CartaoCabeca } from "../../ui/Cartao";
+import { CabecalhoSecao, Celula } from "../../ui/Lista";
 import { AnotarErro } from "../AnotarErro";
 import { RevisaoEspacada, type ErroCliente } from "../RevisaoEspacada";
+import s from "./Plano.module.css";
 
 /**
  * O caderno de erros do dono, já que /estudos leva ao plano. Mostra os erros com revisão vencida
@@ -8,13 +9,19 @@ import { RevisaoEspacada, type ErroCliente } from "../RevisaoEspacada";
  */
 export function CadernoNoPlano({ erros, hoje }: { erros: ErroCliente[]; hoje: string }) {
   return (
-    <Cartao aria-labelledby="caderno-de-erros">
-      <CartaoCabeca
-        titulo={<span id="caderno-de-erros">Caderno de erros</span>}
-        acao={<span className="mono">{erros.length}</span>}
+    <section aria-labelledby="caderno-de-erros" className={s.secao}>
+      <CabecalhoSecao
+        titulo={
+          <>
+            <span id="caderno-de-erros">Caderno de erros</span>
+            <span className={`${s.contagem} mono`}>{erros.length}</span>
+          </>
+        }
       />
-      <RevisaoEspacada erros={erros} />
-      <AnotarErro variante="secundario" padrao={{ data: hoje, tema: "", origem: "pratica" }} />
-    </Cartao>
+      <Celula>
+        <RevisaoEspacada erros={erros} />
+        <AnotarErro variante="secundario" padrao={{ data: hoje, tema: "", origem: "pratica" }} />
+      </Celula>
+    </section>
   );
 }

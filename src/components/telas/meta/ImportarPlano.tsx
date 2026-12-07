@@ -36,6 +36,7 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
   const [problemas, setProblemas] = useState<Problema[]>([]);
   const [confirmando, setConfirmando] = useState(false);
   const [feito, setFeito] = useState(false);
+  const [nomeArquivo, setNomeArquivo] = useState<string | null>(null);
 
   function limpar() {
     setErro(null);
@@ -83,11 +84,13 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
   async function lerArquivo(arquivo: File | undefined) {
     if (!arquivo) return;
     limpar();
+    setNomeArquivo(null);
     if (arquivo.size > TAMANHO_MAXIMO) {
       setErro("O arquivo é grande demais para ser um plano da Meta.");
       return;
     }
     setTexto(await arquivo.text());
+    setNomeArquivo(arquivo.name);
   }
 
   return (
@@ -107,6 +110,7 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
           value={texto}
           onChange={(e) => {
             setTexto(e.target.value);
+            setNomeArquivo(null);
             limpar();
           }}
           placeholder='{ "versao": 1, "perfil": { ... }, "horario_treino": { ... }, "refeicoes": [ ... ], "treinos": [ ... ] }'
@@ -116,17 +120,23 @@ export function ImportarPlano({ modo }: { modo: "primeiro" | "trocar" }) {
           autoComplete="off"
         />
       </label>
-      <label className={`${a.campo} ${s.arquivo}`}>
+      <div className={`${a.campo} ${s.arquivo}`}>
         <span className={a.rotulo}>Ou escolha um arquivo .json</span>
-        <input
-          type="file"
-          accept="application/json,.json"
-          onChange={async (e) => {
-            await lerArquivo(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-      </label>
+        {/* O input nativo fica escondido (mas focável); o botão do app é o rótulo dele. */}
+        <label className={s.escolher}>
+          <input
+            type="file"
+            accept="application/json,.json"
+            className={s.entradaArquivo}
+            onChange={async (e) => {
+              await lerArquivo(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <span className={`${ui.botao} ${ui.secundario} ${s.botaoArquivo}`}>Escolher arquivo</span>
+          <span className={s.nomeArquivo}>{nomeArquivo ?? "Nenhum arquivo"}</span>
+        </label>
+      </div>
 
       <div aria-live="polite" className={s.mensagens}>
         {erro && (

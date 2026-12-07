@@ -8,8 +8,38 @@
 .arquivo {
   font-size: var(--fs-small);
 }
+.escolher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  cursor: pointer;
+}
+/* Escondido, mas no fluxo do rótulo: segue focável e abre pelo Enter ou Espaço. */
+.entradaArquivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.botaoArquivo {
+  flex: none;
+  font-size: var(--fs-body);
+}
+.entradaArquivo:focus-visible + .botaoArquivo {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.nomeArquivo {
+  min-width: 0;
+  color: var(--label-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .apoio {
-  color: var(--text-2);
+  color: var(--label-2);
   font-size: var(--fs-small);
   line-height: 1.45;
 }
@@ -26,7 +56,7 @@
   display: grid;
   gap: 6px;
   font-size: var(--fs-small);
-  color: var(--text-2);
+  color: var(--label-2);
   overflow-wrap: anywhere;
 }
 .problemas code {
@@ -66,6 +96,6 @@
   font-weight: 700;
 }
 .vazio > p {
-  color: var(--text-2);
+  color: var(--label-2);
   line-height: 1.45;
 }
