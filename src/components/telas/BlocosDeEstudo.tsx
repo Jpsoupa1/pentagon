@@ -13,6 +13,7 @@ import {
 } from "@/lib/plano";
 import { Botao } from "../ui/Botao";
 import { Campo } from "../ui/Campo";
+import { Interruptor } from "../ui/Interruptor";
 import a from "./ajustes/Ajustes.module.css";
 import s from "./BlocosDeEstudo.module.css";
 
@@ -160,10 +161,9 @@ export function BlocosDeEstudo({
               return (
                 <li key={bloco} className={s.dia}>
                   <label className={s.liga}>
-                    <input
-                      type="checkbox"
-                      checked={x.ligado}
-                      onChange={(e) => mudar(tipo, bloco, { ligado: e.target.checked })}
+                    <Interruptor
+                      ligado={x.ligado}
+                      aoMudar={(ligado) => mudar(tipo, bloco, { ligado })}
                       aria-label={nome}
                     />
                     <span>

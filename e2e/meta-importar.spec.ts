@@ -42,6 +42,16 @@ test.describe("Importar o plano da Meta", () => {
     const importar = page.getByRole("button", { name: "Importar plano" });
     await expect(importar).toBeDisabled();
 
+    // O seletor de arquivo é o botão do app, em português: o nome do arquivo aparece ao lado.
+    await expect(page.getByText("Escolher arquivo", { exact: true })).toBeVisible();
+    await page.locator("input[type=file]").setInputFiles({
+      name: "plano.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    });
+    await expect(page.locator("#conteudo").getByText("plano.json", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Plano em JSON")).toHaveValue("{}");
+
     // Texto que não é JSON.
     await page.getByLabel("Plano em JSON").fill("{ isto não é json");
     await importar.click();

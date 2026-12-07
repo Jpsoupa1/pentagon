@@ -15,7 +15,7 @@
 }
 .dia {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(92px, 116px) minmax(84px, 104px);
+  grid-template-columns: minmax(0, 1fr) 108px 64px;
   align-items: center;
   gap: 8px;
   padding: 6px 0;
@@ -32,19 +32,12 @@
   min-width: 0;
   cursor: pointer;
 }
-.liga input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--tint);
-  flex: none;
-}
 .liga > span {
   display: grid;
   min-width: 0;
   line-height: 1.25;
 }
-.liga strong,
-.tipo {
+.liga strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
