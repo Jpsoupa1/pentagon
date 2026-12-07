@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { ESTADO_AMIGO } from "./sessao";
+import { Pool } from "pg";
+import { ESTADO_AMIGO, exigirBancoLocal } from "./sessao";
 import { semDesfoqueNoWebKit } from "./webkit";
 
 // Pentagon Glass: vidro só na camada de navegação, tokens por tema e destaque, movimento e
@@ -16,6 +17,9 @@ const CELULAR = { width: 390, height: 844 };
 // só sai do vidro na T-025, com o PR #31 dentro; as outras telas já estão no visual novo.
 // `foraDoPlano`: para a conta do dono o /estudos redireciona para /plano; os testes de Estudos
 // usam a conta fora do OWNER_EMAILS, que vê a tela de Estudos de verdade.
+// `plano`: o estado do plano do dono que a rota exige. /plano e /plano/inicio redirecionam uma para
+// a outra conforme `plano_iniciado_em`; o teste prepara o estado, confere a URL e restaura o que
+// havia, para nunca varrer outra tela no lugar da esperada.
 // `comCartao`: tela que ainda monta parte do conteúdo com `Cartao` (célula sólida do plano 1).
 const TELAS = [
   { nome: "Hoje", caminho: "/", pendente: false, comCartao: false },
@@ -27,9 +31,27 @@ const TELAS = [
   { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
   { nome: "Meta", caminho: "/meta", pendente: false, comCartao: false },
   { nome: "Assistente", caminho: "/voz", pendente: false, comCartao: false },
-  { nome: "Plano", caminho: "/plano", pendente: false, comCartao: false },
-  { nome: "Primeira abertura", caminho: "/plano/inicio", pendente: false, comCartao: false },
-  { nome: "Arquivadas", caminho: "/plano/arquivadas", pendente: false, comCartao: false },
+  {
+    nome: "Plano",
+    caminho: "/plano",
+    pendente: false,
+    comCartao: false,
+    plano: "iniciado" as const,
+  },
+  {
+    nome: "Primeira abertura",
+    caminho: "/plano/inicio",
+    pendente: false,
+    comCartao: false,
+    plano: "zerado" as const,
+  },
+  {
+    nome: "Arquivadas",
+    caminho: "/plano/arquivadas",
+    pendente: false,
+    comCartao: false,
+    plano: "iniciado" as const,
+  },
 ];
 
 /** O Assistente é rota própria, fora da navegação do app: espera o título em vez da barra. */
@@ -97,9 +119,36 @@ async function comDesfoqueForaDaNavegacao(page: Page) {
   }, PERMITIDO);
 }
 
+const DONO = "(select id from users where email = 'teste@pentagon.local')";
+
+/** Põe o plano do dono em `estado` (direto no banco de teste), roda `verificar` e restaura o valor anterior. */
+async function comEstadoDoPlano(estado: "zerado" | "iniciado", verificar: () => Promise<void>) {
+  const url = process.env.DATABASE_URL!;
+  exigirBancoLocal(url);
+  const pool = new Pool({ connectionString: url, max: 1 });
+  try {
+    const { rows } = await pool.query(
+      `select plano_iniciado_em as antes from settings where user_id = ${DONO}`,
+    );
+    const antes: Date | null = rows[0]?.antes ?? null;
+    const alvo = estado === "zerado" ? null : (antes ?? new Date());
+    await pool.query(`update settings set plano_iniciado_em = $1 where user_id = ${DONO}`, [alvo]);
+    try {
+      await verificar();
+    } finally {
+      await pool.query(`update settings set plano_iniciado_em = $1 where user_id = ${DONO}`, [
+        antes,
+      ]);
+    }
+  } finally {
+    await pool.end();
+  }
+}
+
 /**
- * Abre a tela no tamanho do celular e entrega a página ao teste. Telas `foraDoPlano` abrem com a
- * conta fora do plano (confere que ficou em /estudos) e fecham o contexto no fim.
+ * Abre a tela no tamanho do celular e entrega a página ao teste, depois de conferir que a URL é a
+ * da rota (um redirecionamento falha em vez de varrer outra tela). Telas `foraDoPlano` abrem com a
+ * conta fora do plano e fecham o contexto no fim; telas com `plano` preparam e restauram o estado.
  */
 async function naTela(
   browser: Browser,
@@ -107,19 +156,23 @@ async function naTela(
   tela: (typeof TELAS)[number],
   verificar: (page: Page) => Promise<void>,
 ) {
-  const contexto = tela.foraDoPlano
-    ? await browser.newContext({ storageState: ESTADO_AMIGO, locale: "pt-BR" })
-    : null;
-  try {
-    const page = contexto ? await contexto.newPage() : padrao;
-    await page.setViewportSize(CELULAR);
-    await page.goto(tela.caminho);
-    if (contexto) await expect(page).toHaveURL(/\/estudos$/);
-    await esperarTela(page, tela);
-    await verificar(page);
-  } finally {
-    await contexto?.close();
-  }
+  const abrir = async () => {
+    const contexto = tela.foraDoPlano
+      ? await browser.newContext({ storageState: ESTADO_AMIGO, locale: "pt-BR" })
+      : null;
+    try {
+      const page = contexto ? await contexto.newPage() : padrao;
+      await page.setViewportSize(CELULAR);
+      await page.goto(tela.caminho);
+      await expect(page).toHaveURL(new RegExp(`${tela.caminho}$`));
+      await esperarTela(page, tela);
+      await verificar(page);
+    } finally {
+      await contexto?.close();
+    }
+  };
+  if (tela.plano) await comEstadoDoPlano(tela.plano, abrir);
+  else await abrir();
 }
 
 for (const tela of TELAS) {
