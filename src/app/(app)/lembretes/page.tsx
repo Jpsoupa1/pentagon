@@ -60,7 +60,7 @@ export default async function Lembretes() {
       <CabecalhoPagina
         titulo="Lembretes"
         sobre={pluralizar(abertos.length, "aberto", "abertos")}
-        acoes={<NovoLembrete />}
+        botoes={<NovoLembrete />}
       />
       <div className={layout.pilha}>
         {grupos.length ? (

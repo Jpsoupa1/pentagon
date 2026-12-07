@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotaoNovoDaArea } from "@/components/telas/BotaoNovoDaArea";
 import { EmAndamento } from "@/components/telas/estagio/EmAndamento";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { LinhaAgenda } from "@/components/ui/LinhaAgenda";
@@ -40,7 +41,11 @@ export default async function Estagio() {
 
   return (
     <>
-      <CabecalhoPagina titulo="Estágio" sobre="Codevasf" />
+      <CabecalhoPagina
+        titulo="Estágio"
+        sobre="Codevasf"
+        botoes={<BotaoNovoDaArea area="estagio" />}
+      />
       <div className={layout.pilha}>
         {emAndamento && (
           <EmAndamento

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { hojeLocal } from "@/lib/tempo";
+import { Icone } from "../shell/icones";
 import { Botao } from "../ui/Botao";
 import { CaixaSelecao } from "../ui/CaixaSelecao";
 import { FolhaInferior } from "../ui/FolhaInferior";
@@ -22,6 +23,7 @@ function FolhaComForm({
   children,
   textoSalvar,
   variante = "primario",
+  icone = false,
 }: {
   rotuloBotao: string;
   titulo: string;
@@ -31,6 +33,8 @@ function FolhaComForm({
   children: ReactNode;
   textoSalvar: string;
   variante?: "primario" | "secundario";
+  /** Botão de ícone do grupo de vidro do topo (rotuloBotao vira o aria-label). */
+  icone?: boolean;
 }) {
   const router = useRouter();
   const [aberta, setAberta] = useState(false);
@@ -54,13 +58,19 @@ function FolhaComForm({
 
   return (
     <>
-      <Botao
-        variante={variante}
-        pequeno={variante === "secundario"}
-        onClick={() => setAberta(true)}
-      >
-        {rotuloBotao}
-      </Botao>
+      {icone ? (
+        <Botao variante="iconePlano" aria-label={rotuloBotao} onClick={() => setAberta(true)}>
+          <Icone nome="mais" tamanho={21} />
+        </Botao>
+      ) : (
+        <Botao
+          variante={variante}
+          pequeno={variante === "secundario"}
+          onClick={() => setAberta(true)}
+        >
+          {rotuloBotao}
+        </Botao>
+      )}
       <FolhaInferior aberta={aberta} aoFechar={() => setAberta(false)} titulo={titulo}>
         <form className={f.form} onSubmit={salvar}>
           {children}
@@ -208,6 +218,7 @@ export function NovoLembrete() {
   return (
     <FolhaComForm
       rotuloBotao="Novo lembrete"
+      icone
       titulo="Novo lembrete"
       url="/api/lembretes"
       textoSalvar="Salvar lembrete"
