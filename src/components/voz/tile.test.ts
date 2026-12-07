@@ -29,13 +29,39 @@ describe("tileDaAcao", () => {
   });
 
   it.each([
+    ["aulas", "aulas", "var(--aulas)"],
+    ["provas", "provas", "var(--provas)"],
+    ["estudos", "estudos", "var(--estudos)"],
+    ["estagio", "estagio", "var(--estagio)"],
+    ["pessoal", "lembretes", "var(--lembretes)"],
+    ["meta", "meta", "var(--meta)"],
+  ])(
+    "ação antiga da área %s ganha o ícone e a cor da área, sem botão da Meta",
+    (areaId, icone, cor) => {
+      expect(tileDaAcao({ tipo: "criado", areaId })).toEqual({
+        variante: "padrao",
+        meta: false,
+        cor,
+        icone,
+      });
+    },
+  );
+
+  it.each([
     [{ tipo: "criado" }],
-    [{ tipo: "apagado", ferramenta: "criar_lembrete" }],
+    [{ tipo: "apagado", ferramenta: "criar_lembrete", areaId: null }],
     [{ ferramenta: "toString" }],
     [{ tipo: "constructor" }],
+    [{ tipo: "criado", areaId: "constructor" }],
+    [{ tipo: "criado", areaId: "inexistente" }],
     [{}],
-  ])("ação antiga %j mantém o tile atual, sem botão da Meta", (acao) => {
-    expect(tileDaAcao(acao)).toMatchObject({ variante: "padrao", meta: false, icone: null });
+  ])("ação antiga %j sem área válida cai no lembrete, sem botão da Meta", (acao) => {
+    expect(tileDaAcao(acao)).toEqual({
+      variante: "padrao",
+      meta: false,
+      cor: "var(--lembretes)",
+      icone: "lembretes",
+    });
   });
 
   it("a categoria vale mais que o tipo e a ferramenta", () => {
@@ -70,6 +96,10 @@ describe("tileDaAcao", () => {
       icone: "gota",
     });
     const lembreteDoServidor = { tipo: "criado", categoria: null, ferramenta: null };
-    expect(tileDaAcao(lembreteDoServidor)).toMatchObject({ variante: "padrao", meta: false });
+    expect(tileDaAcao(lembreteDoServidor)).toMatchObject({
+      variante: "padrao",
+      meta: false,
+      icone: "lembretes",
+    });
   });
 });

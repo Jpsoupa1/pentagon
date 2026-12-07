@@ -263,11 +263,9 @@ function CartaoAcao({
   return (
     <article className={s.acao} data-inativa={inativa || undefined} aria-label={acao.titulo}>
       <div className={s.acaoLinha}>
-        {tile.icone && (
-          <span className={s.tile} style={{ background: tile.cor }} data-tile={tile.variante}>
-            <Icone nome={tile.icone} tamanho={15} strokeWidth={2.6} />
-          </span>
-        )}
+        <span className={s.tile} style={{ background: tile.cor }} data-tile={tile.variante}>
+          <Icone nome={tile.icone} tamanho={15} strokeWidth={2.6} />
+        </span>
         <div className={s.acaoCorpo}>
           {/* Ação antiga mantém o selo de texto; proposta de apagar sempre o mostra. */}
           {(!tile.meta || proposta) && (
@@ -521,6 +519,8 @@ export function ModoVoz({
     const feitas = e.acoes.some((a) => a.status === "feita" || a.status === "desfeita");
     // Com "mostrar o que fiz" desligado só ficam as propostas: elas esperam uma decisão.
     const visiveis = e.acoes.filter((a) => mostrarFeito || a.status === "proposta");
+    // Recusado: o pedido não virou ação (fora do escopo, ou erro sem nada feito); não há o que ver na agenda.
+    const recusado = e.tipo === "fora_do_escopo" || (e.tipo === "erro" && !e.acoes.length);
     const daMeta = e.acoes.some((a) => tileDaAcao(a).meta);
     const todasDaMeta = daMeta && e.acoes.every((a) => tileDaAcao(a).meta);
     return (
@@ -638,7 +638,7 @@ export function ModoVoz({
               Ver na Meta
             </Link>
           )}
-          {!todasDaMeta && (
+          {!todasDaMeta && !recusado && (
             <Link href="/agenda" className={`${s.primario} glass-tinted`}>
               Ver na agenda
             </Link>
