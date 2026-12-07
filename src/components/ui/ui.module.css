@@ -111,46 +111,6 @@
   background: var(--area);
 }
 
-/* ---------- Cartão: célula sólida (sem vidro, sem sombra, sem borda) */
-.cartao {
-  background: var(--cell);
-  border-radius: var(--r-cartao);
-  padding: 20px;
-  min-width: 0;
-}
-.cartaoCabeca {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.cartaoTitulo {
-  font-size: var(--fs-titulo);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.cartaoAcao {
-  font-size: var(--fs-small);
-  color: var(--tint-txt);
-}
-/* Link de texto com área de toque de 44 px, sem mexer no layout. */
-.cartaoAcao a {
-  position: relative;
-}
-.cartaoAcao a::after {
-  content: "";
-  position: absolute;
-  inset: -14px -8px;
-}
-
-/* ---------- Rótulo de seção: 13 px, 600, em --label-2, sem caixa alta */
-.rotulo {
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--label-2);
-}
-
 /* ---------- Linha de agenda (sem divisória: o respiro separa) */
 .linha {
   display: grid;

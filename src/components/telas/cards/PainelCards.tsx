@@ -1,15 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { estatisticas, sessaoDoDia } from "@/lib/cards";
 import { useAcervo } from "@/lib/cliente/cards";
 import { BarraProgresso } from "../../ui/BarraProgresso";
 import { BotaoLink } from "../../ui/Botao";
-import { Cartao, CartaoCabeca } from "../../ui/Cartao";
 import { EstadoVazio } from "../../ui/EstadoVazio";
+import { Celula, Linha, ListaAgrupada } from "../../ui/Lista";
 import { layout } from "../../ui/Pagina";
-import { AcervoVazio, AvisoAcervo, FiltrosTrilhaTema, type Filtro } from "./comum";
+import { AcervoVazio, AvisoAcervo, FiltrosTrilhaTema, TituloDaCelula, type Filtro } from "./comum";
 import s from "./Cards.module.css";
 
 const pct = (taxa: number) => `${Math.round(taxa * 100)}%`;
@@ -56,11 +55,8 @@ export function PainelCards() {
             </BotaoLink>
           </div>
         </section>
-        <Cartao aria-labelledby="por-caixa">
-          <CartaoCabeca
-            titulo={<span id="por-caixa">Cards por caixa</span>}
-            acao={<span className="mono">{e.total}</span>}
-          />
+        <Celula aria-labelledby="por-caixa">
+          <TituloDaCelula titulo="Cards por caixa" id="por-caixa" fim={e.total} />
           <FiltrosTrilhaTema cards={dados.cards} valor={filtro} aoMudar={setFiltro} />
           <div className={s.caixas}>
             <div className={s.caixa}>
@@ -79,11 +75,11 @@ export function PainelCards() {
             {e.erradosNaSemana === 1 ? "card errado nesta semana" : "cards errados nesta semana"}
             {e.suspensos ? ` · ${e.suspensos} suspenso${e.suspensos === 1 ? "" : "s"}` : ""}
           </p>
-        </Cartao>
+        </Celula>
       </div>
       <div className={layout.pilha}>
-        <Cartao aria-labelledby="acerto-por-tema">
-          <CartaoCabeca titulo={<span id="acerto-por-tema">Acerto por tema</span>} />
+        <Celula aria-labelledby="acerto-por-tema">
+          <TituloDaCelula titulo="Acerto por tema" id="acerto-por-tema" />
           {respondidos.length ? (
             <ul className={s.temas}>
               {respondidos.map((t) => (
@@ -103,27 +99,21 @@ export function PainelCards() {
           ) : (
             <EstadoVazio>Nenhuma resposta ainda.</EstadoVazio>
           )}
-        </Cartao>
-        <Cartao aria-label="Acervo">
-          <ul className={layout.lista}>
-            <li>
-              <Link href="/cards/acervo" className={layout.itemLink}>
-                <span className={layout.itemTexto}>
-                  <span className={layout.itemTitulo}>Acervo</span>
-                  <span className={layout.meta}>Ver, editar, suspender ou apagar cards</span>
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link href="/cards/importar" className={layout.itemLink}>
-                <span className={layout.itemTexto}>
-                  <span className={layout.itemTitulo}>Importar</span>
-                  <span className={layout.meta}>Colar o JSON dos chats de estudo</span>
-                </span>
-              </Link>
-            </li>
-          </ul>
-        </Cartao>
+        </Celula>
+        <ListaAgrupada aria-label="Acervo">
+          <Linha
+            href="/cards/acervo"
+            titulo="Acervo"
+            subtitulo="Ver, editar, suspender ou apagar cards"
+            chevron
+          />
+          <Linha
+            href="/cards/importar"
+            titulo="Importar"
+            subtitulo="Colar o JSON dos chats de estudo"
+            chevron
+          />
+        </ListaAgrupada>
       </div>
     </div>
   );
