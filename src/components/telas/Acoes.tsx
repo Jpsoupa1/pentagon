@@ -23,7 +23,6 @@ function FolhaComForm({
   children,
   textoSalvar,
   variante = "primario",
-  icone = false,
 }: {
   rotuloBotao: string;
   titulo: string;
@@ -32,9 +31,8 @@ function FolhaComForm({
   montar: (d: FormData) => Record<string, unknown>;
   children: ReactNode;
   textoSalvar: string;
-  variante?: "primario" | "secundario";
-  /** Botão de ícone do grupo de vidro do topo (rotuloBotao vira o aria-label). */
-  icone?: boolean;
+  /** `iconePlano` é o botão de ícone do grupo de vidro do topo (o rótulo vira aria-label). */
+  variante?: "primario" | "secundario" | "iconePlano";
 }) {
   const router = useRouter();
   const [aberta, setAberta] = useState(false);
@@ -58,7 +56,7 @@ function FolhaComForm({
 
   return (
     <>
-      {icone ? (
+      {variante === "iconePlano" ? (
         <Botao variante="iconePlano" aria-label={rotuloBotao} onClick={() => setAberta(true)}>
           <Icone nome="mais" tamanho={21} />
         </Botao>
@@ -108,14 +106,18 @@ type ValoresDisciplina = {
   limiteFaltas: number;
 };
 
-export function NovaDisciplina({ editar }: { editar?: ValoresDisciplina } = {}) {
+/** `noTopo` troca o botão de texto pelo de ícone do grupo de vidro do cabeçalho (só para a criação). */
+export function NovaDisciplina({
+  editar,
+  noTopo,
+}: { editar?: ValoresDisciplina; noTopo?: boolean } = {}) {
   return (
     <FolhaComForm
       rotuloBotao={editar ? "Editar disciplina" : "Nova disciplina"}
       titulo={editar ? "Editar disciplina" : "Nova disciplina"}
       url={editar ? `/api/disciplinas/${editar.id}` : "/api/disciplinas"}
       metodo={editar ? "PUT" : "POST"}
-      variante={editar ? "secundario" : "primario"}
+      variante={editar ? "secundario" : noTopo ? "iconePlano" : "primario"}
       textoSalvar="Salvar disciplina"
       montar={(d) => ({
         nome: txt(d, "nome"),
@@ -218,7 +220,7 @@ export function NovoLembrete() {
   return (
     <FolhaComForm
       rotuloBotao="Novo lembrete"
-      icone
+      variante="iconePlano"
       titulo="Novo lembrete"
       url="/api/lembretes"
       textoSalvar="Salvar lembrete"

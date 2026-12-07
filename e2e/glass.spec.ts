@@ -15,8 +15,8 @@ const CELULAR = { width: 390, height: 844 };
 
 // `pendente`: tela que ainda usa <Vidro> ou vidro-* em conteúdo. O Assistente (/voz)
 // só sai do vidro na T-025, com o PR #31 dentro; as outras telas já estão no visual novo.
-// `foraDoPlano`: para a conta do dono o /estudos redireciona para /plano; os testes de Estudos
-// usam a conta fora do OWNER_EMAILS, que vê a tela de Estudos de verdade.
+// `foraDoPlano`: para a conta do dono o /estudos e o /trilhas redirecionam para /plano; os testes
+// dessas telas usam a conta fora do OWNER_EMAILS, que vê as telas de verdade.
 // `plano`: o estado do plano do dono que a rota exige. /plano e /plano/inicio redirecionam uma para
 // a outra conforme `plano_iniciado_em`; o teste prepara o estado, confere a URL e restaura o que
 // havia, para nunca varrer outra tela no lugar da esperada.
@@ -27,6 +27,9 @@ const TELAS = [
   { nome: "Provas", caminho: "/provas", pendente: false, comCartao: false },
   { nome: "Estudos", caminho: "/estudos", pendente: false, comCartao: false, foraDoPlano: true },
   { nome: "Estágio", caminho: "/estagio", pendente: false, comCartao: false },
+  { nome: "Áreas", caminho: "/areas", pendente: false, comCartao: false },
+  { nome: "Aulas", caminho: "/aulas", pendente: false, comCartao: false },
+  { nome: "Trilhas", caminho: "/trilhas", pendente: false, comCartao: false, foraDoPlano: true },
   { nome: "Lembretes", caminho: "/lembretes", pendente: false, comCartao: false },
   { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
   { nome: "Meta", caminho: "/meta", pendente: false, comCartao: false },
@@ -225,7 +228,7 @@ test("Vidro: o detector de Cartao antigo acha o Cartao numa tela que ainda o usa
 }) => {
   // Sem este teste, uma mudança no nome das classes deixaria a checagem acima sempre verde.
   await page.setViewportSize(CELULAR);
-  await page.goto("/areas");
+  await page.goto("/cards");
   const { prefixo, achados } = await cartoesAntigos(page);
   expect(prefixo).not.toBeNull();
   expect(achados.length).toBeGreaterThan(0);
