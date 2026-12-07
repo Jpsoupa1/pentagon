@@ -112,18 +112,18 @@ a.corpo:active {
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
-/* Ação de texto (Agenda, Ver tudo): --tint-txt, 17 regular, com área de toque de 44 px. */
+/* Ação de texto (Agenda, Ver tudo): --tint-txt, 17 regular. O padding leva o alvo a 44 px e a margem
+   negativa devolve o espaço, então o desenho do cabeçalho não muda. */
 .cabecalhoAcao {
-  position: relative;
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  margin: calc((1.45em - var(--touch)) / 2) -8px;
+  padding: 0 8px;
   font-size: 17px;
   color: var(--tint-txt);
   text-decoration: none;
-}
-.cabecalhoAcao::after {
-  content: "";
-  position: absolute;
-  inset: -14px -8px;
 }
 .rodape {
   padding: 0 var(--margem);

@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { areaIds } from "@/lib/dominio";
 import { tileDaAcao } from "./tile";
 
 describe("tileDaAcao", () => {
   it.each([
-    ["refeicao", "check", "var(--meta)"],
-    ["agua", "gota", "var(--estagio)"],
-    ["carga", "halter", "var(--lembretes)"],
-    ["peso", "meta", "var(--meta)"],
-    ["treino", "meta", "var(--meta)"],
-  ])("tipo %s vira o tile da Meta", (tipo, icone, cor) => {
-    expect(tileDaAcao({ tipo })).toEqual({ variante: tipo, meta: true, cor, icone });
+    ["refeicao", "check", "meta"],
+    ["agua", "gota", "estagio"],
+    ["carga", "halter", "pessoal"],
+    ["peso", "meta", "meta"],
+    ["treino", "meta", "meta"],
+  ])("tipo %s vira o tile da Meta", (tipo, icone, area) => {
+    expect(tileDaAcao({ tipo })).toEqual({ variante: tipo, meta: true, area, icone });
   });
 
   it.each([
@@ -29,13 +31,36 @@ describe("tileDaAcao", () => {
   });
 
   it.each([
+    ["aulas", "aulas"],
+    ["provas", "provas"],
+    ["estudos", "estudos"],
+    ["estagio", "estagio"],
+    ["pessoal", "lembretes"],
+    ["meta", "meta"],
+  ])("ação antiga da área %s ganha o ícone e a cor da área, sem botão da Meta", (areaId, icone) => {
+    expect(tileDaAcao({ tipo: "criado", areaId })).toEqual({
+      variante: "padrao",
+      meta: false,
+      area: areaId,
+      icone,
+    });
+  });
+
+  it.each([
     [{ tipo: "criado" }],
-    [{ tipo: "apagado", ferramenta: "criar_lembrete" }],
+    [{ tipo: "apagado", ferramenta: "criar_lembrete", areaId: null }],
     [{ ferramenta: "toString" }],
     [{ tipo: "constructor" }],
+    [{ tipo: "criado", areaId: "constructor" }],
+    [{ tipo: "criado", areaId: "inexistente" }],
     [{}],
-  ])("ação antiga %j mantém o tile atual, sem botão da Meta", (acao) => {
-    expect(tileDaAcao(acao)).toMatchObject({ variante: "padrao", meta: false, icone: null });
+  ])("ação antiga %j sem área válida cai no lembrete, sem botão da Meta", (acao) => {
+    expect(tileDaAcao(acao)).toEqual({
+      variante: "padrao",
+      meta: false,
+      area: "pessoal",
+      icone: "lembretes",
+    });
   });
 
   it("a categoria vale mais que o tipo e a ferramenta", () => {
@@ -66,10 +91,61 @@ describe("tileDaAcao", () => {
     expect(tileDaAcao(aguaDoServidor)).toEqual({
       variante: "agua",
       meta: true,
-      cor: "var(--estagio)",
+      area: "estagio",
       icone: "gota",
     });
     const lembreteDoServidor = { tipo: "criado", categoria: null, ferramenta: null };
-    expect(tileDaAcao(lembreteDoServidor)).toMatchObject({ variante: "padrao", meta: false });
+    expect(tileDaAcao(lembreteDoServidor)).toMatchObject({
+      variante: "padrao",
+      meta: false,
+      icone: "lembretes",
+    });
+  });
+});
+
+// Contraste do ícone sobre o fundo do tile, nos dois temas. O CSS usa `--area-text` de fundo e
+// `light-dark(claro, escuro)` de ícone; aqui o teste lê os dois pontos e confere 3:1 (ícone).
+describe("contraste do ícone do tile", () => {
+  const tokens = readFileSync(new URL("../../styles/tokens.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./ModoVoz.module.css", import.meta.url), "utf8");
+
+  const corpo = (seletor: string) => {
+    const i = tokens.indexOf(`${seletor} {`);
+    return tokens.slice(i, tokens.indexOf("\n}", i));
+  };
+  const hex = (bloco: string, nome: string) =>
+    bloco.match(new RegExp(`${nome}:\\s*(#[0-9a-fA-F]{6})`))![1];
+
+  const luminancia = (cor: string) => {
+    const c = [1, 3, 5]
+      .map((i) => parseInt(cor.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const contraste = (a: string, b: string) => {
+    const [x, y] = [luminancia(a), luminancia(b)];
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+
+  const [, iconeClaro, iconeEscuro] = css.match(
+    /\.tile \{[^}]*color: light-dark\((#\w+), (#\w+)\)/,
+  )!;
+  const expande = (c: string) =>
+    c.length === 4 ? `#${[...c.slice(1)].map((d) => d + d).join("")}` : c;
+
+  it("o fundo do tile é a variante -txt da área", () => {
+    expect(css).toMatch(/\.tile \{[^}]*background: var\(--area-text\)/);
+  });
+
+  it.each([
+    ["claro", ":root", iconeClaro],
+    ["escuro", ':root[data-tema="escuro"]', iconeEscuro],
+  ])("em toda área, no tema %s, o ícone passa 3:1", (_tema, seletor, icone) => {
+    const bloco = corpo(seletor);
+    for (const area of areaIds) {
+      const token = area === "pessoal" ? "lembretes" : area;
+      const fundo = hex(bloco, `--${token}-txt`);
+      expect(contraste(expande(icone), fundo), `${area} sobre ${fundo}`).toBeGreaterThanOrEqual(3);
+    }
   });
 });

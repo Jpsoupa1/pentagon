@@ -174,7 +174,9 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  color: #fff;
+  /* Fundo na variante -txt (no escuro igual à base) e ícone que inverte com o tema: 3:1 ou mais em toda área. */
+  background: var(--area-text);
+  color: light-dark(#fff, #000);
 }
 .acaoCorpo {
   flex: 1;
@@ -245,7 +247,7 @@
   color: var(--label-2);
 }
 .desfazer {
-  min-height: 36px;
+  min-height: var(--touch);
   padding: 0 14px;
   border: 0;
   border-radius: var(--r-pill);
