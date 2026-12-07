@@ -14,28 +14,30 @@
 }
 .linhaCor {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0 12px;
   min-height: 44px;
 }
 .rotuloCor {
   flex: 1;
   min-width: 0;
+  padding: 11px 0;
   white-space: nowrap;
 }
+/* Segunda linha, sob o rótulo (recuada pelo ícone de 30 px e o espaço de 12 px). */
 .cores {
   display: flex;
-  gap: 2px;
+  flex-basis: 100%;
+  padding-left: 42px;
 }
-/* Cada cor é um botão de 44 px de toque com a bolinha de 22 px no centro. As áreas de toque se
-   encostam (passo de 34 px) para o rótulo caber em uma linha em 390 px. */
+/* Cada cor é um botão de 44 px de toque, sem sobreposição, com a bolinha de 22 px no centro. */
 .cor {
   position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: 0 -5px;
   padding: 0;
   border: 0;
   background: transparent;
