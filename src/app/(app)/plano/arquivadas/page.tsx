@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { SemPlano } from "@/components/telas/plano/SemPlano";
 import { BotaoLink } from "@/components/ui/Botao";
-import { Cartao } from "@/components/ui/Cartao";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
-import { CabecalhoPagina, layout } from "@/components/ui/Pagina";
+import { Celula, Linha, ListaAgrupada } from "@/components/ui/Lista";
+import { CabecalhoPagina } from "@/components/ui/Pagina";
 import { exigirUsuario } from "@/server/sessao";
 import { listarArquivadas } from "@/server/servicos/arquivadas";
 import { estadoDoPlano } from "@/server/servicos/plano";
-import s from "@/components/telas/plano/Arquivadas.module.css";
 
 export const metadata: Metadata = { title: "Trilhas arquivadas" };
 
@@ -21,22 +20,19 @@ export default async function PaginaTrilhasArquivadas() {
     <>
       <CabecalhoPagina titulo="Trilhas arquivadas" sobre="Plano" />
       {itens.length ? (
-        <Cartao aria-label="Itens arquivados">
-          <ul className={layout.lista}>
+        <section aria-label="Itens arquivados">
+          <ListaAgrupada>
             {itens.map((i) => (
-              <li key={i.id} className={s.linha}>
-                <span className={layout.itemTexto}>
-                  <span className={layout.itemTitulo}>{i.nome}</span>
-                  <span className={`${layout.meta} mono`}>arquivado em {i.arquivadoEm}</span>
-                </span>
-              </li>
+              <Linha key={i.id} titulo={i.nome} subtitulo={`arquivado em ${i.arquivadoEm}`} />
             ))}
-          </ul>
-        </Cartao>
+          </ListaAgrupada>
+        </section>
       ) : (
-        <EstadoVazio acao={<BotaoLink href="/plano">Voltar ao plano</BotaoLink>}>
-          Nenhuma trilha arquivada.
-        </EstadoVazio>
+        <Celula>
+          <EstadoVazio acao={<BotaoLink href="/plano">Voltar ao plano</BotaoLink>}>
+            Nenhuma trilha arquivada.
+          </EstadoVazio>
+        </Celula>
       )}
     </>
   );

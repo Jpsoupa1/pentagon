@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { ESTADO_AMIGO } from "./sessao";
 import { semDesfoqueNoWebKit } from "./webkit";
 
@@ -14,8 +14,8 @@ const CELULAR = { width: 390, height: 844 };
 
 // `pendente`: tela que ainda usa <Vidro> ou vidro-* em conteúdo. O Assistente (/voz)
 // só sai do vidro na T-025, com o PR #31 dentro; as outras telas já estão no visual novo.
-// `foraDoPlano`: para a conta do dono o /estudos redireciona para /plano (que ainda usa Cartao);
-// a checagem de Cartao entra com a conta fora do OWNER_EMAILS, que vê a tela de Estudos de verdade.
+// `foraDoPlano`: para a conta do dono o /estudos redireciona para /plano; os testes de Estudos
+// usam a conta fora do OWNER_EMAILS, que vê a tela de Estudos de verdade.
 // `comCartao`: tela que ainda monta parte do conteúdo com `Cartao` (célula sólida do plano 1).
 const TELAS = [
   { nome: "Hoje", caminho: "/", pendente: false, comCartao: false },
@@ -27,6 +27,9 @@ const TELAS = [
   { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
   { nome: "Meta", caminho: "/meta", pendente: false, comCartao: false },
   { nome: "Assistente", caminho: "/voz", pendente: false, comCartao: false },
+  { nome: "Plano", caminho: "/plano", pendente: false, comCartao: false },
+  { nome: "Primeira abertura", caminho: "/plano/inicio", pendente: false, comCartao: false },
+  { nome: "Arquivadas", caminho: "/plano/arquivadas", pendente: false, comCartao: false },
 ];
 
 /** O Assistente é rota própria, fora da navegação do app: espera o título em vez da barra. */
@@ -94,32 +97,62 @@ async function comDesfoqueForaDaNavegacao(page: Page) {
   }, PERMITIDO);
 }
 
+/**
+ * Abre a tela no tamanho do celular e entrega a página ao teste. Telas `foraDoPlano` abrem com a
+ * conta fora do plano (confere que ficou em /estudos) e fecham o contexto no fim.
+ */
+async function naTela(
+  browser: Browser,
+  padrao: Page,
+  tela: (typeof TELAS)[number],
+  verificar: (page: Page) => Promise<void>,
+) {
+  const contexto = tela.foraDoPlano
+    ? await browser.newContext({ storageState: ESTADO_AMIGO, locale: "pt-BR" })
+    : null;
+  try {
+    const page = contexto ? await contexto.newPage() : padrao;
+    await page.setViewportSize(CELULAR);
+    await page.goto(tela.caminho);
+    if (contexto) await expect(page).toHaveURL(/\/estudos$/);
+    await esperarTela(page, tela);
+    await verificar(page);
+  } finally {
+    await contexto?.close();
+  }
+}
+
 for (const tela of TELAS) {
-  test(`Vidro: ${tela.nome} só tem backdrop-filter na navegação`, async ({ page, browserName }) => {
+  test(`Vidro: ${tela.nome} só tem backdrop-filter na navegação`, async ({
+    browser,
+    page: padrao,
+    browserName,
+  }) => {
     test.fixme(tela.pendente, "O Assistente sai do vidro na T-025");
     test.skip(browserName === "webkit", "o WebKit do teste zera o backdrop-filter");
-    await page.setViewportSize(CELULAR);
-    await page.goto(tela.caminho);
-    await esperarTela(page, tela);
-    expect(await comDesfoqueForaDaNavegacao(page)).toEqual([]);
+    await naTela(browser, padrao, tela, async (page) => {
+      expect(await comDesfoqueForaDaNavegacao(page)).toEqual([]);
+    });
   });
 
-  test(`Vidro: ${tela.nome} sem fundo vivo nem classe vidro- em conteúdo`, async ({ page }) => {
+  test(`Vidro: ${tela.nome} sem fundo vivo nem classe vidro- em conteúdo`, async ({
+    browser,
+    page: padrao,
+  }) => {
     test.fixme(tela.pendente, "O Assistente sai do vidro na T-025");
-    await page.setViewportSize(CELULAR);
-    await page.goto(tela.caminho);
-    await esperarTela(page, tela);
-    const achados = await page.evaluate(() => {
-      const classes = (el: Element) => (typeof el.className === "string" ? el.className : "");
-      const antigos = [...document.querySelectorAll("main *")].filter((el) =>
-        /(^|\s)vidro-(fino|regular|espesso)(\s|$)/.test(classes(el)),
-      );
-      const fundoVivo = [...document.querySelectorAll("body *")].filter((el) =>
-        /FundoVivo|mancha/i.test(classes(el)),
-      );
-      return { antigos: antigos.length, fundoVivo: fundoVivo.length };
+    await naTela(browser, padrao, tela, async (page) => {
+      const achados = await page.evaluate(() => {
+        const classes = (el: Element) => (typeof el.className === "string" ? el.className : "");
+        const antigos = [...document.querySelectorAll("main *")].filter((el) =>
+          /(^|\s)vidro-(fino|regular|espesso)(\s|$)/.test(classes(el)),
+        );
+        const fundoVivo = [...document.querySelectorAll("body *")].filter((el) =>
+          /FundoVivo|mancha/i.test(classes(el)),
+        );
+        return { antigos: antigos.length, fundoVivo: fundoVivo.length };
+      });
+      expect(achados).toEqual({ antigos: 0, fundoVivo: 0 });
     });
-    expect(achados).toEqual({ antigos: 0, fundoVivo: 0 });
   });
 
   test(`Vidro: ${tela.nome} sem Cartao antigo em conteúdo`, async ({ browser, page: padrao }) => {
@@ -128,19 +161,9 @@ for (const tela of TELAS) {
       tela.comCartao,
       "Ainda monta parte do conteúdo com Cartao; ver o relatório da T-024",
     );
-    const contexto = tela.foraDoPlano
-      ? await browser.newContext({ storageState: ESTADO_AMIGO, locale: "pt-BR" })
-      : null;
-    try {
-      const page = contexto ? await contexto.newPage() : padrao;
-      await page.setViewportSize(CELULAR);
-      await page.goto(tela.caminho);
-      if (contexto) await expect(page).toHaveURL(/\/estudos$/);
-      await esperarTela(page, tela);
+    await naTela(browser, padrao, tela, async (page) => {
       expect((await cartoesAntigos(page)).achados).toEqual([]);
-    } finally {
-      await contexto?.close();
-    }
+    });
   });
 }
 

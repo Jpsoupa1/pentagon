@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Botao } from "@/components/ui/Botao";
 import { CaixaSelecao } from "@/components/ui/CaixaSelecao";
-import { Cartao, CartaoCabeca } from "@/components/ui/Cartao";
+import { CabecalhoSecao, ListaAgrupada } from "@/components/ui/Lista";
 import { CabecalhoPagina } from "@/components/ui/Pagina";
 import { enviar } from "@/lib/cliente/api";
 import { rotuloDe, type PlanoNaoIniciado } from "./comum";
@@ -72,22 +72,26 @@ export function PrimeiraAbertura({ inicial }: { inicial: PlanoNaoIniciado }) {
         }
       />
 
-      <div className={s.pilha}>
+      <div className={s.trilhas}>
         {catalogo.trilhas.map((trilha) => {
           const itens = catalogo.itens.filter((i) => i.trilha === trilha.slug);
           return (
-            <Cartao key={trilha.slug} aria-labelledby={`inicio-${trilha.slug}`}>
-              <CartaoCabeca titulo={<span id={`inicio-${trilha.slug}`}>{trilha.nome}</span>} />
+            <section
+              key={trilha.slug}
+              aria-labelledby={`inicio-${trilha.slug}`}
+              className={s.secao}
+            >
+              <CabecalhoSecao titulo={<span id={`inicio-${trilha.slug}`}>{trilha.nome}</span>} />
               {porFase(itens).map(([fase, doGrupo]) => (
-                <fieldset key={fase ?? "sem-fase"} className={s.checklist}>
+                <fieldset key={fase ?? "sem-fase"} className={s.grupoChecks}>
                   {fase !== null && (
-                    <legend className={s.rotuloBloco}>
+                    <legend className={s.rotulo}>
                       Fase {fase}: {catalogo.fases.find((f) => f.numero === fase)?.nome}
                     </legend>
                   )}
-                  <ul>
+                  <ListaAgrupada>
                     {doGrupo.map((i) => (
-                      <li key={i.codigo}>
+                      <li key={i.codigo} className={s.item}>
                         <CaixaSelecao
                           checked={marcados.has(i.codigo)}
                           disabled={enviando}
@@ -98,10 +102,10 @@ export function PrimeiraAbertura({ inicial }: { inicial: PlanoNaoIniciado }) {
                         </CaixaSelecao>
                       </li>
                     ))}
-                  </ul>
+                  </ListaAgrupada>
                 </fieldset>
               ))}
-            </Cartao>
+            </section>
           );
         })}
       </div>
