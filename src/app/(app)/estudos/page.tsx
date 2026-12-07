@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AnotarErro } from "@/components/telas/AnotarErro";
+import { BotaoNovoDaArea } from "@/components/telas/BotaoNovoDaArea";
 import { ListaSessoes } from "@/components/telas/ListaSessoes";
 import { RevisaoEspacada } from "@/components/telas/RevisaoEspacada";
 import { RevisaoSexta } from "@/components/telas/RevisaoSexta";
@@ -9,7 +10,6 @@ import { SemanaDeEstudos } from "@/components/telas/estudos/SemanaDeEstudos";
 import { TrilhaSeguranca } from "@/components/telas/TrilhaSeguranca";
 import r from "@/components/telas/Revisao.module.css";
 import { BarraProgresso } from "@/components/ui/BarraProgresso";
-import { Rotulo } from "@/components/ui/Cartao";
 import { Contagem } from "@/components/ui/Contagem";
 import { EstadoVazio } from "@/components/ui/EstadoVazio";
 import { LinhaAgenda } from "@/components/ui/LinhaAgenda";
@@ -117,7 +117,7 @@ export default async function Estudos() {
   if (!trilha) {
     return (
       <>
-        <CabecalhoPagina titulo="Estudos" />
+        <CabecalhoPagina titulo="Estudos" botoes={<BotaoNovoDaArea area="estudos" />} />
         <Celula>
           <EstadoVazio centro>Nenhuma trilha de estudos cadastrada.</EstadoVazio>
         </Celula>
@@ -197,6 +197,7 @@ export default async function Estudos() {
     <>
       <CabecalhoPagina
         titulo="Estudos"
+        botoes={<BotaoNovoDaArea area="estudos" />}
         sobre={
           semanaAtual
             ? `${trilha.nome} · semana ${semanaAtual.semana} de 49${faseAtual ? ` · ${faseAtual.nome}` : ""}`
@@ -304,7 +305,7 @@ export default async function Estudos() {
                   <div>{roteiro("secundario")}</div>
                   {notas.length > 0 && (
                     <>
-                      <Rotulo>Notas das últimas semanas</Rotulo>
+                      <p className={layout.meta}>Notas das últimas semanas</p>
                       <ul className={r.notas} aria-label="Notas das revisões de sexta">
                         {notas.map((n) => (
                           <li key={n.weekId}>
@@ -360,7 +361,7 @@ export default async function Estudos() {
                         valor={p.total ? p.feitas / p.total : 0}
                         rotulo={`Progresso: ${f.nome}`}
                       />
-                      {f.prova && <Rotulo>Fecha com {f.prova}</Rotulo>}
+                      {f.prova && <p className={layout.meta}>Fecha com {f.prova}</p>}
                     </li>
                   );
                 })}

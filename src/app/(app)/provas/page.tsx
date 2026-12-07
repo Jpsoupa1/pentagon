@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotaoNovoDaArea } from "@/components/telas/BotaoNovoDaArea";
 import { Checklist, ConcluirAvaliacao } from "@/components/telas/Acoes";
 import { EditarAvaliacao } from "@/components/telas/EditarAvaliacao";
 import { GrupoProvas, hrefProvas, type AbaProvas } from "@/components/telas/ListaProvas";
@@ -72,7 +73,11 @@ export default async function Provas({ searchParams }: PageProps<"/provas">) {
 
   return (
     <>
-      <CabecalhoPagina titulo="Provas e entregas" sobre={`${abertas.length} pendentes`} />
+      <CabecalhoPagina
+        titulo="Provas e entregas"
+        sobre={`${abertas.length} pendentes`}
+        botoes={<BotaoNovoDaArea area="provas" />}
+      />
       {!todas.length ? (
         <Celula>
           <EstadoVazio centro>
