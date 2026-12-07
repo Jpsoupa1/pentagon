@@ -18,7 +18,7 @@ services:
     security_opt:
       - "no-new-privileges:true"
     environment:
-      DATABASE_URL: postgres://pentagon:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@db:5432/pentagon
+      DATABASE_URL: postgres://pentagon_app:${POSTGRES_APP_PASSWORD:?defina POSTGRES_APP_PASSWORD}@db:5432/pentagon
       AUTH_SECRET: ${AUTH_SECRET:?defina AUTH_SECRET}
       AUTH_URL: ${APP_URL:?defina APP_URL}
       AUTH_GITHUB_ID: ${AUTH_GITHUB_ID}
@@ -38,14 +38,18 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
 
   db:
-    image: postgres:17-alpine
+    # postgres:17-alpine
+    image: postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     restart: unless-stopped
     environment:
       POSTGRES_USER: pentagon
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Superusuário só aqui dentro; o app usa o papel pentagon_app (docker/initdb).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?defina POSTGRES_APP_PASSWORD}
       POSTGRES_DB: pentagon
     volumes:
       - pentagon-db:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pentagon"]
       interval: 5s
@@ -54,7 +58,8 @@ services:
 
   # Substitui o cron da Vercel: 06:00 UTC (03:00 em São Paulo) chama a reconciliação dos avisos.
   cron:
-    image: alpine:3.22
+    # alpine:3.22
+    image: alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
     restart: unless-stopped
     depends_on: [app]
     environment:
