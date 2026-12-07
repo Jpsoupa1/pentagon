@@ -1,12 +1,33 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { EstadoAcervo } from "@/lib/cliente/cards";
 import { trilhasETemas } from "@/lib/cards";
 import { BotaoLink } from "../../ui/Botao";
-import { Cartao } from "../../ui/Cartao";
 import { EstadoVazio } from "../../ui/EstadoVazio";
+import { Celula } from "../../ui/Lista";
 import f from "../../shell/Form.module.css";
 import s from "./Cards.module.css";
+
+/** Título de uma célula de conteúdo, com um valor opcional à direita (por exemplo o total). */
+export function TituloDaCelula({
+  titulo,
+  id,
+  fim,
+}: {
+  titulo: ReactNode;
+  id?: string;
+  fim?: ReactNode;
+}) {
+  return (
+    <div className={s.tituloCelula}>
+      <h2 id={id} className={s.tituloCelulaTexto}>
+        {titulo}
+      </h2>
+      {fim && <span className="mono">{fim}</span>}
+    </div>
+  );
+}
 
 export type Filtro = { trilha: string; tema: string };
 
@@ -59,19 +80,19 @@ export function FiltrosTrilhaTema({
 /** Enquanto a cópia local não existe: carregando, ou offline sem nunca ter baixado. */
 export function AvisoAcervo({ estado }: { estado: EstadoAcervo }) {
   return (
-    <Cartao>
+    <Celula>
       <EstadoVazio centro>
         {estado === "carregando"
           ? "Carregando os cards..."
           : "Os cards ainda não foram salvos neste aparelho. Abra esta tela uma vez com internet."}
       </EstadoVazio>
-    </Cartao>
+    </Celula>
   );
 }
 
 export function AcervoVazio() {
   return (
-    <Cartao>
+    <Celula>
       <EstadoVazio
         centro
         acao={
@@ -82,7 +103,7 @@ export function AcervoVazio() {
       >
         Nenhum card no acervo ainda. Cole o JSON gerado nos seus chats de estudo.
       </EstadoVazio>
-    </Cartao>
+    </Celula>
   );
 }
 

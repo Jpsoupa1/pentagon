@@ -7,12 +7,19 @@ import { origensCard } from "@/lib/dominio";
 import { dataCurta } from "@/lib/tempo";
 import { cardEdicaoSchema } from "@/lib/validacao";
 import { Botao } from "../../ui/Botao";
-import { Cartao, CartaoCabeca } from "../../ui/Cartao";
 import { EstadoVazio } from "../../ui/EstadoVazio";
 import { FolhaInferior } from "../../ui/FolhaInferior";
+import { Celula, Linha, ListaAgrupada } from "../../ui/Lista";
 import { layout } from "../../ui/Pagina";
 import f from "../../shell/Form.module.css";
-import { AcervoVazio, AvisoAcervo, FiltrosTrilhaTema, nomeCaixa, type Filtro } from "./comum";
+import {
+  AcervoVazio,
+  AvisoAcervo,
+  FiltrosTrilhaTema,
+  nomeCaixa,
+  TituloDaCelula,
+  type Filtro,
+} from "./comum";
 import s from "./Cards.module.css";
 
 type Situacao = "todos" | "novos" | "suspensos";
@@ -48,61 +55,62 @@ export function AcervoCards() {
   const aberto = dados.cards.find((c) => c.id === abertoId) ?? null;
 
   return (
-    <Cartao>
-      <CartaoCabeca
-        titulo="Acervo"
-        acao={
-          <span className="mono">
-            {lista.length === dados.cards.length
+    <div className={layout.pilha}>
+      <Celula>
+        <TituloDaCelula
+          titulo="Acervo"
+          fim={
+            lista.length === dados.cards.length
               ? dados.cards.length
-              : `${lista.length} de ${dados.cards.length}`}
-          </span>
-        }
-      />
-      <FiltrosTrilhaTema cards={dados.cards} valor={filtro} aoMudar={setFiltro} />
-      <div className={s.filtros}>
-        <label className={f.campo}>
-          <span className={f.rotulo}>Situação</span>
-          <select
-            className={f.entrada}
-            value={situacao}
-            onChange={(e) => setSituacao(e.target.value as Situacao)}
-          >
-            <option value="todos">Todos</option>
-            <option value="novos">Novos</option>
-            <option value="suspensos">Suspensos</option>
-          </select>
-        </label>
-        <label className={f.campo}>
-          <span className={f.rotulo}>Buscar</span>
-          <input
-            type="search"
-            className={f.entrada}
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Id, frente ou verso"
-          />
-        </label>
-      </div>
+              : `${lista.length} de ${dados.cards.length}`
+          }
+        />
+        <FiltrosTrilhaTema cards={dados.cards} valor={filtro} aoMudar={setFiltro} />
+        <div className={s.filtros}>
+          <label className={f.campo}>
+            <span className={f.rotulo}>Situação</span>
+            <select
+              className={f.entrada}
+              value={situacao}
+              onChange={(e) => setSituacao(e.target.value as Situacao)}
+            >
+              <option value="todos">Todos</option>
+              <option value="novos">Novos</option>
+              <option value="suspensos">Suspensos</option>
+            </select>
+          </label>
+          <label className={f.campo}>
+            <span className={f.rotulo}>Buscar</span>
+            <input
+              type="search"
+              className={f.entrada}
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Id, frente ou verso"
+            />
+          </label>
+        </div>
+      </Celula>
       {lista.length ? (
-        <ul className={layout.lista}>
+        <ListaAgrupada>
           {lista.slice(0, mostrar).map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                className={`${s.item} ${c.suspenso ? s.itemSuspenso : ""}`}
-                onClick={() => setAbertoId(c.id)}
-              >
-                <span className={s.itemFrente}>{c.frente}</span>
-                <span className={layout.meta}>
+            <Linha
+              key={c.id}
+              titulo={c.frente}
+              subtitulo={
+                <>
                   <span className="mono">{c.chave}</span> · {c.tema} · {situacaoDe(c)}
-                </span>
-              </button>
-            </li>
+                </>
+              }
+              fim={c.suspenso ? "Suspenso" : undefined}
+              aoClicar={() => setAbertoId(c.id)}
+            />
           ))}
-        </ul>
+        </ListaAgrupada>
       ) : (
-        <EstadoVazio>Nenhum card com esses filtros.</EstadoVazio>
+        <Celula>
+          <EstadoVazio>Nenhum card com esses filtros.</EstadoVazio>
+        </Celula>
       )}
       {lista.length > mostrar && (
         <Botao
@@ -132,7 +140,7 @@ export function AcervoCards() {
           />
         )}
       </FolhaInferior>
-    </Cartao>
+    </div>
   );
 }
 

@@ -7,11 +7,18 @@ import { useAcervo } from "@/lib/cliente/cards";
 import type { ModoCard, ResultadoCard } from "@/lib/dominio";
 import { BarraProgresso } from "../../ui/BarraProgresso";
 import { Botao, BotaoLink } from "../../ui/Botao";
-import { Cartao, CartaoCabeca } from "../../ui/Cartao";
+import { Celula } from "../../ui/Lista";
 import { ControleSegmentado } from "../../ui/ControleSegmentado";
 import { EstadoVazio } from "../../ui/EstadoVazio";
 import ui from "../../ui/ui.module.css";
-import { AcervoVazio, AvisoAcervo, FiltrosTrilhaTema, nomeCaixa, type Filtro } from "./comum";
+import {
+  AcervoVazio,
+  AvisoAcervo,
+  FiltrosTrilhaTema,
+  nomeCaixa,
+  TituloDaCelula,
+  type Filtro,
+} from "./comum";
 import s from "./Cards.module.css";
 
 /** Um passo da sessão. `repeticao`: card errado hoje que voltou para o fim da fila. */
@@ -114,8 +121,8 @@ export function SessaoCards({ modo }: { modo: ModoCard }) {
   if (!atual) {
     const total = disponiveis(dados.cards, filtro).length;
     return (
-      <Cartao className={s.sessao}>
-        <CartaoCabeca titulo="Tema aleatório" />
+      <Celula className={s.sessao}>
+        <TituloDaCelula titulo="Tema aleatório" />
         <div className={s.fim}>
           <ControleSegmentado<Quantidade>
             rotulo="Quantidade"
@@ -158,14 +165,14 @@ export function SessaoCards({ modo }: { modo: ModoCard }) {
             Sortear e começar
           </Botao>
         </div>
-      </Cartao>
+      </Celula>
     );
   }
 
   if (!item) {
     if (modo === "dia" && !sessao) {
       return (
-        <Cartao className={s.sessao}>
+        <Celula className={s.sessao}>
           <EstadoVazio
             centro
             acao={
@@ -176,13 +183,13 @@ export function SessaoCards({ modo }: { modo: ModoCard }) {
           >
             Nada para revisar hoje. Quer treinar com cards sorteados do acervo?
           </EstadoVazio>
-        </Cartao>
+        </Celula>
       );
     }
     return (
-      <Cartao className={s.sessao}>
+      <Celula className={s.sessao}>
         <div className={s.fim} role="status">
-          <CartaoCabeca titulo="Sessão concluída" />
+          <TituloDaCelula titulo="Sessão concluída" />
           <p className={s.fimNumeros}>
             <span>
               <strong>{atual.acertos}</strong> acertos
@@ -202,7 +209,7 @@ export function SessaoCards({ modo }: { modo: ModoCard }) {
             )}
           </div>
         </div>
-      </Cartao>
+      </Celula>
     );
   }
 
@@ -224,9 +231,9 @@ export function SessaoCards({ modo }: { modo: ModoCard }) {
           aoVirar={virar}
         />
       ) : (
-        <Cartao>
+        <Celula>
           <EstadoVazio>Este card foi apagado.</EstadoVazio>
-        </Cartao>
+        </Celula>
       )}
       <div className={s.respostas}>
         {atual.virado || !card ? (
