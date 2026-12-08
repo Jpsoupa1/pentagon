@@ -1,0 +1,109 @@
+/* Lista de disciplinas e linhas de horário da tela Aulas, sobre a ListaAgrupada (célula --cell). */
+.linha {
+  position: relative;
+}
+/* O fio de 0,5 px começa no texto: 16 de recuo, 52 do rótulo e 12 de respiro. */
+.linha + .linha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 80px;
+  right: 0;
+  height: 0.5px;
+  background: var(--sep);
+}
+.corpo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px var(--margem);
+  color: var(--label);
+  text-decoration: none;
+}
+a.corpo:active {
+  background: var(--sel);
+}
+.corpo[aria-current="page"] {
+  background: var(--sel);
+}
+/* Sobre a pílula --sel a sigla e o horário ficam abaixo de 4,5:1 em --label-2: na disciplina aberta vão para --label. */
+.corpo[aria-current="page"] .rotulo,
+.corpo[aria-current="page"] .detalhe {
+  color: var(--label);
+}
+.rotulo {
+  flex: none;
+  width: 52px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--label-2-forte);
+}
+.texto {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detalhe {
+  font-size: var(--fs-small);
+  color: var(--label-2-forte);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cabeçalho da disciplina aberta: nome, professor e sala, e os três números. */
+.topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nome {
+  font-size: var(--fs-titulo);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.apoio {
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  color: var(--label-2-forte);
+}
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.numero {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--fill);
+}
+.numero > span {
+  font-size: var(--fs-small);
+  color: var(--label-2-forte);
+}
+.numero strong {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.numero .textoNumero {
+  font-size: 15px;
+}

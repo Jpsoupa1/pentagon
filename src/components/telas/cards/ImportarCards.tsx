@@ -5,9 +5,10 @@ import { validarImportacao, type ErroImportacao, type Importacao } from "@/lib/c
 import { enviar } from "@/lib/cliente/api";
 import { useAcervo } from "@/lib/cliente/cards";
 import { Botao, BotaoLink } from "../../ui/Botao";
-import { Cartao, CartaoCabeca } from "../../ui/Cartao";
+import { Celula } from "../../ui/Lista";
 import { layout } from "../../ui/Pagina";
 import f from "../../shell/Form.module.css";
+import { TituloDaCelula } from "./comum";
 import s from "./Cards.module.css";
 
 type Resultado = { importados: number; repetidos: string[]; erros: ErroImportacao[] };
@@ -76,8 +77,8 @@ export function ImportarCards() {
 
   return (
     <div className={layout.duas}>
-      <Cartao>
-        <CartaoCabeca titulo="Colar JSON" />
+      <Celula>
+        <TituloDaCelula titulo="Colar JSON" />
         <div className={f.form}>
           <label className={f.campo}>
             <span className={f.rotulo}>Cards</span>
@@ -115,9 +116,9 @@ export function ImportarCards() {
             </Botao>
           </div>
         </div>
-      </Cartao>
-      <Cartao aria-live="polite">
-        <CartaoCabeca titulo={resultado ? "Importação concluída" : "Prévia"} />
+      </Celula>
+      <Celula aria-live="polite">
+        <TituloDaCelula titulo={resultado ? "Importação concluída" : "Prévia"} />
         {resultado ? (
           <div className={f.form}>
             <Resumo
@@ -170,7 +171,7 @@ export function ImportarCards() {
               'Cole o JSON no formato { "cards": [...] } e toque em Conferir. Ids que já estão no acervo são ignorados; cards com erro aparecem aqui sem impedir os outros.'}
           </p>
         )}
-      </Cartao>
+      </Celula>
     </div>
   );
 }

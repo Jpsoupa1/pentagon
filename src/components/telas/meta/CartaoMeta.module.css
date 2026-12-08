@@ -20,7 +20,7 @@
   color: var(--meta-txt);
 }
 .seta {
-  color: var(--label-3);
+  color: var(--seta);
 }
 .corpo {
   display: flex;

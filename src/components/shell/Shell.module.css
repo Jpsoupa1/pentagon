@@ -176,6 +176,30 @@
   text-decoration: none;
 }
 
+/* Janela baixa (notebook, iPad deitado): enxuga os espaços para o menu inteiro caber sem rolar e
+   sem chegar ao botão do assistente. Os alvos seguem com 44 px. */
+@media (min-width: 900px) and (max-height: 820px) {
+  .lateral {
+    gap: 2px;
+    padding: 12px 12px 10px;
+  }
+  .lateralLogo {
+    padding: 2px 14px 6px;
+  }
+  .lateralNovo {
+    margin-bottom: 4px;
+  }
+  .lateralLista {
+    gap: 0;
+  }
+  .lateralAssistente {
+    margin-top: 6px;
+  }
+  .lateralImersao {
+    margin-top: 2px;
+  }
+}
+
 /* ---------- Barra de abas do celular */
 .barra {
   position: fixed;

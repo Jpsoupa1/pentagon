@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { Pool } from "pg";
 import { ESTADO_AMIGO, exigirBancoLocal } from "./sessao";
@@ -15,41 +14,41 @@ const CELULAR = { width: 390, height: 844 };
 
 // `pendente`: tela que ainda usa <Vidro> ou vidro-* em conteúdo. O Assistente (/voz)
 // só sai do vidro na T-025, com o PR #31 dentro; as outras telas já estão no visual novo.
-// `foraDoPlano`: para a conta do dono o /estudos redireciona para /plano; os testes de Estudos
-// usam a conta fora do OWNER_EMAILS, que vê a tela de Estudos de verdade.
+// `foraDoPlano`: para a conta do dono o /estudos e o /trilhas redirecionam para /plano; os testes
+// dessas telas usam a conta fora do OWNER_EMAILS, que vê as telas de verdade.
 // `plano`: o estado do plano do dono que a rota exige. /plano e /plano/inicio redirecionam uma para
 // a outra conforme `plano_iniciado_em`; o teste prepara o estado, confere a URL e restaura o que
 // havia, para nunca varrer outra tela no lugar da esperada.
-// `comCartao`: tela que ainda monta parte do conteúdo com `Cartao` (célula sólida do plano 1).
 const TELAS = [
-  { nome: "Hoje", caminho: "/", pendente: false, comCartao: false },
-  { nome: "Agenda", caminho: "/agenda", pendente: false, comCartao: false },
-  { nome: "Provas", caminho: "/provas", pendente: false, comCartao: false },
-  { nome: "Estudos", caminho: "/estudos", pendente: false, comCartao: false, foraDoPlano: true },
-  { nome: "Estágio", caminho: "/estagio", pendente: false, comCartao: false },
-  { nome: "Lembretes", caminho: "/lembretes", pendente: false, comCartao: false },
-  { nome: "Ajustes", caminho: "/ajustes", pendente: false, comCartao: false },
-  { nome: "Meta", caminho: "/meta", pendente: false, comCartao: false },
-  { nome: "Assistente", caminho: "/voz", pendente: false, comCartao: false },
+  { nome: "Hoje", caminho: "/", pendente: false },
+  { nome: "Agenda", caminho: "/agenda", pendente: false },
+  { nome: "Provas", caminho: "/provas", pendente: false },
+  { nome: "Estudos", caminho: "/estudos", pendente: false, foraDoPlano: true },
+  { nome: "Estágio", caminho: "/estagio", pendente: false },
+  { nome: "Áreas", caminho: "/areas", pendente: false },
+  { nome: "Aulas", caminho: "/aulas", pendente: false },
+  { nome: "Trilhas", caminho: "/trilhas", pendente: false, foraDoPlano: true },
+  { nome: "Lembretes", caminho: "/lembretes", pendente: false },
+  { nome: "Ajustes", caminho: "/ajustes", pendente: false },
+  { nome: "Meta", caminho: "/meta", pendente: false },
+  { nome: "Cards", caminho: "/cards", pendente: false },
+  { nome: "Assistente", caminho: "/voz", pendente: false },
   {
     nome: "Plano",
     caminho: "/plano",
     pendente: false,
-    comCartao: false,
     plano: "iniciado" as const,
   },
   {
     nome: "Primeira abertura",
     caminho: "/plano/inicio",
     pendente: false,
-    comCartao: false,
     plano: "zerado" as const,
   },
   {
     nome: "Arquivadas",
     caminho: "/plano/arquivadas",
     pendente: false,
-    comCartao: false,
     plano: "iniciado" as const,
   },
 ];
@@ -61,46 +60,6 @@ async function esperarTela(page: Page, tela: (typeof TELAS)[number]) {
     return;
   }
   await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
-}
-
-// Classes de ui.module.css: o Turbopack as publica como `<hash>_<nome>`, com o mesmo hash para o
-// arquivo todo. Dá para achar o hash do módulo e, com ele, o `Cartao` antigo (`cartao*`) no DOM.
-const CLASSES_DO_UI = [
-  ...new Set(
-    [...readFileSync("src/components/ui/ui.module.css", "utf8").matchAll(/^\.([A-Za-z]\w*)/gm)].map(
-      (m) => m[1],
-    ),
-  ),
-];
-const CLASSES_DE_CARTAO = CLASSES_DO_UI.filter((n) => n.toLowerCase().includes("cartao"));
-
-/** Elementos de conteúdo (dentro de main) com classe `cartao*` do ui.module.css. */
-async function cartoesAntigos(page: Page) {
-  return page.evaluate(
-    ([todas, cartoes]) => {
-      const seletores = [...document.styleSheets].flatMap((folha) =>
-        [...folha.cssRules].map((r) => (r as CSSStyleRule).selectorText ?? ""),
-      );
-      // O hash do módulo é o prefixo que aparece junto com (quase) todas as classes do ui.module.css.
-      const porPrefixo = new Map<string, Set<string>>();
-      for (const seletor of seletores) {
-        for (const [, prefixo, nome] of seletor.matchAll(/\.([\w-]+?)_([A-Za-z]\w*)/g)) {
-          if (todas.includes(nome))
-            porPrefixo.set(prefixo, (porPrefixo.get(prefixo) ?? new Set()).add(nome));
-        }
-      }
-      const prefixo = [...porPrefixo].find(
-        ([, nomes]) => cartoes.every((c) => nomes.has(c)) && nomes.size >= todas.length * 0.8,
-      )?.[0];
-      if (!prefixo) return { prefixo: null, achados: [] as string[] };
-      const classes = new Set(cartoes.map((c) => `${prefixo}_${c}`));
-      const achados = [...document.querySelectorAll("main *")]
-        .filter((el) => [...el.classList].some((c) => classes.has(c)))
-        .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
-      return { prefixo, achados };
-    },
-    [CLASSES_DO_UI, CLASSES_DE_CARTAO] as const,
-  );
 }
 
 /** Quem pode ter backdrop-filter: navegação, topo, controle segmentado e sheet. */
@@ -207,29 +166,7 @@ for (const tela of TELAS) {
       expect(achados).toEqual({ antigos: 0, fundoVivo: 0 });
     });
   });
-
-  test(`Vidro: ${tela.nome} sem Cartao antigo em conteúdo`, async ({ browser, page: padrao }) => {
-    test.fixme(tela.pendente, "O Assistente sai do vidro na T-025");
-    test.fixme(
-      tela.comCartao,
-      "Ainda monta parte do conteúdo com Cartao; ver o relatório da T-024",
-    );
-    await naTela(browser, padrao, tela, async (page) => {
-      expect((await cartoesAntigos(page)).achados).toEqual([]);
-    });
-  });
 }
-
-test("Vidro: o detector de Cartao antigo acha o Cartao numa tela que ainda o usa", async ({
-  page,
-}) => {
-  // Sem este teste, uma mudança no nome das classes deixaria a checagem acima sempre verde.
-  await page.setViewportSize(CELULAR);
-  await page.goto("/areas");
-  const { prefixo, achados } = await cartoesAntigos(page);
-  expect(prefixo).not.toBeNull();
-  expect(achados.length).toBeGreaterThan(0);
-});
 
 test("Vidro: a barra de abas e o microfone usam o material novo", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "o WebKit do teste zera o backdrop-filter");

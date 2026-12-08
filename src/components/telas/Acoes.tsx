@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { enviar } from "@/lib/cliente/api";
 import { hojeLocal } from "@/lib/tempo";
+import { Icone } from "../shell/icones";
 import { Botao } from "../ui/Botao";
 import { CaixaSelecao } from "../ui/CaixaSelecao";
 import { FolhaInferior } from "../ui/FolhaInferior";
@@ -30,7 +31,8 @@ function FolhaComForm({
   montar: (d: FormData) => Record<string, unknown>;
   children: ReactNode;
   textoSalvar: string;
-  variante?: "primario" | "secundario";
+  /** `iconePlano` é o botão de ícone do grupo de vidro do topo (o rótulo vira aria-label). */
+  variante?: "primario" | "secundario" | "iconePlano";
 }) {
   const router = useRouter();
   const [aberta, setAberta] = useState(false);
@@ -54,13 +56,19 @@ function FolhaComForm({
 
   return (
     <>
-      <Botao
-        variante={variante}
-        pequeno={variante === "secundario"}
-        onClick={() => setAberta(true)}
-      >
-        {rotuloBotao}
-      </Botao>
+      {variante === "iconePlano" ? (
+        <Botao variante="iconePlano" aria-label={rotuloBotao} onClick={() => setAberta(true)}>
+          <Icone nome="mais" tamanho={21} />
+        </Botao>
+      ) : (
+        <Botao
+          variante={variante}
+          pequeno={variante === "secundario"}
+          onClick={() => setAberta(true)}
+        >
+          {rotuloBotao}
+        </Botao>
+      )}
       <FolhaInferior aberta={aberta} aoFechar={() => setAberta(false)} titulo={titulo}>
         <form className={f.form} onSubmit={salvar}>
           {children}
@@ -98,14 +106,18 @@ type ValoresDisciplina = {
   limiteFaltas: number;
 };
 
-export function NovaDisciplina({ editar }: { editar?: ValoresDisciplina } = {}) {
+/** `noTopo` troca o botão de texto pelo de ícone do grupo de vidro do cabeçalho (só para a criação). */
+export function NovaDisciplina({
+  editar,
+  noTopo,
+}: { editar?: ValoresDisciplina; noTopo?: boolean } = {}) {
   return (
     <FolhaComForm
       rotuloBotao={editar ? "Editar disciplina" : "Nova disciplina"}
       titulo={editar ? "Editar disciplina" : "Nova disciplina"}
       url={editar ? `/api/disciplinas/${editar.id}` : "/api/disciplinas"}
       metodo={editar ? "PUT" : "POST"}
-      variante={editar ? "secundario" : "primario"}
+      variante={editar ? "secundario" : noTopo ? "iconePlano" : "primario"}
       textoSalvar="Salvar disciplina"
       montar={(d) => ({
         nome: txt(d, "nome"),
@@ -208,6 +220,7 @@ export function NovoLembrete() {
   return (
     <FolhaComForm
       rotuloBotao="Novo lembrete"
+      variante="iconePlano"
       titulo="Novo lembrete"
       url="/api/lembretes"
       textoSalvar="Salvar lembrete"

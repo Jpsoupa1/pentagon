@@ -8,6 +8,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
     # Só no loopback: o acesso externo passa pelo proxy reverso com HTTPS.
     ports:
       - "127.0.0.1:${PENTAGON_PORT:-3000}:3000"
@@ -18,7 +20,7 @@ services:
     security_opt:
       - "no-new-privileges:true"
     environment:
-      DATABASE_URL: postgres://pentagon:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@db:5432/pentagon
+      DATABASE_URL: postgres://pentagon_app:${POSTGRES_APP_PASSWORD:?defina POSTGRES_APP_PASSWORD}@db:5432/pentagon
       AUTH_SECRET: ${AUTH_SECRET:?defina AUTH_SECRET}
       AUTH_URL: ${APP_URL:?defina APP_URL}
       AUTH_GITHUB_ID: ${AUTH_GITHUB_ID}
@@ -38,11 +40,12 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
 
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     restart: unless-stopped
     environment:
       POSTGRES_USER: pentagon
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Superusuário só aqui dentro e no db-init; o app usa o papel pentagon_app.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
       POSTGRES_DB: pentagon
     volumes:
       - pentagon-db:/var/lib/postgresql/data
@@ -52,9 +55,42 @@ services:
       timeout: 5s
       retries: 10
 
+  # Cria ou corrige o papel do app a cada subida (idempotente, serve para volume novo e existente).
+  # Sem superusuário, sem CREATEROLE: só dono do banco e do schema public, o que as migrações pedem.
+  db-init:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: pentagon
+      PGDATABASE: pentagon
+      PGPASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      SENHA_APP: ${POSTGRES_APP_PASSWORD:?defina POSTGRES_APP_PASSWORD}
+    entrypoint: ["sh", "-ec"]
+    # A senha do app entra pelo ambiente (\getenv), não pelo argv do psql, e precisa ser hex:
+    # ela vai crua no DATABASE_URL e um "@" ou "/" mudaria o host da conexão.
+    command:
+      - |
+        case "$$SENHA_APP" in ''|*[!0-9a-f]*) echo "POSTGRES_APP_PASSWORD precisa ser hex (openssl rand -hex 24)" >&2; exit 1;; esac
+        psql -v ON_ERROR_STOP=1 <<'SQL'
+        \getenv senha SENHA_APP
+        SELECT 'CREATE ROLE pentagon_app LOGIN'
+         WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'pentagon_app')\gexec
+        ALTER ROLE pentagon_app WITH LOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS
+          CONNECTION LIMIT -1 VALID UNTIL 'infinity' PASSWORD :'senha';
+        ALTER ROLE pentagon_app RESET ALL;
+        SELECT format('REVOKE %I FROM pentagon_app GRANTED BY %I', m.roleid::regrole, m.grantor::regrole)
+          FROM pg_auth_members m WHERE m.member = 'pentagon_app'::regrole\gexec
+        ALTER DATABASE pentagon OWNER TO pentagon_app;
+        ALTER SCHEMA public OWNER TO pentagon_app;
+        SQL
+
   # Substitui o cron da Vercel: 06:00 UTC (03:00 em São Paulo) chama a reconciliação dos avisos.
   cron:
-    image: alpine:3.22
+    image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
     restart: unless-stopped
     depends_on: [app]
     environment:

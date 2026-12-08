@@ -92,3 +92,20 @@ test("Cards: importa, revisa a sessão do dia (parte offline) e sorteia sem repe
   // Acerto no aleatório não adianta a caixa.
   expect(depois.cards.find((c) => c.chave === "cka-erro-001")).toMatchObject({ caixa: 1 });
 });
+
+test("Cards: o card suspenso ganha o selo Suspenso no acervo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cards/acervo");
+  const conteudo = page.locator("#conteudo");
+  const selo = conteudo.getByText("Suspenso", { exact: true });
+  await expect(selo).toHaveCount(0);
+
+  await conteudo.getByRole("button").filter({ hasText: "cka-erro-001" }).click();
+  await page.getByRole("button", { name: "Suspender" }).click();
+  await expect(page.getByText("Card suspenso: fica fora das sessões.")).toBeVisible();
+  await expect(selo).toHaveCount(1);
+
+  // Devolve o card ao estado de antes, para não afetar as outras specs.
+  await page.getByRole("button", { name: "Reativar" }).click();
+  await expect(selo).toHaveCount(0);
+});

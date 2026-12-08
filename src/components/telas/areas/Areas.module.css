@@ -1,0 +1,7 @@
+/* Ponto da área no ícone de 30 px da linha: a cor vem do data-area. */
+.ponto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--area);
+}

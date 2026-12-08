@@ -74,6 +74,16 @@ test.describe("sem sessão", () => {
     expect(r.status()).toBe(401);
   });
 
+  test("login leva o destino no formulário e recusa destino externo", async ({ page }) => {
+    const voltar = page.locator('input[name="voltar"]');
+    await page.goto("/login?voltar=%2Fagenda");
+    await expect(voltar).toHaveValue("/agenda");
+    for (const externo of ["https%3A%2F%2Fevil.com", "%2F%2Fevil.com", "%2F%5Cevil.com"]) {
+      await page.goto(`/login?voltar=${externo}`);
+      await expect(voltar).toHaveValue("/");
+    }
+  });
+
   test("cron exige CRON_SECRET", async ({ request }) => {
     expect((await request.get("/api/cron/reconciliar")).status()).toBe(401);
   });

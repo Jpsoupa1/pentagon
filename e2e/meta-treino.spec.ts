@@ -79,8 +79,9 @@ test("abre o treino pedido com cabeçalho, chips, sugestão inicial e rodapé", 
 
   // Check de 44 px e campos de 17 px (sem zoom no iPhone).
   const caixa = await check(page).boundingBox();
-  expect(caixa!.height).toBeGreaterThanOrEqual(44);
-  expect(caixa!.width).toBeGreaterThanOrEqual(44);
+  // 44 - 0.01: só tolerância de subpixel (o layout às vezes mede 43,99997).
+  expect(caixa!.height).toBeGreaterThanOrEqual(44 - 0.01);
+  expect(caixa!.width).toBeGreaterThanOrEqual(44 - 0.01);
 
   // Sem descanso não há cápsula do timer.
   await expect(relogio(page)).toBeHidden();

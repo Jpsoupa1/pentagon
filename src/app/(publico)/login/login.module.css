@@ -21,7 +21,7 @@
   letter-spacing: -0.025em;
 }
 .texto {
-  color: var(--text-2);
+  color: var(--label-2-forte);
   margin-bottom: 8px;
 }
 .erro {

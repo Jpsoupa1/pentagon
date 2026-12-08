@@ -20,7 +20,7 @@ type LinhaProps = {
   icone?: ReactNode;
   /** Valor ou controle à direita (um Interruptor, um número). */
   fim?: ReactNode;
-  /** Seta de navegação em --label-3. */
+  /** Seta de navegação em --seta (3:1). */
   chevron?: boolean;
   /** Classe do <li>, para a tela trocar a altura mínima da linha com `--altura-linha`. */
   className?: string;

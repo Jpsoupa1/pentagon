@@ -94,7 +94,7 @@ a.corpo:active {
 }
 .chevron {
   flex: none;
-  color: var(--label-3);
+  color: var(--seta);
 }
 
 /* ---------- Cabeçalho e rodapé de seção */
