@@ -50,7 +50,7 @@ export function PainelCards() {
                 Começar
               </BotaoLink>
             )}
-            <BotaoLink href="/cards/aleatorio" variante="claro">
+            <BotaoLink href="/cards/aleatorio" variante="claro" className={s.aleatorio}>
               Tema aleatório
             </BotaoLink>
           </div>
