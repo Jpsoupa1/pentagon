@@ -181,9 +181,10 @@ export default async function Estudos() {
     );
   const extraDoDestaque =
     destaque?.categoria === "revisao_semanal"
-      ? roteiro("claro")
+      ? roteiro("secundario")
       : destaque?.categoria === "pratica" && (
           <AnotarErro
+            variante="secundario"
             padrao={{
               data: destaque.data,
               tema: conteudoDoDia(destaque.data) ?? destaque.tema,

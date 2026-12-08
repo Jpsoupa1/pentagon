@@ -15,7 +15,7 @@ export default function Cards() {
         titulo="Cards"
         botoes={
           <BotaoLink href="/cards/importar" variante="iconePlano" aria-label="Importar cards">
-            <Icone nome="mais" tamanho={21} />
+            <Icone nome="importar" tamanho={21} />
           </BotaoLink>
         }
       />

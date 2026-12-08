@@ -121,6 +121,7 @@ const caminhos = {
     </>
   ),
   mais: <path d="M12 5v14M5 12h14" />,
+  importar: <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14" />,
   quatroCantos: (
     <path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3" />
   ),
